@@ -2775,3 +2775,4 @@ html body .hb-staffhdr .hb-drbar .hb-drbtn { position: absolute; right: 12px; le
 html body .hb-staffhdr .hb-drbar.hb-titlebar { top: auto !important; }
 .hb-ttlogo { display: none; }
 @media (max-width: 600px) { html body .hb-staffhdr .hb-ttl .hb-ttlogo { display: inline-block; width: 26px; height: 26px; vertical-align: middle; margin-inline-end: 6px; } html body .hb-staffhdr .hb-ttl { display: inline-flex; align-items: center; justify-content: center; } }
+.hb-askb { display: flex; gap: 10px; } .hb-askb .btn { flex: 1; min-height: 46px; margin: 0; } .hb-bnm[data-hb-ask] .hb-bnbox label { font-size: 16px; text-align: center; padding: 6px 0 10px; }
