@@ -2700,3 +2700,14 @@ html .hb-nav1 button.hb-plus { z-index: 6; } html .hb-nav1 .hb-plusm { z-index: 
 .hb-sc .hb-scday { order: 3; flex: 1 1 100% !important; min-height: 40px; height: 40px; margin: 0 !important; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; border-radius: 10px; } .hb-sc .hb-scday span { font-size: 18px; } .hb-sc .hb-scday small { font-size: 13px; }
 .hb-sccoll .hb-qr1 { flex: 1 1 calc(100% - 52px) !important; }
 .hb-qrw.hb-qrws.hb-sc > .hb-qr1.hb-scopen { flex: 0 0 auto !important; width: calc(100% - 50px) !important; max-width: calc(100% - 50px) !important; box-sizing: border-box; }
+/* نوار عنوان کامل + لیست کشویی بخش + کادر جستجو */
+html .hb-nav1 { display: block; margin: 0 0 12px; }
+html .hb-nav1 button[data-hb-grp] { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 2px solid #1f5aa6; border-radius: 16px; background: #eaf2fc; color: #1f3b63; font-size: 17px; font-weight: 800; padding: 0 56px; position: relative; box-sizing: border-box; }
+html .hb-nav1 button[data-hb-grp][data-multi="1"]::after { content: "▾"; margin-inline-start: 8px; font-size: 14px; color: #1f5aa6; }
+html .hb-nav1 button.on[data-hb-grp] { background: #eaf2fc; color: #1f3b63; border-color: #1f5aa6; }
+html .hb-nav1 button[data-hb-grp="book"], html .hb-nav1 button[data-hb-grp="more"] { display: none !important; }
+.hb-secm { position: absolute; right: 0; left: 0; top: 60px; z-index: 125; background: #fff; border: 1.5px solid #bcd0ea; border-radius: 14px; box-shadow: 0 10px 26px rgba(0,0,0,.2); padding: 6px; } .hb-secm[hidden] { display: none !important; }
+.hb-secgo { display: block; width: 100%; min-height: 46px; margin: 3px 0; border: 1px solid #d3deec; border-radius: 10px; background: #f7faff; color: #1f3b63; font: inherit; font-size: 15px; font-weight: 700; text-align: right; padding: 0 14px; cursor: pointer; } .hb-secgo.on { background: #1f5aa6; color: #fff; border-color: #1f5aa6; }
+.hb-pttool, .hb-tdsrch { gap: 10px; margin: 14px 0 12px; }
+.hb-pttool input[type="search"], .hb-tdsrch input[type="search"] { background: #fff !important; border: 2px solid #1f5aa6 !important; border-radius: 14px !important; min-height: 48px; padding: 0 14px; font-size: 16px; box-shadow: 0 1px 4px rgba(31, 90, 166, .12); }
+.hb-pttool .btn, .hb-tdsrch .btn { min-height: 48px; min-width: 48px; border-radius: 14px; }
