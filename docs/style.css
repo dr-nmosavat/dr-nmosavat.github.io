@@ -2759,3 +2759,17 @@ html body .hb-nav1 { flex-wrap: nowrap !important; }
 html body .hb-nav1 button[data-hb-grp] { flex: 1 1 auto !important; width: auto !important; }
 html body .hb-nav1 button.hb-plus { flex: 0 0 52px !important; width: 52px !important; min-width: 52px !important; height: 52px !important; }
 html body .hb-nav1 button[data-hb-grp] { min-height: 52px !important; height: 52px; font-size: 16px; }
+/* گوشی: حذف «پنل کلینیک»؛ ☰ و خروج دو طرف نوار اطلاعات */
+@media (max-width: 600px) {
+  html body .hb-staffhdr .brandcol { display: none !important; }
+  html body .hb-staffhdr { padding: 8px !important; }
+  html body .hb-staffhdr .hb-drbar.hb-titlebar { margin: 0; padding: 10px 62px; min-height: 84px; }
+  html body .hb-staffhdr .hb-hmb { top: 50%; left: 18px; transform: translateY(-50%); }
+  html body .hb-staffhdr .hb-drbar .hb-drbtn { top: 50%; right: 18px; transform: translateY(-50%); }
+}
+html body .hb-staffhdr .hb-hmb { z-index: 7; background: #fff; }
+/* ☰ و خروج هر دو داخل نوار اطلاعات (دو طرف) */
+html body .hb-staffhdr .hb-drbar.hb-titlebar { position: relative !important; padding: 10px 62px; min-height: 84px; }
+html body .hb-staffhdr .hb-drbar .hb-hmb { position: absolute; left: 12px; right: auto; top: 50%; bottom: auto; transform: translateY(-50%); width: 42px; height: 42px; z-index: 3; }
+html body .hb-staffhdr .hb-drbar .hb-drbtn { position: absolute; right: 12px; left: auto; top: 50%; bottom: auto; transform: translateY(-50%); z-index: 3; }
+html body .hb-staffhdr .hb-drbar.hb-titlebar { top: auto !important; }

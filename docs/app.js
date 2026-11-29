@@ -1466,7 +1466,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   (function () {
     if (!DRPAGE) return;
     var bar = document.querySelector(".hb-drbar"); if (!bar) return;
-    var hb = document.createElement("button"); hb.type = "button"; hb.className = "hb-hmb"; hb.setAttribute("data-hb-hmb", ""); hb.setAttribute("aria-label", "منو"); hb.textContent = "☰"; (document.querySelector(".hb-staffhdr") || bar).insertBefore(hb, (document.querySelector(".hb-staffhdr") || bar).firstChild);
+    var hb = document.createElement("button"); hb.type = "button"; hb.className = "hb-hmb"; hb.setAttribute("data-hb-hmb", ""); hb.setAttribute("aria-label", "منو"); hb.textContent = "☰"; bar.insertBefore(hb, bar.firstChild);
     var MG = [["🩺", "مراجعین", ["today", "pt", "appt"]], ["📒", "شناسنامه‌ها", ["list", "req", "code", "new", "adopt"]], ["💰", "مالی", ["rep", "svc"]]];
     var MS = [["🔬", "پاراکلینیک", [["🧪", "آزمایشگاه"], ["🩻", "تصویربرداری"]]], ["💊", "دارو و تجهیزات", [["💊", "داروخانه"], ["📦", "انبار"]]]];
     function fitM() { var m = document.querySelector("[data-hb-mnu]"), vv = window.visualViewport; if (!m || !vv) return; m.style.right = "auto"; m.style.bottom = "auto"; m.style.left = vv.offsetLeft + "px"; m.style.top = vv.offsetTop + "px"; m.style.width = vv.width + "px"; m.style.height = vv.height + "px"; }
