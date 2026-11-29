@@ -1492,6 +1492,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       if (t.closest("[data-hb-mout]")) { closeM(); var ob = document.querySelector(".hb-staffhdr [data-hb-drbtn]"); if (ob) ob.click(); }
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeM(); });
+    document.addEventListener("touchend", function (e) { var t = e.target; if (t && t.hasAttribute && t.hasAttribute("data-hb-mclose") && t.classList.contains("hb-mnuov")) { e.preventDefault(); closeM(); } });
   })();
   (function () { try { var sc = document.querySelector('script[src*="app.js?v="]'), v = sc ? sc.getAttribute("src").split("v=")[1] : ""; var el = document.createElement("p"); el.className = "hb-ver"; el.setAttribute("dir", "ltr"); el.textContent = "v" + v; root.appendChild(el); } catch (e) {} })();
   function goPg(i) {
