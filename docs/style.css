@@ -2735,3 +2735,17 @@ html .hb-pttool .btn, html .hb-tdsrch .btn { flex: 0 0 48px; }
 html .hb-secpage .hb-nav1, html .hb-drpage .hb-nav1 { display: block; }
 html .hb-secpage .hb-nav1 button[data-hb-grp] { flex: none; margin: 0; width: 100%; }
 .hb-chip { padding: 0 9px; font-size: 12.5px; } .hb-ptchips { gap: 5px; }
+/* سربرگ متقارن: ☰ چپ، خروج راست، متن‌ها وسط */
+html .hb-staffhdr .hb-drbtn { position: absolute; top: 10px; right: 12px; left: auto; width: auto; min-width: 66px; height: 40px; min-height: 40px; margin: 0; padding: 0 14px; z-index: 5; }
+html .hb-staffhdr .hb-drbar { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+html .hb-staffhdr .hb-drbar .hb-tmid { order: 1; align-items: center; text-align: center; }
+html .hb-staffhdr .hb-drbar .hb-drbadge { order: 2; }
+html .hb-staffhdr { padding-top: 6px; }
+/* کادر جستجو: متن راهنما کوچک‌تر (متن تایپ‌شده ۱۶ می‌ماند تا آیفون زوم نکند) */
+.hb-pttool input[type="search"]::placeholder, .hb-tdsrch input[type="search"]::placeholder { font-size: 13px; color: #7b8aa0; }
+html body .hb-staffhdr { position: relative; }
+html body .hb-staffhdr .hb-drbar.hb-titlebar { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; position: static; padding-top: 10px; }
+html body .hb-staffhdr .hb-drbar .hb-drbtn { position: absolute; top: 10px; right: 12px; left: auto; margin: 0; width: auto; min-width: 66px; height: 40px; min-height: 40px; padding: 0 14px; z-index: 6; }
+html body .hb-staffhdr .hb-drbar.hb-titlebar { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; }
+html body .hb-staffhdr .hb-drbar .hb-tmid { order: 1; } html body .hb-staffhdr .hb-drbar .hb-drbadge { order: 2; }
+html body .hb-staffhdr .hb-drbar.hb-titlebar { width: 100%; box-sizing: border-box; align-self: stretch; margin-inline: 0; }
