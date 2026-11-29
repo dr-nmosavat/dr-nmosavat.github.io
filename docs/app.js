@@ -1347,7 +1347,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     if (!SECP || !srvOn()) return; var pwf = q("[data-hb-drpw]"); if (!pwf) return;
     api({ a: "secNames" }).then(function (j) {
       if (!j.ok || !j.names || !j.names.length || q("[data-hb-user]")) return;
-      var d = document.createElement("div"); d.className = "fld"; d.innerHTML = '<select data-hb-user aria-label="نام منشی"><option value="">— نام خود را انتخاب کنید —</option>' + j.names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("") + "</select>";
+      var d = document.createElement("div"); d.className = "fld hb-userfld"; d.innerHTML = '<select data-hb-user aria-label="نام منشی"><option value="">— نام خود را انتخاب کنید —</option>' + j.names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("") + "</select>";
       var host = pwf.closest(".fld") || pwf; host.parentNode.insertBefore(d, host);
       try { var u0 = localStorage.getItem("dm_hb_user"); if (u0) d.querySelector("select").value = u0; } catch (x) {}
     });
