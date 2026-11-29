@@ -2711,3 +2711,27 @@ html .hb-nav1 button[data-hb-grp="book"], html .hb-nav1 button[data-hb-grp="more
 .hb-pttool, .hb-tdsrch { gap: 10px; margin: 14px 0 12px; }
 .hb-pttool input[type="search"], .hb-tdsrch input[type="search"] { background: #fff !important; border: 2px solid #1f5aa6 !important; border-radius: 14px !important; min-height: 48px; padding: 0 14px; font-size: 16px; box-shadow: 0 1px 4px rgba(31, 90, 166, .12); }
 .hb-pttool .btn, .hb-tdsrch .btn { min-height: 48px; min-width: 48px; border-radius: 14px; }
+/* ===== پالایش گوشی: عنوان یک‌خطی، تقارن، فیلترها در یک خط، ردیف بیمار یک کارت ===== */
+html .hb-nav1 { margin: 0 0 12px; padding: 0; }
+html .hb-nav1 button[data-hb-grp] { width: 100%; white-space: nowrap; font-size: 16px; padding: 0 56px; min-height: 52px; }
+html .hb-nav1 button.hb-plus { left: 6px; width: 40px; height: 40px; }
+html .hb-pttool, html .hb-tdsrch { margin: 0 0 12px; padding: 0; }
+html .hb-pttool input[type="search"], html .hb-tdsrch input[type="search"] { flex: 1 1 0; width: auto; }
+html .hb-pttool .btn, html .hb-tdsrch .btn { flex: 0 0 48px; }
+.hb-ptchips { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 0 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+.hb-chip { flex: 0 0 auto; min-height: 34px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
+.hb-chipa { margin-inline-start: 0 !important; }
+[data-hb-user] { width: 100%; min-height: 48px; font-size: 16px; box-sizing: border-box; }
+.hb-modal .fld select, [data-hb-drm] .fld select { width: 100%; }
+/* ردیف بیمار برای پذیرش: یک کارت واحد */
+.hb-qrw.hb-qrws.hb-sc { display: block !important; position: relative; background: #e9eef5; border: 1px solid #c3cfdf; border-radius: 14px; padding: 8px 52px 8px 10px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(31,60,100,.08); }
+.hb-qrw.hb-qrws.hb-sc > .hb-qr1.hb-scopen { display: block; width: auto !important; max-width: none !important; flex: none !important; background: none; border: 0; box-shadow: none; padding: 0; min-height: 0; }
+.hb-sc .hb-qr1 b { font-size: 15px; } .hb-sc .hb-qr1 small { font-size: 12.5px; }
+.hb-sc .hb-scph { display: block; min-height: 34px; line-height: 34px; font-size: 14px; }
+.hb-sc .hb-scarw { position: absolute; left: 8px; top: 8px; margin: 0; width: 36px; height: 36px; flex: none; }
+.hb-sc .hb-scday { position: absolute; left: 8px; bottom: 8px; flex: none !important; width: auto; min-width: 92px; height: 36px; min-height: 36px; margin: 0 !important; padding: 0 10px; border-radius: 10px; font-size: 13px; }
+.hb-sc .hb-scday span { font-size: 16px; } .hb-sc .hb-scday small { font-size: 12.5px; }
+.hb-sccoll { padding-bottom: 8px !important; }
+html .hb-secpage .hb-nav1, html .hb-drpage .hb-nav1 { display: block; }
+html .hb-secpage .hb-nav1 button[data-hb-grp] { flex: none; margin: 0; width: 100%; }
+.hb-chip { padding: 0 9px; font-size: 12.5px; } .hb-ptchips { gap: 5px; }

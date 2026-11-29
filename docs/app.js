@@ -2445,7 +2445,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var more = 0, lastCh = "", scI = 0;
     if (SECP) {
       var ch0 = ptBox().querySelector("[data-hb-ptchips]");
-      if (ch0) ch0.innerHTML = [["last", "آخرین‌ها"], ["today", "امروز"], ["week", "این هفته"], ["month", "این ماه"], ["all", "همه"]].map(function (c) { return '<button type="button" class="hb-chip' + (!qs && ptFilt === c[0] ? " on" : "") + '" data-hb-ptf="' + c[0] + '">' + c[1] + "</button>"; }).join("") + '<button type="button" class="hb-chip hb-chipa' + (ptAlpha ? " on" : "") + '" data-hb-ptalpha>🔤 الفبایی</button>';
+      if (ch0) ch0.innerHTML = [["last", "آخرین‌ها"], ["week", "این هفته"], ["month", "این ماه"], ["all", "همه"]].map(function (c) { return '<button type="button" class="hb-chip' + (!qs && ptFilt === c[0] ? " on" : "") + '" data-hb-ptf="' + c[0] + '">' + c[1] + "</button>"; }).join("") + '<button type="button" class="hb-chip hb-chipa' + (ptAlpha ? " on" : "") + '" data-hb-ptalpha>الفبایی</button>';
       if (!qs) { if (ptFilt === "today") shown = shown.filter(function (g) { return g[0].date === now; }); else if (ptFilt === "week") shown = shown.filter(function (g) { return g[0].date >= isoPlus(now, -6); }); else if (ptFilt === "month") shown = shown.filter(function (g) { return g[0].date >= isoPlus(now, -29); }); }
       if (ptAlpha) shown = shown.slice().sort(function (a, b) { return String(a[0].name || "").localeCompare(String(b[0].name || ""), "fa"); });
       var lim = !qs && ptFilt === "last" ? 5 : ptLim; if (shown.length > lim) { more = shown.length - lim; shown = shown.slice(0, lim); }
