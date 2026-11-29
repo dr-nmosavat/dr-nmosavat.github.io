@@ -8,6 +8,8 @@
  *   SECRET     یک رمز طولانی و تصادفی (امضای کدها و توکن دکتر)
  *   ADMIN_KEY  رمزی که فقط شما بدانید (صفحهٔ بررسی کد جایزه)
  *   DR_PASS    رمز ورود دکتر به شناسنامه (همان که در سایت «ورود دکتر» می‌زنید)
+ *   SEC_USERS  (اختیاری، v36) منشی‌ها به شکل «نام:رمز» جدا با کاما یا خط جدید؛ مثلاً  سارا:1111,علی:2222
+ *              منشی حذف‌شده از این فهرست دیگر وارد نیست. رمز مشترک SEC_PASS هم تا وقتی هست کار می‌کند.
  */
 var CFG = {
   weights: { free: 2, consult: 10, d10: 28, d20: 15, d30: 5, retry: 40 },
@@ -68,9 +70,9 @@ var SMS_COLS = ['time', 'to', 'kind', 'text', 'status', 'response', 'raw'];
 var PT_COLS = ['id', 'pkey', 'created', 'updated', 'date', 'name', 'species', 'breed', 'owner', 'phone', 'reason', 'note', 'follow', 'code', 'deleted', 'fee', 'paid', 'pay', 'fno', 'birth', 'sex', 'neut', 'otitle'];
 var ACT_COLS = ['day', 'time', 'kind', 'ref', 'name'];
 var SV_COLS = ['id', 'name', 'price', 'active', 'sort', 'updated', 'cost', 'pct'];   // cost = هزینهٔ مصرفی (خرید) هر واحد؛ pct = درصد سهم دکتر (خالی = پیش‌فرض)
-var CUR_ROLE_ = '';
+var CUR_ROLE_ = '', CUR_USER_ = '';
 function defPct_() { var n = Number(prop_('DR_PCT')); return isFinite(n) && prop_('DR_PCT') !== null && prop_('DR_PCT') !== '' ? Math.max(0, Math.min(100, n)) : 50; }
-var INV_COLS = ['id', 'created', 'updated', 'date', 'pkey', 'vid', 'name', 'owner', 'phone', 'items', 'sub', 'disc', 'total', 'status', 'paid', 'method', 'paidAt', 'note', 'tax'];
+var INV_COLS = ['id', 'created', 'updated', 'date', 'pkey', 'vid', 'name', 'owner', 'phone', 'items', 'sub', 'disc', 'total', 'status', 'paid', 'method', 'paidAt', 'note', 'tax', 'payBy'];
 var REP_COLS = ['id', 'created', 'updated', 'date', 'pkey', 'fno', 'name', 'owner', 'phone', 'service', 'invoice', 'status', 'note', 'deleted'];
 var Q_COLS = ['id', 'created', 'updated', 'date', 'time', 'pkey', 'name', 'species', 'breed', 'owner', 'phone', 'status', 'src', 'note'];
 var AP_COLS = ['id', 'created', 'updated', 'date', 'time', 'name', 'species', 'breed', 'owner', 'phone', 'reason', 'note', 'status', 'pkey', 'deleted', 'rem'];
@@ -186,26 +188,43 @@ function rnd_(n) { var s = '', u; while (s.length < n) { u = Utilities.getUuid()
 function nowIso_() { return Utilities.formatDate(new Date(), CFG.tz, "yyyy-MM-dd'T'HH:mm:ss"); }
 
 // ---- توکن دکتر ----
-function mkToken_(days, role) {
-  var exp = Date.now() + (days || H.tokenDays) * 86400000;
-  return role === 'sec' ? exp + '.' + sig16_('sec|' + exp) + 's' : role === 'mgr' ? exp + '.' + sig16_('mgr|' + exp) + 'm' : exp + '.' + sig16_('dr|' + exp);
+function mkToken_(days, role, uid) {
+  var exp = Date.now() + (days || H.tokenDays) * 86400000, u = (uid === undefined || uid === null) ? '' : String(uid);
+  return role === 'sec' ? exp + '.' + sig16_('sec|' + exp + (u ? '|' + u : '')) + 's' + u : role === 'mgr' ? exp + '.' + sig16_('mgr|' + exp) + 'm' : exp + '.' + sig16_('dr|' + exp);
 }
 function sig16_(txt) {
   var raw = Utilities.computeHmacSha256Signature(txt, prop_('SECRET') || 'change-me');
   return raw.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('').slice(0, 24);
 }
 function okToken_(t) { return roleOf_(t) === 'dr'; }
+// ---- چند منشی: Script Property با نام SEC_USERS به شکل «نام:رمز» جدا با کاما یا خط جدید ----
+function secUsers_() {
+  var out = []; String(prop_('SEC_USERS') || '').split(/[\n,،;]+/).forEach(function (x) {
+    var i = x.indexOf(':'); if (i < 1) return; var n = x.slice(0, i).trim(), pw = x.slice(i + 1).trim(); if (n && pw) out.push({ name: n.slice(0, 30), pass: pw, id: hashId_(n) });
+  });
+  return out.slice(0, 20);
+}
+function hashId_(name) { var h = 0, s = String(name), i; for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return String(10 + (h % 90)); }
+function userOf_(t) {   // نام منشی از روی توکن؛ برای توکن‌های قدیمی (رمز مشترک) خالی
+  var m = /^(\d{10,16})\.([0-9a-f]{24})s(\d{2})$/.exec(String(t || '')); if (!m) return '';
+  var us = secUsers_().filter(function (u) { return u.id === m[3]; }); return us.length ? us[0].name : '';
+}
 // نقش از روی توکن: 'dr' (دکتر) | 'sec' (منشی) | ''
 function roleOf_(t) {
-  var m = /^(\d{10,16})\.([0-9a-f]{24})([sm]?)$/.exec(String(t || '')); if (!m || Number(m[1]) <= Date.now()) return '';
-  if (m[3] === 's') return sig16_('sec|' + m[1]) === m[2] ? 'sec' : '';
+  var m = /^(\d{10,16})\.([0-9a-f]{24})([sm]?)(\d{0,2})$/.exec(String(t || '')); if (!m || Number(m[1]) <= Date.now()) return '';
+  if (m[3] === 's') {
+    if (m[4] === '') return sig16_('sec|' + m[1]) === m[2] ? 'sec' : '';
+    if (m[4].length !== 2 || sig16_('sec|' + m[1] + '|' + m[4]) !== m[2]) return '';
+    return secUsers_().some(function (u) { return u.id === m[4]; }) ? 'sec' : '';   // منشی حذف‌شده از SEC_USERS دیگر وارد نیست
+  }
+  if (m[4] !== '') return '';
   if (m[3] === 'm') return sig16_('mgr|' + m[1]) === m[2] ? 'mgr' : '';
   return sig16_('dr|' + m[1]) === m[2] ? 'dr' : '';
 }
 // کارهایی که منشی اجازه دارد (فقط نوبت، بیماران و امروز؛ نه شناسنامه و واگذاری)
 // مدیر: همه‌چیز را می‌بیند (حتی یادداشت پزشکی)؛ تعرفه و باطل کردن فاکتور مجاز؛ ثبت/تغییر پرونده، نوبت و صف نه
 var MGR_NO = { savePet: 1, saveRec: 1, delRec: 1, rotate: 1, deletePet: 1, useCode: 1, patSave: 1, patDel: 1, patPatient: 1, patSms: 1, petRemind: 1, petReqSet: 1, adoptSet: 1, apSave: 1, apSet: 1, apRemind: 1, qAdd: 1, qSet: 1, invSave: 1, invPay: 1, invDisc: 1, touch: 1 };
-var SEC_OK = { svcList: 1, invList: 1, invPay: 1, invDisc: 1, qList: 1, qAdd: 1, qSet: 1, lookup: 1, apRemind: 1, patList: 1, patSave: 1, patPatient: 1, patSms: 1, touch: 1, todayList: 1, apList: 1, apSave: 1, apSet: 1 };
+var SEC_OK = { todayBundle: 1, svcList: 1, invList: 1, invPay: 1, invDisc: 1, qList: 1, qAdd: 1, qSet: 1, lookup: 1, apRemind: 1, patList: 1, patSave: 1, patPatient: 1, patSms: 1, touch: 1, todayList: 1, apList: 1, apSave: 1, apSet: 1 };
 function ownerOk_(code, key) {
   var pet = findPet_(code); return pet && !pet.deleted && key && pet.key === String(key) ? pet : null;
 }
@@ -237,9 +256,38 @@ function cleanRec_(b, code, dr) {
     freq: clip_(b.freq, 40), how: clip_(b.how, 40), dur: clip_(b.dur, 20), end: date_(b.end), weight: w || '', next: date_(b.next), closed: b.closed ? '1' : '', dr: dr ? '1' : '', src: dr && b.src === 'old' ? 'old' : '' };
 }
 
+// ---- کش خواندن‌ها (۲۵ ثانیه) با ابطال خودکار هر بار که چیزی نوشته می‌شود ----
+var CACHEABLE_ = { svcList: 1, invList: 1, qList: 1, patList: 1, todayList: 1, apList: 1, todayBundle: 1 };
+var NOBUMP_ = { search: 1, get: 1, repList: 1, lookup: 1, secUsers: 1, adoptAdmin: 1, petReqList: 1, touch: 1, verifyCode: 1, verifyPet: 1 };
 function health_(b) {
+  var a = String(b.a || ''), role = (a === 'drLogin') ? '' : roleOf_(b.t), cache = null, key = '';
+  CUR_USER_ = role === 'sec' ? userOf_(b.t) : '';
+  if (role) { try { cache = CacheService.getScriptCache(); if (CUR_USER_) cache.put('seen_' + hashId_(CUR_USER_), String(Date.now()), 21600); } catch (e0) { cache = null; } }
+  if (cache && CACHEABLE_[a] && (role !== 'sec' || SEC_OK[a]) && !(role === 'mgr' && MGR_NO[a])) {
+    try { key = 'c|' + (cache.get('ver') || '0') + '|' + a + '|' + role + '|' + String(b.pkey || '') + '|' + String(b.from || ''); var hit = cache.get(key); if (hit) return JSON.parse(hit); } catch (e1) { key = ''; }
+  }
+  var out = healthRaw_(b);
+  try {
+    if (cache && out && out.ok) {
+      if (key) { var js = JSON.stringify(out); if (js.length < 90000) cache.put(key, js, 25); }
+      else if (!CACHEABLE_[a] && !NOBUMP_[a]) cache.put('ver', String(Date.now()), 21600);
+    }
+  } catch (e2) {}
+  return out;
+}
+function secUsersOut_() {
+  var cache = CacheService.getScriptCache(), now = Date.now();
+  return { ok: true, items: secUsers_().map(function (u) { var t = Number(cache.get('seen_' + u.id) || 0); return { name: u.name, ago: t ? Math.max(0, Math.round((now - t) / 1000)) : -1 }; }) };
+}
+function todayBundle_(b, role) {
+  var out = { ok: true, tl: todayList_(), ap: apList_(), q: qList_(), inv: invList_({}) };
+  if (role === 'dr' || role === 'mgr') out.pt = patList_();
+  return out;
+}
+function healthRaw_(b) {
   var a = String(b.a || '');
   if (a === 'drLogin') return drLogin_(b);
+  if (a === 'secNames') return { ok: true, names: secUsers_().map(function (u) { return u.name; }) };
   // ---- صاحب پت (با کد و کلید لینک) ----
   if (a === 'getOwner') {
     var p = ownerOk_(b.code, b.key); if (!p) return { ok: false, err: 'auth' };
@@ -294,6 +342,8 @@ function health_(b) {
     if (a === 'invVoid') return invVoid_(b);
     if (a === 'repList') return repList_(b);
     if (a === 'qList') return qList_();
+    if (a === 'todayBundle') return todayBundle_(b, role0);
+    if (a === 'secUsers') return secUsersOut_();
     if (a === 'qAdd') return qAdd_(b, role0);
     if (a === 'qSet') return qSet_(b);
   } finally { lock.releaseLock(); }
@@ -303,11 +353,15 @@ function health_(b) {
 function drLogin_(b) {
   var cache = CacheService.getScriptCache(), fails = Number(cache.get('drfails') || 0);
   if (fails >= H.maxFails) return { ok: false, err: 'locked' };
-  var pass = prop_('DR_PASS'), sp = prop_('SEC_PASS'), mp = prop_('MGR_PASS'), given = String(b.pass || ''), role = '';
-  if (pass && given === pass) role = 'dr'; else if (sp && given === sp) role = 'sec'; else if (mp && given === mp) role = 'mgr';   // MGR_PASS: حساب مدیر (اختیاری)
+  var pass = prop_('DR_PASS'), sp = prop_('SEC_PASS'), mp = prop_('MGR_PASS'), given = String(b.pass || ''), role = '', uid = '', uname = '', want = String(b.user || '').trim();
+  if (want) {   // ورود منشی با نام و رمز خودش
+    var us = secUsers_().filter(function (u) { return u.name === want; })[0];
+    if (us && given === us.pass) { role = 'sec'; uid = us.id; uname = us.name; }
+  } else if (pass && given === pass) role = 'dr'; else if (sp && given === sp) role = 'sec'; else if (mp && given === mp) role = 'mgr';   // MGR_PASS: حساب مدیر (اختیاری)
   if (!role) { cache.put('drfails', String(fails + 1), 600); return { ok: false, err: 'auth' }; }
   cache.remove('drfails');
-  return { ok: true, role: role, t: mkToken_(b.rem ? 30 : 0, role) };   // «مرا به خاطر بسپار» = ۳۰ روز
+  try { writeRow_(hsheet_('Activity', ACT_COLS), ACT_COLS, { day: today_(), time: Utilities.formatDate(new Date(), CFG.tz, 'HH:mm'), kind: 'login', ref: uname || role, name: uname || role }, 0); } catch (e) {}
+  return { ok: true, role: role, user: uname, t: mkToken_(b.rem ? 30 : 0, role, uid) };   // «مرا به خاطر بسپار» = ۳۰ روز
 }
 
 function search_(b) {
@@ -430,7 +484,7 @@ function doGet(e) {
   }
   if (p.action === 'spin') return json_(spin_(p));
   if (p.action === 'verify') return verifyPage_(p);
-  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v35-title' });
+  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v36-multi' });
 }
 
 // ======================= چرخ هدیه =======================
@@ -855,7 +909,7 @@ function svcSave_(b) {   // فقط دکتر: کل فهرست تعرفه‌ها
   return svcList_();
 }
 function invOut_(r) { var items = []; try { items = JSON.parse(r.items || '[]'); } catch (e) {} if (CUR_ROLE_ === 'sec') items = items.map(function (x) { var o = {}; for (var k in x) if (k !== 'cost' && k !== 'pct') o[k] = x[k]; return o; });
-  return { id: r.id, date: r.date, pkey: r.pkey, vid: r.vid, name: r.name, owner: r.owner, phone: r.phone, items: items, sub: num_(r.sub), disc: num_(r.disc), total: num_(r.total), status: r.status, paid: num_(r.paid), method: r.method, paidAt: r.paidAt, note: r.note, tax: num_(r.tax) }; }
+  return { id: r.id, date: r.date, pkey: r.pkey, vid: r.vid, name: r.name, owner: r.owner, phone: r.phone, items: items, sub: num_(r.sub), disc: num_(r.disc), total: num_(r.total), status: r.status, paid: num_(r.paid), method: r.method, paidAt: r.paidAt, note: r.note, tax: num_(r.tax), payBy: r.payBy || '' }; }
 function invSave_(b) {   // فقط دکتر: صدور/ویرایش فاکتور یک مراجعه
   var sh = hsheet_('Invoices', INV_COLS), rows = readAll_(sh, INV_COLS), v = b.v || {}, r = null, i;
   if (v.id) for (i = 0; i < rows.length; i++) if (rows[i].id === String(v.id)) { r = rows[i]; break; }
@@ -900,7 +954,7 @@ function invPay_(b) {   // دکتر یا منشی: فقط دریافت وجه
     var r = rows[i], total = num_(r.total), amt = num_(b.amount);
     if (amt <= 0) return { ok: false, err: 'bad' };
     r.paid = String(Math.min(total, num_(r.paid) + amt)); r.method = ['نقد', 'کارت', 'کارت‌به‌کارت'].indexOf(b.method) > -1 ? b.method : 'نقد';
-    r.status = num_(r.paid) >= total ? 'paid' : 'partial'; r.paidAt = nowIso_(); r.updated = nowIso_();
+    r.status = num_(r.paid) >= total ? 'paid' : 'partial'; r.paidAt = nowIso_(); r.updated = nowIso_(); if (CUR_USER_) r.payBy = CUR_USER_;
     writeRow_(sh, INV_COLS, r, r._row); return { ok: true, item: invOut_(r) };
   }
   return { ok: false, err: 'notfound' };

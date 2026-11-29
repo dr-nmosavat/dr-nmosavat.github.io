@@ -1302,7 +1302,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   var DR_SALT = "GnOd3U5koVp1Ozi8RTcLbA==", DR_HASH = "b4Ba9BSekt9YN0YQ3iruqAzem9RYjTbLV4PClSZjdFs=";
   function srvOn() { return !!INFO.sheetApi && !!window.fetch; }
   // خواندنی‌ها: اگر ارتباط با گوگل لحظه‌ای قطع بود، یک بار دیگر خودکار امتحان می‌شود
-  var API_RETRY = { patList: 1, apList: 1, todayList: 1, qList: 1, invList: 1, svcList: 1, lookup: 1, search: 1, get: 1, petReqList: 1, adoptAdmin: 1, drLogin: 1 };
+  var API_RETRY = { todayBundle: 1, patList: 1, apList: 1, todayList: 1, qList: 1, invList: 1, svcList: 1, lookup: 1, search: 1, get: 1, petReqList: 1, adoptAdmin: 1, drLogin: 1 };
   function api(body) { return api1(body).then(function (j) { return j && j.ok === false && j.err === "net" && API_RETRY[body.a] ? new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return api1(body); }) : j; }); }
   function api1(body) {
     // آیپد/آیفون قدیمی (iOS ≤ ۱۴): اول روش «اسکریپت» (JSONP) که مثل باز کردن صفحه است؛ اگر نشد، روش معمول
@@ -1337,6 +1337,15 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function dview(v) { try { mkAct(""); } catch (e0) {} if (SECP && ["list", "new", "req", "code", "adopt", "pet"].indexOf(v) > -1) v = "today"; if (v !== "pet") lastView = v; root.removeAttribute("data-dcollapsed"); root.setAttribute("data-dview", v); try { syncBillMode(); } catch (e9) {} var _g = grpOf(v); if (_g) { root.setAttribute("data-grp", _g); [].forEach.call(root.querySelectorAll("[data-hb-grp]"), function (gb) { gb.classList.toggle("on", gb.getAttribute("data-hb-grp") === _g); }); } try { var TT = { today: "📅 مراجعین امروز", pt: "👥 همه بیماران", appt: "🗓 نوبت‌ها", rep: "📊 گزارشات", svc: "💰 تعرفه‌ها", adopt: "🏡 واگذاری", list: "📒 شناسنامه‌ها", req: "📒 شناسنامه‌ها", code: "📒 شناسنامه‌ها", new: "📒 شناسنامه‌ها", pet: "📒 شناسنامه‌ها" }, g0 = root.querySelector('[data-hb-grp="clients"]'); if (g0 && TT[v]) { g0.textContent = TT[v]; g0.classList.add("on"); g0.setAttribute("data-multi", secPages(v).length > 1 ? "1" : ""); var sm0 = document.querySelector("[data-hb-secm]"); if (sm0) sm0.hidden = true; } } catch (e8) {} if (v === "today" && isDr() && srvOn() && todayBox()) todayLoad(); if (v === "appt" && isDr() && srvOn() && apBox()) apEnter(); if (v === "svc" && isDr() && srvOn()) svcEnter(); if (v === "rep" && isDr() && srvOn()) repEnter(); [].forEach.call(root.querySelectorAll("[data-hb-dtab]"), function (b) { b.classList.toggle("on", b.getAttribute("data-hb-dtab") === v); }); if (v === "list" && isDr() && srvOn() && drListRun) drListRun(); if (v === "adopt" && isDr() && srvOn()) adLoad(); if (v === "req" && isDr() && srvOn()) rqLoad(); if (v === "pt" && isDr() && srvOn() && ptBox() && !ptBox().hasAttribute("data-on")) { ptBox().setAttribute("data-on", "1"); ptEnter(); } if (v !== "pt" && ptBox()) ptBox().removeAttribute("data-on"); if (v === "list") tabCounts(); if (v !== "new" && v !== "pet") pendingReq = ""; }
   function purgeDrCache() { db.pets = db.pets.filter(function (p) { return !srvOf(p); }); db.recs = db.recs.filter(function (r) { return db.pets.some(function (p) { return p.id === r.pet; }); }); db.cur = db.pets[0] ? db.pets[0].id : null; save(); }
   function drDrop(msg) { try { localStorage.removeItem("dm_hb_dr"); } catch (e) {} purgeDrCache(); tokSet(""); setTimeout(function () { applyRole(); render(); toast(msg); }, 0); }
+  function loadSecNames() {
+    if (!SECP || !srvOn()) return; var pwf = q("[data-hb-drpw]"); if (!pwf) return;
+    api({ a: "secNames" }).then(function (j) {
+      if (!j.ok || !j.names || !j.names.length || q("[data-hb-user]")) return;
+      var d = document.createElement("div"); d.className = "fld"; d.innerHTML = '<select data-hb-user aria-label="نام منشی"><option value="">— نام خود را انتخاب کنید —</option>' + j.names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("") + "</select>";
+      var host = pwf.closest(".fld") || pwf; host.parentNode.insertBefore(d, host);
+      try { var u0 = localStorage.getItem("dm_hb_user"); if (u0) d.querySelector("select").value = u0; } catch (x) {}
+    });
+  }
   function isDr() { if (!DRPAGE) return false; try { var f = localStorage.getItem("dm_hb_dr") === "1"; if (f && srvOn() && !tokGet()) { drDrop("مدت اعتبار ورود تمام شد؛ لطفاً دوباره وارد شوید."); return false; } return f; } catch (e) { return false; } }
   function srvOf(p) { return p && p.srv && p.srv.code ? p.srv : null; }
   function errMsg(e) { return e === "net" ? "ارتباط با سرور (گوگل) موقتاً برقرار نشد؛ چند لحظه بعد دوباره امتحان کنید." + (/[?&]debug=1/.test(location.search) ? " [" + (window.__apiErr || "?") + "]" : "") : e === "auth" ? "دسترسی مجاز نیست (دوباره وارد شوید یا لینک را بررسی کنید)." : e === "forbidden" ? "این مورد را فقط دکتر ثبت یا تغییر می‌دهد." : e === "locked" ? "ورود موقتاً قفل شد؛ چند دقیقه بعد دوباره تلاش کنید." : "خطای سرور؛ دوباره تلاش کنید."; }
@@ -1479,7 +1488,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var ver = (document.querySelector(".hb-ver") || {}).textContent || "";
       var m = document.createElement("div"); m.className = "hb-mnu"; m.setAttribute("data-hb-mnu", "");
       m.innerHTML = '<div class="hb-mnuov" data-hb-mclose></div><div class="hb-mnup"><div class="hb-mnuh"><b>منو</b><button type="button" class="hb-mx" data-hb-mclose aria-label="بستن">✕</button></div><div class="hb-mnus">بخش‌ها</div>' + items
-        + '<div class="hb-mnus">حساب</div><button type="button" class="hb-mi" data-hb-mprof>👤 پروفایل <span class="hb-arw">▾</span></button><div class="hb-mprof" data-hb-mprofbox hidden><div><span>سمت</span><b>' + (SECP ? "منشی پذیرش" : "دکتر") + "</b></div><div><span>نام</span><b>" + (SECP ? "پذیرش کلینیک" : "دکتر نیلوفر مساوات") + "</b></div><div><span>کلینیک</span><b>دکتر نیلوفر مساوات · دامپزشک</b></div><div><span>امروز</span><b>" + esc(wdOf(isoNow()) + " " + jLabel(isoNow())) + "</b></div>" + (ver ? "<div><span>نسخه</span><b dir=\"ltr\">" + esc(ver) + "</b></div>" : "") + '<button type="button" class="btn small ghost hb-danger" data-hb-mout>خروج از حساب</button></div></div>';
+        + '<div class="hb-mnus">حساب</div>' + (SECP ? "" : '<button type="button" class="hb-mi" data-hb-msec>👥 منشی‌ها <span class="hb-arw">▾</span></button><div class="hb-mprof" data-hb-msecbox hidden><p class="hb-qmsg">در حال بارگذاری…</p></div>') + '<button type="button" class="hb-mi" data-hb-mprof>👤 پروفایل <span class="hb-arw">▾</span></button><div class="hb-mprof" data-hb-mprofbox hidden><div><span>سمت</span><b>' + (SECP ? "منشی پذیرش" : "دکتر") + "</b></div><div><span>نام</span><b>" + esc(SECP ? (function () { try { return localStorage.getItem("dm_hb_user") || ""; } catch (x) { return ""; } })() || "پذیرش کلینیک" : "دکتر نیلوفر مساوات") + "</b></div><div><span>کلینیک</span><b>دکتر نیلوفر مساوات · دامپزشک</b></div><div><span>امروز</span><b>" + esc(wdOf(isoNow()) + " " + jLabel(isoNow())) + "</b></div>" + (ver ? "<div><span>نسخه</span><b dir=\"ltr\">" + esc(ver) + "</b></div>" : "") + '<button type="button" class="btn small ghost hb-danger" data-hb-mout>خروج از حساب</button></div></div>';
       document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen"); fitM();
     }
     document.addEventListener("click", function (e) {
@@ -1490,6 +1499,15 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var gb = t.closest("[data-hb-mg]"); if (gb) { var id = gb.getAttribute("data-hb-mg"), sub = document.querySelector('[data-hb-msub="' + id + '"]'), was = sub && !sub.hidden; [].forEach.call(document.querySelectorAll("[data-hb-msub]"), function (x) { x.hidden = true; }); [].forEach.call(document.querySelectorAll("[data-hb-mg]"), function (x) { x.classList.remove("open"); var w = x.querySelector(".hb-arw"); if (w) w.textContent = "▾"; }); if (sub && !was) { sub.hidden = false; gb.classList.add("open"); var aw = gb.querySelector(".hb-arw"); if (aw) aw.textContent = "▴"; } return; }
       var b; if ((b = t.closest("[data-hb-mgo]"))) { var tb = root.querySelector('[data-hb-dtab="' + b.getAttribute("data-hb-mgo") + '"]'); closeM(); if (tb) tb.click(); try { window.scrollTo(0, 0); } catch (er) {} return; }
       if ((b = t.closest("[data-hb-msoon]"))) { toast("🔜 " + b.getAttribute("data-hb-msoon") + " به‌زودی اضافه می‌شود.", 2600); return; }
+      if (t.closest("[data-hb-msec]")) {
+        var sb = document.querySelector("[data-hb-msecbox]"); if (!sb) return; sb.hidden = !sb.hidden; if (sb.hidden) return; sb.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>';
+        api({ a: "secUsers", t: tokGet() }).then(function (j) {
+          if (!j.ok) { sb.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"; return; }
+          if (!(j.items || []).length) { sb.innerHTML = '<p class="hb-qmsg">منشی ثبت نشده است. در Script Properties مقدار SEC_USERS را بسازید.</p>'; return; }
+          sb.innerHTML = j.items.map(function (u) { var on = u.ago >= 0 && u.ago <= 300, t = u.ago < 0 ? "هنوز وارد نشده" : on ? "آنلاین" : u.ago < 3600 ? toolFa(Math.round(u.ago / 60)) + " دقیقه پیش" : u.ago < 86400 ? toolFa(Math.round(u.ago / 3600)) + " ساعت پیش" : toolFa(Math.round(u.ago / 86400)) + " روز پیش"; return "<div><span>" + (on ? "🟢 " : "⚪ ") + esc(u.name) + "</span><b>" + t + "</b></div>"; }).join("");
+        });
+        return;
+      }
       if (t.closest("[data-hb-mprof]")) { var pb = document.querySelector("[data-hb-mprofbox]"); if (pb) pb.hidden = !pb.hidden; return; }
       if (t.closest("[data-hb-mout]")) { closeM(); var ob = document.querySelector(".hb-staffhdr [data-hb-drbtn]"); if (ob) ob.click(); }
     });
@@ -1905,12 +1923,12 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     if (t.closest("[data-hb-share]")) return isDr() ? openShare() : undefined;
     if (t.closest("[data-hb-drbtn]")) {
       if (isDr()) { if (!confirm("از حالت دکتر خارج می‌شوید؟")) return; try { localStorage.removeItem("dm_hb_dr"); } catch (x) {} purgeDrCache(); tokSet(""); applyRole(); return render(); }
-      q("[data-hb-drm]").hidden = false; document.documentElement.classList.add("gift-open"); q("[data-hb-drpw]").value = ""; q("[data-hb-drpw]").type = "password"; q("[data-hb-drerr]").hidden = true; q("[data-hb-drpw]").focus(); return;
+      q("[data-hb-drm]").hidden = false; document.documentElement.classList.add("gift-open"); q("[data-hb-drpw]").value = ""; q("[data-hb-drpw]").type = "password"; q("[data-hb-drerr]").hidden = true; q("[data-hb-drpw]").focus(); loadSecNames(); return;
     }
     if (t.closest("[data-hb-dr-close]") || t === q("[data-hb-drm]")) return closeModal("[data-hb-drm]");
     if (t.closest("[data-hb-dr-ok]")) {
       var pw = q("[data-hb-drpw]").value.trim(), er0 = q("[data-hb-drerr]"), fin0 = function () { try { localStorage.setItem("dm_hb_dr", "1"); } catch (x) {} closeModal("[data-hb-drm]"); curType = "واکسن"; applyRole(); render(); if (!(DRPAGE && srvOn() && todayBox())) dview("list"); toast(SECP ? "خوش آمدید 👋" : "خوش آمدید خانم دکتر 👩‍⚕️"); };
-      if (srvOn()) api({ a: "drLogin", pass: pw, rem: q("[data-hb-remember]").checked ? 1 : 0 }).then(function (j) { if (!j.ok) { er0.textContent = j.err === "auth" ? "رمز درست نیست." : errMsg(j.err); er0.hidden = false; return; } if (j.role === "sec" && !SECP) { er0.textContent = "این رمز مخصوص منشی است؛ از صفحهٔ منشی وارد شوید."; er0.hidden = false; return; } if (j.role === "mgr") { er0.textContent = "این رمز مدیر است؛ صفحهٔ مدیر هنوز ساخته نشده است."; er0.hidden = false; return; } tokSet(j.t); fin0(); });
+      if (srvOn()) api({ a: "drLogin", pass: pw, user: SECP ? ((q("[data-hb-user]") || {}).value || "") : "", rem: q("[data-hb-remember]").checked ? 1 : 0 }).then(function (j) { if (!j.ok) { er0.textContent = j.err === "auth" ? "رمز درست نیست." : errMsg(j.err); er0.hidden = false; return; } if (j.role === "sec" && !SECP) { er0.textContent = "این رمز مخصوص منشی است؛ از صفحهٔ منشی وارد شوید."; er0.hidden = false; return; } if (j.role === "mgr") { er0.textContent = "این رمز مدیر است؛ صفحهٔ مدیر هنوز ساخته نشده است."; er0.hidden = false; return; } tokSet(j.t); try { localStorage.setItem("dm_hb_user", j.user || ""); } catch (x) {} fin0(); });
       else checkDrPass(pw).then(function (ok) { if (!ok) { er0.textContent = "رمز درست نیست."; er0.hidden = false; return; } fin0(); });
       return;
     }
@@ -2584,6 +2602,16 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function todayBox() { return q("[data-hb-todaybox]"); }
   function todayLoad() {
     var box = todayBox(); if (!box) return; box.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>';
+    api({ a: "todayBundle", t: tokGet() }).then(function (j) {
+      if (!j || !j.ok || !j.tl) return todayLoadLegacy();
+      todayItems = j.tl.items || []; if (j.ap) { apItems = j.ap.items || []; apToday = j.ap.today || isoNow(); }
+      if (j.q) { QSHEET = true; qItems = j.q.items || []; } if (j.inv) invItems = j.inv.items || [];
+      if (j.pt && !SECP) { ptItems = j.pt.items || []; ptLoaded = true; }
+      todayRender(); setTabCount("today", 0); setTabCount("appt", apCountAll()); apRemind();
+    });
+  }
+  function todayLoadLegacy() {
+    var box = todayBox(); if (!box) return;
     api({ a: "todayList", t: tokGet() }).then(function (j) { if (!j.ok) { box.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"; return; } todayItems = j.items || []; todayRender(); setTabCount("today", 0); });
     api({ a: "apList", t: tokGet() }).then(function (j) { if (j.ok) { apItems = j.items || []; apToday = j.today || isoNow(); setTabCount("appt", apCountAll()); apRemind(); if (todayItems.length) todayRender(); else todayApStrip(); } });
     qLoad(function () { if (todayBox()) todayRender(); }); invLoad(function () { if (todayBox()) todayRender(); });
@@ -2943,10 +2971,11 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       if (d !== repD) return;
       if (!j.ok) { out.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"; return; }
       var l = (j.items || []).filter(function (v) { return v.date === d && v.status !== "void"; });
-      var tot = 0, paid = 0, disc = 0, free = 0, tax = 0, by = {}, byN = {}, pts = {}, sv = {};
-      l.forEach(function (v) { tot += v.total; paid += v.paid; disc += v.disc || 0; tax += v.tax || 0; if (v.status === "free") free++; pts[v.pkey || v.id] = 1; if (v.paid) { by[v.method || "نقد"] = (by[v.method || "نقد"] || 0) + v.paid; byN[v.method || "نقد"] = (byN[v.method || "نقد"] || 0) + 1; } (v.items || []).forEach(function (x) { var o = sv[x.name] || (sv[x.name] = { n: 0, s: 0 }); o.n += x.qty; o.s += x.qty * x.price; }); });
+      var tot = 0, paid = 0, disc = 0, free = 0, tax = 0, by = {}, byN = {}, byU = {}, pts = {}, sv = {};
+      l.forEach(function (v) { tot += v.total; paid += v.paid; disc += v.disc || 0; tax += v.tax || 0; if (v.status === "free") free++; pts[v.pkey || v.id] = 1; if (v.paid) { by[v.method || "نقد"] = (by[v.method || "نقد"] || 0) + v.paid; byN[v.method || "نقد"] = (byN[v.method || "نقد"] || 0) + 1; if (v.payBy) { var uu = byU[v.payBy] || (byU[v.payBy] = {}); uu[v.method || "نقد"] = (uu[v.method || "نقد"] || 0) + v.paid; } } (v.items || []).forEach(function (x) { var o = sv[x.name] || (sv[x.name] = { n: 0, s: 0 }); o.n += x.qty; o.s += x.qty * x.price; }); });
       var vis = {}; ptItems.forEach(function (x) { if (x.date === d) vis[x.pkey] = 1; });
       var html = '<div class="hb-rdbox hb-rdcash"><h4>💰 صندوق (دریافتی این روز)</h4>' + (Object.keys(by).length ? Object.keys(by).map(function (k) { return "<div><span>" + esc(k) + ' <small class="hb-mut">· ' + toolFa(byN[k]) + " فاکتور</small></span><b>" + money(by[k]) + "</b></div>"; }).join("") : '<div><span>دریافتی ثبت نشده</span><b>—</b></div>') + '<div class="hb-rdtot"><span>جمع دریافتی</span><b>' + money(paid) + "</b></div></div>"
+        + (Object.keys(byU).length ? '<div class="hb-rdbox"><h4>👤 به تفکیک منشی</h4>' + Object.keys(byU).map(function (u) { return "<div><span>" + esc(u) + "</span><b>" + Object.keys(byU[u]).map(function (m) { return esc(m) + " " + money(byU[u][m]); }).join(" · ") + "</b></div>"; }).join("") + "</div>" : "")
         + '<div class="hb-rdbox hb-rdcount"><h4>🧮 شمارش صندوق</h4><label><span>نقد شمارش‌شده</span><input type="text" inputmode="numeric" dir="ltr" data-hb-rdcnt data-exp="' + (by["نقد"] || 0) + '" placeholder="مبلغ نقد داخل صندوق"></label><div class="hb-rdcd" data-hb-rdcd>نقد طبق گزارش: ' + money(by["نقد"] || 0) + "</div></div>"
         + '<div class="hb-rdbox"><h4>🧾 فاکتورهای این روز</h4><div><span>تعداد بیمار</span><b>' + toolFa(Object.keys(pts).length) + "</b></div><div><span>تعداد فاکتور</span><b>" + toolFa(l.length) + "</b></div><div><span>جمع فاکتورها</span><b>" + money(tot) + "</b></div>" + (disc ? "<div><span>جمع تخفیف‌ها</span><b>" + money(disc) + "</b></div>" : "") + (tax ? "<div><span>مالیات</span><b>" + money(tax) + "</b></div>" : "") + (free ? "<div><span>تخفیف کامل</span><b>" + toolFa(free) + " فاکتور</b></div>" : "") + '<div class="hb-rdd"><span>مانده (پرداخت‌نشده)</span><b>' + money(tot - paid) + "</b></div></div>";
       if (!SECP) {
@@ -2958,7 +2987,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       if (l.length) html += '<h4 class="hb-pth2">فهرست فاکتورها <small class="hb-mut">(برای دیدن ریز، لمس کنید)</small></h4>' + l.map(function (v) {
         var st = INV_ST[v.status] || [v.status, "pend"], fn1 = fnoOfPk(v.pkey);
         var det = (v.items || []).map(function (x) { return "<tr><td>" + (svcIcon(x.name) ? svcIcon(x.name) + " " : "") + esc(x.name) + "</td><td>" + toolFa(x.qty) + "</td><td>" + money(x.qty * x.price) + "</td></tr>"; }).join("");
-        return '<button type="button" class="hb-rdrow" data-hb-rdinv="' + esc(v.id) + '"><span><b>' + esc(v.name) + "</b> · " + esc(v.owner || "") + '</span><em class="hb-st st-' + st[1] + '">' + st[0] + "</em><b>" + money(v.total) + '</b></button><div class="hb-rdd2" data-hb-rdd2 hidden><div class="hb-rdd2h">' + esc(v.id) + (fn1 ? " · پروندهٔ " + esc(fn1) : "") + '</div><table class="hb-invt"><tr><th>خدمت</th><th>تعداد</th><th>مبلغ</th></tr>' + det + "</table>" + (v.disc ? '<div class="hb-rdd2l"><span>تخفیف</span><span>− ' + money(v.disc) + "</span></div>" : "") + (v.tax ? '<div class="hb-rdd2l"><span>مالیات ۱۰٪</span><span>' + money(v.tax) + "</span></div>" : "") + '<div class="hb-rdd2l hb-rdd2t"><span>مبلغ کل</span><span>' + money(v.total) + "</span></div>" + (v.paid ? '<div class="hb-rdd2l"><span>پرداخت‌شده' + (v.method ? " · " + esc(v.method) : "") + "</span><span>" + money(v.paid) + "</span></div>" : "") + (v.status !== "paid" && v.status !== "free" && v.total - v.paid > 0 ? '<div class="hb-rdd2l hb-rdd2m"><span>مانده</span><span>' + money(v.total - v.paid) + "</span></div>" : "") + "</div>";
+        return '<button type="button" class="hb-rdrow" data-hb-rdinv="' + esc(v.id) + '"><span><b>' + esc(v.name) + "</b> · " + esc(v.owner || "") + '</span><em class="hb-st st-' + st[1] + '">' + st[0] + "</em><b>" + money(v.total) + '</b></button><div class="hb-rdd2" data-hb-rdd2 hidden><div class="hb-rdd2h">' + esc(v.id) + (fn1 ? " · پروندهٔ " + esc(fn1) : "") + '</div><table class="hb-invt"><tr><th>خدمت</th><th>تعداد</th><th>مبلغ</th></tr>' + det + "</table>" + (v.disc ? '<div class="hb-rdd2l"><span>تخفیف</span><span>− ' + money(v.disc) + "</span></div>" : "") + (v.tax ? '<div class="hb-rdd2l"><span>مالیات ۱۰٪</span><span>' + money(v.tax) + "</span></div>" : "") + '<div class="hb-rdd2l hb-rdd2t"><span>مبلغ کل</span><span>' + money(v.total) + "</span></div>" + (v.paid ? '<div class="hb-rdd2l"><span>پرداخت‌شده' + (v.method ? " · " + esc(v.method) : "") + (v.payBy ? " · " + esc(v.payBy) : "") + "</span><span>" + money(v.paid) + "</span></div>" : "") + (v.status !== "paid" && v.status !== "free" && v.total - v.paid > 0 ? '<div class="hb-rdd2l hb-rdd2m"><span>مانده</span><span>' + money(v.total - v.paid) + "</span></div>" : "") + "</div>";
       }).join("");
       if (l.length) html = '<div class="hb-printhd"><b>گزارش صندوق</b> · ' + esc(wdOf(d) + " " + jLabel(d)) + "</div>" + html + '<button type="button" class="btn small ghost hb-rdprint" data-hb-rdprint>🖨 چاپ / ذخیره PDF</button>';
       out.innerHTML = l.length ? html : '<p class="hb-qmsg">در این روز فاکتوری ثبت نشده است.</p>' + (Object.keys(vis).length && !SECP ? '<div class="hb-rdbox"><div><span>تعداد مراجعه</span><b>' + toolFa(Object.keys(vis).length) + "</b></div></div>" : "");
