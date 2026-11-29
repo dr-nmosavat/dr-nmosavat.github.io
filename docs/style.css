@@ -2688,3 +2688,15 @@ html .hb-nav1 button.hb-plus { position: absolute; left: 8px; top: 50%; transfor
 html .hb-nav1 .hb-plusm { position: absolute; left: 8px; top: calc(50% + 28px); width: auto; }
 html .hb-nav1 .hb-plusm button { min-height: 44px; margin: 3px 0; border: 1px solid #d3deec; border-radius: 10px; background: #f7faff; color: #1f3b63; font-size: 15px; font-weight: 700; text-align: right; flex: none; width: 100%; }
 html .hb-nav1 button.hb-plus { z-index: 6; } html .hb-nav1 .hb-plusm { z-index: 130; }
+/* پذیرش: ردیف بیماران فشرده؛ چند ردیف اول باز و بقیه با فلش */
+.hb-sc .hb-scarw { flex: 0 0 40px; align-self: center; height: 40px; margin: 0 4px; border: 1px solid #cfdff1; border-radius: 10px; background: #fff; color: #1f5aa6; font-size: 15px; cursor: pointer; padding: 0; }
+.hb-sccoll .hb-scph, .hb-sccoll .hb-scday { display: none !important; }
+.hb-sccoll .hb-qr1 { padding-top: 4px; padding-bottom: 4px; }
+@media (max-width: 560px) { .hb-qrws.hb-sc { flex-wrap: nowrap !important; } .hb-qrws.hb-sc .hb-qr1 { flex: 1 1 0; min-width: 0; } .hb-qrws.hb-sc .hb-scday { flex: 0 0 auto; } .hb-sc:not(.hb-sccoll) { flex-wrap: wrap !important; } .hb-sc:not(.hb-sccoll) .hb-scarw { order: 2; } .hb-sc:not(.hb-sccoll) .hb-scday { flex: 1 1 100%; margin: 4px 0 0; } }
+/* ردیف بیمار برای پذیرش: فشرده */
+.hb-sc { flex-wrap: wrap !important; align-items: center; gap: 6px; padding-bottom: 6px; }
+.hb-sc .hb-qr1 { flex: 1 1 calc(100% - 52px) !important; min-width: 0; }
+.hb-sc .hb-scarw { order: 1; margin: 0; }
+.hb-sc .hb-scday { order: 3; flex: 1 1 100% !important; min-height: 40px; height: 40px; margin: 0 !important; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; border-radius: 10px; } .hb-sc .hb-scday span { font-size: 18px; } .hb-sc .hb-scday small { font-size: 13px; }
+.hb-sccoll .hb-qr1 { flex: 1 1 calc(100% - 52px) !important; }
+.hb-qrw.hb-qrws.hb-sc > .hb-qr1.hb-scopen { flex: 0 0 auto !important; width: calc(100% - 50px) !important; max-width: calc(100% - 50px) !important; box-sizing: border-box; }
