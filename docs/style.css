@@ -2749,3 +2749,13 @@ html body .hb-staffhdr .hb-drbar .hb-drbtn { position: absolute; top: 10px; righ
 html body .hb-staffhdr .hb-drbar.hb-titlebar { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; }
 html body .hb-staffhdr .hb-drbar .hb-tmid { order: 1; } html body .hb-staffhdr .hb-drbar .hb-drbadge { order: 2; }
 html body .hb-staffhdr .hb-drbar.hb-titlebar { width: 100%; box-sizing: border-box; align-self: stretch; margin-inline: 0; }
+/* دکمهٔ ＋ بیرون از نوار عنوان (سمت چپ)، هم‌ردیف با آن */
+html body .hb-nav1, html body .hb-secpage .hb-nav1, html body .hb-drpage .hb-nav1 { display: flex; align-items: center; gap: 8px; position: relative; }
+html body .hb-nav1 button[data-hb-grp] { flex: 1 1 auto; width: auto; min-width: 0; padding: 0 14px; margin: 0; }
+html body .hb-secpage .hb-nav1 button[data-hb-grp] { flex: 1 1 auto; width: auto; margin: 0; }
+html body .hb-nav1 button.hb-plus { position: static; transform: none; flex: 0 0 52px; width: 52px; height: 52px; min-height: 52px; margin: 0; border-radius: 14px; }
+html body .hb-nav1 .hb-plusm { position: absolute; left: 0; top: 58px; width: auto; }
+html body .hb-nav1 { flex-wrap: nowrap !important; }
+html body .hb-nav1 button[data-hb-grp] { flex: 1 1 auto !important; width: auto !important; }
+html body .hb-nav1 button.hb-plus { flex: 0 0 52px !important; width: 52px !important; min-width: 52px !important; height: 52px !important; }
+html body .hb-nav1 button[data-hb-grp] { min-height: 52px !important; height: 52px; font-size: 16px; }
