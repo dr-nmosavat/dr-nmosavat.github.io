@@ -2877,3 +2877,14 @@ html .hb-drnav [data-hb-dtab="pharm"], html .hb-drnav [data-hb-dtab="store"], ht
 html body .hb-usf .hb-byl2 input[type="text"] { min-height: 40px; }
 .hb-stf .jd { display: flex; gap: 6px; } html body .hb-usf .jd select { flex: 1 1 0; width: 0; min-width: 0; }
 .hb-byl2 label:nth-child(2) { grid-column: 1 / -1; } html body .hb-usf .hb-byl2 .hb-expsel select { min-height: 40px; }
+/* v41 پیوست‌ها و لینک نتیجه */
+.hb-rfiles { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 8px; }
+.hb-rfile { position: relative; width: 96px; border: 1px solid #d7e0ec; border-radius: 10px; padding: 4px; background: #fff; text-align: center; }
+.hb-rfile img { width: 100%; height: 80px; object-fit: cover; border-radius: 6px; cursor: zoom-in; background: #eef2f7; display: block; }
+.hb-rfile small { display: block; font-size: 10.5px; color: #667; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hb-rfile .hb-qb { position: absolute; top: -8px; left: -8px; width: 26px; height: 26px; padding: 0; border-radius: 50%; background: #fff; font-size: 12px; }
+.hb-fpdf { display: block; font-size: 42px; line-height: 80px; height: 80px; cursor: pointer; }
+.hb-upl { display: inline-block; cursor: pointer; }
+html body .hb-usf input[data-hb-shurl] { font-size: 13px; }
+.hb-svsl { margin: 6px 0; } html body .hb-usf .hb-svsl select { flex: 1 1 0; width: 0; min-width: 0; min-height: 40px; } html body .hb-usf .hb-svsl input[type="text"] { width: 64px; flex: 0 0 auto; min-height: 40px; text-align: center; }
+html body .hb-rfile .hb-qb { position: absolute; top: -8px; left: -8px; width: 26px !important; height: 26px !important; min-height: 0 !important; min-width: 0 !important; padding: 0 !important; line-height: 24px; border-radius: 50%; font-size: 12px; }

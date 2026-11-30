@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>نتیجهٔ آزمایش | دکتر نیلوفر مساوات</title>
+<link rel="stylesheet" href="style.css?v=20261130214211">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f5aa6">
+<style>
+.rs-wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+.rs-head { text-align: center; padding: 14px 0 6px; } .rs-head img { width: 44px; height: 44px; } .rs-head h1 { font-size: 19px; margin: 6px 0 2px; color: #1f3b63; } .rs-head p { margin: 0; color: #667; font-size: 13px; }
+.rs-card { background: #fff; border: 1px solid #d7e0ec; border-radius: 16px; padding: 14px; margin: 14px 0; box-shadow: 0 2px 10px rgba(31,59,99,.06); }
+.rs-card h2 { font-size: 16.5px; margin: 0 0 6px; color: #1f3b63; } .rs-meta { color: #667; font-size: 13px; margin-bottom: 8px; }
+.rs-t { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; } .rs-t th, .rs-t td { padding: 7px 6px; border-bottom: 1px solid #eef2f7; text-align: right; } .rs-t th { color: #667; font-weight: 600; font-size: 12.5px; }
+.rs-t .bad td { color: #c62828; font-weight: 700; } .rs-t td[dir=ltr] { text-align: left; }
+.rs-txt { white-space: pre-wrap; background: #f6f8fb; border: 1px solid #e1e6ee; border-radius: 10px; padding: 9px 11px; margin: 8px 0; line-height: 1.9; }
+.rs-imgs { display: flex; flex-wrap: wrap; gap: 8px; } .rs-imgs img { width: 140px; height: 140px; object-fit: cover; border-radius: 10px; border: 1px solid #d7e0ec; cursor: zoom-in; background: #eef2f7; }
+.rs-imgs a { display: inline-block; padding: 10px 12px; border: 1px solid #d7e0ec; border-radius: 10px; text-decoration: none; }
+.rs-note { color: #8a5a00; background: #fff8e1; border: 1px solid #f0d28a; border-radius: 12px; padding: 9px 11px; font-size: 13.5px; }
+.rs-msg { text-align: center; color: #667; padding: 30px 0; }
+.rs-foot { text-align: center; font-size: 12.5px; color: #889; margin: 20px 0; } .rs-foot a { color: #1f5aa6; }
+#rs-zoom { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.85); display: none; align-items: center; justify-content: center; z-index: 50; cursor: pointer; } #rs-zoom img { max-width: 96%; max-height: 92%; }
+@media print { .rs-foot, #rs-print { display: none; } .rs-card { box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="rs-wrap">
+  <div class="rs-head"><img src="favicon.svg" alt=""><h1>نتیجهٔ آزمایش و تصویربرداری</h1><p>مطب دکتر مساوات</p></div>
+  <div id="rs-out"><p class="rs-msg">در حال دریافت نتیجه…</p></div>
+  <p class="rs-foot"><button type="button" id="rs-print" class="btn ghost small" onclick="window.print()">🖨 چاپ یا ذخیرهٔ PDF</button><br><br><a href="./">drniloofarmosavat.ir</a></p>
+</div>
+<div id="rs-zoom" onclick="this.style.display='none'"><img alt=""></div>
+<script>
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbzo2VYI-uF9SoyoMkgMbCnM5s5-zOvsPJDp4Ea9C2GHmeBEsJMoVhlbccVgtnpqx_TM/exec";
+  var q = {}; location.search.replace(/^\?/, "").split("&").forEach(function (p) { var i = p.indexOf("="); if (i > 0) q[decodeURIComponent(p.slice(0, i))] = decodeURIComponent(p.slice(i + 1)); });
+  var out = document.getElementById("rs-out"), n = 0;
+  function fa(s) { return String(s == null ? "" : s).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function jDate(iso) { iso = String(iso || ""); if (!/^\d{4}-\d{2}-\d{2}/.test(iso)) return ""; try { var d = new Date(iso.slice(0, 10) + "T12:00:00"); return isNaN(d) ? "" : d.toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" }); } catch (e) { return ""; } }
+  function call(body, cb) {   // روش اسکریپت (برای همهٔ مرورگرها، حتی قدیمی)
+    var name = "__rs" + (++n) + "_" + Date.now(), sc = document.createElement("script"), done = false;
+    var tm = setTimeout(function () { fin({ ok: false, err: "net" }); }, 30000);
+    function fin(j) { if (done) return; done = true; clearTimeout(tm); window[name] = function () {}; if (sc.parentNode) sc.parentNode.removeChild(sc); cb(j || { ok: false, err: "net" }); }
+    window[name] = fin; sc.onerror = function () { fin({ ok: false, err: "net" }); };
+    sc.src = API + "?cb=" + name + "&d=" + encodeURIComponent(JSON.stringify(body)); document.body.appendChild(sc);
+  }
+  function outOf(v, lo, hi) { var x = Number(String(v).replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; })); if (isNaN(x) || v === "") return 0; if (lo !== "" && lo != null && x < Number(lo)) return -1; if (hi !== "" && hi != null && x > Number(hi)) return 1; return 0; }
+  var key = q.r ? { r: q.r, k: q.k } : { p: q.p, k: q.k };
+  if (!q.k || (!q.r && !q.p)) { out.innerHTML = '<p class="rs-msg">لینک کامل نیست. لطفاً همان لینکی را که کلینیک فرستاده باز کنید.</p>'; return; }
+  call({ a: "resultPublic", r: q.r, p: q.p, k: q.k }, function (j) {
+    if (!j.ok) { out.innerHTML = '<p class="rs-msg">' + (j.err === "auth" ? "این لینک معتبر نیست." : j.err === "notfound" ? "نتیجه هنوز آماده نیست." : "ارتباط برقرار نشد؛ چند لحظه بعد دوباره صفحه را باز کنید.") + "</p>"; return; }
+    var note = j.cfg && j.cfg.pub_result_note ? '<p class="rs-note">' + esc(j.cfg.pub_result_note) + "</p>" : '<p class="rs-note">تفسیر نهایی و تصمیم درمانی با دامپزشک است؛ برای توضیح با کلینیک تماس بگیرید.</p>';
+    if (!j.items.length) { out.innerHTML = '<p class="rs-msg">هنوز نتیجه‌ای ثبت نشده است.</p>'; return; }
+    out.innerHTML = j.items.map(function (r) {
+      var rows = r.rows || [];
+      return '<div class="rs-card"><h2>' + esc(r.tpl || r.reason || r.dept || "نتیجه") + '</h2><div class="rs-meta">🐾 ' + esc(r.name) + (r.species ? " · " + esc(r.species) : "") + " · " + esc(jDate(r.at) || jDate(r.date)) + (r.dept ? " · " + esc(r.dept) : "") + "</div>"
+        + (rows.length ? '<table class="rs-t"><tr><th>مورد</th><th>نتیجه</th><th>محدودهٔ طبیعی</th></tr>' + rows.map(function (x) { var o = x.type === "num" ? outOf(x.val, x.lo, x.hi) : 0; return "<tr" + (o ? ' class="bad"' : "") + "><td>" + esc(x.label) + '</td><td dir="ltr">' + esc(x.val) + (x.unit ? " <small>" + esc(x.unit) + "</small>" : "") + (o > 0 ? " ↑" : o < 0 ? " ↓" : "") + '</td><td dir="ltr">' + (x.lo !== "" || x.hi !== "" ? esc((x.lo || "…") + " – " + (x.hi || "…")) : "") + "</td></tr>"; }).join("") + "</table>" : "")
+        + (r.text ? '<div class="rs-txt">' + esc(r.text) + "</div>" : "")
+        + (r.files && r.files.length ? '<div class="rs-imgs">' + r.files.map(function (f) { return /^image/.test(f.mime) ? '<img alt="" data-f="' + esc(f.id) + '" data-r="' + esc(r.id) + '">' : '<a href="#" data-pdf="' + esc(f.id) + '">📄 ' + esc(f.name) + "</a>"; }).join("") + "</div>" : "")
+        + "</div>";
+    }).join("") + note;
+    [].forEach.call(out.querySelectorAll("img[data-f]"), function (im) { call({ a: "filePublic", id: im.getAttribute("data-f"), r: q.r, p: q.p, k: q.k }, function (f) { if (f.ok) im.src = "data:" + f.mime + ";base64," + f.data; }); });
+  });
+  out.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.tagName === "IMG" && t.src) { var z = document.getElementById("rs-zoom"); z.querySelector("img").src = t.src; z.style.display = "flex"; }
+    if (t.getAttribute && t.getAttribute("data-pdf")) { e.preventDefault(); var w = window.open("", "_blank"); call({ a: "filePublic", id: t.getAttribute("data-pdf"), r: q.r, p: q.p, k: q.k }, function (f) { if (!f.ok) return; try { var b = atob(f.data), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); var u = URL.createObjectURL(new Blob([a], { type: "application/pdf" })); if (w) w.location = u; else location = u; } catch (x) {} }); }
+  });
+})();
+</script>
+</body>
+</html>
