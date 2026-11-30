@@ -1330,18 +1330,18 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function tokSet(t) { try { if (t) localStorage.setItem("dm_hb_tok", JSON.stringify({ t: t, exp: (Number(String(t).split(".")[0]) || Date.now() + 3 * 86400000) - 60000 })); else localStorage.removeItem("dm_hb_tok"); } catch (e) {} }
   var DRPAGE = document.body.classList.contains("hb-drpage"), SECP = document.body.classList.contains("hb-secpage");
   var drListRun = null, pendingReq = "";
-  function grpOf(v) { return { refs: "clients", today: "clients", pt: "clients", list: "book", "new": "book", req: "book", code: "book", adopt: "more", svc: "more", rep: SECP ? "clients" : "more", appt: "clients" }[v]; }
+  function grpOf(v) { return { pharm: "clients", store: "clients", equip: "clients", buy: "clients", refs: "clients", today: "clients", pt: "clients", list: "book", "new": "book", req: "book", code: "book", adopt: "more", svc: "more", rep: SECP ? "clients" : "more", appt: "clients" }[v]; }
   var lastView = "";
-  var SECMAP = [["today", "pt", "appt"], ["refs"], ["list", "req", "code", "new", "adopt"], ["rep", "svc"]];
+  var SECMAP = [["today", "pt", "appt"], ["refs"], ["pharm", "store", "equip", "buy"], ["list", "req", "code", "new", "adopt"], ["rep", "svc"]];
   var SEC_DEF_C = ["today", "patients", "pat_edit", "appts", "inv_view", "inv_pay", "rep_day"];
   function myPerms() { var m = null; try { m = JSON.parse(localStorage.getItem("dm_hb_me") || "null"); } catch (x) {} if (m && m.perms && m.v38) return m.perms; return SECP ? SEC_DEF_C : ["*"]; }
   function can(p) { var ps = myPerms(); return ps.indexOf("*") > -1 || ps.indexOf(p) > -1; }
   function hasDept() { return myPerms().some(function (x) { return x === "*" || /^d_/.test(x); }); }
-  var VIEW_PERM = { today: ["today"], pt: ["patients"], appt: ["appts"], rep: ["rep_day", "rep_dr"], svc: ["tariff"], list: ["book"], req: ["book"], code: ["book"], "new": ["book"], adopt: ["adopt"], refs: ["refer", "@dept"] };
+  var VIEW_PERM = { today: ["today"], pt: ["patients"], appt: ["appts"], rep: ["rep_day", "rep_dr"], svc: ["tariff"], list: ["book"], req: ["book"], code: ["book"], "new": ["book"], adopt: ["adopt"], refs: ["refer", "@dept"], pharm: ["inv_see", "stock_use", "buy_entry", "stock_mgr"], store: ["inv_see", "stock_use", "buy_entry", "stock_mgr"], equip: ["inv_see", "stock_use", "buy_entry", "stock_mgr"], buy: ["buy_entry", "stock_mgr"] };
   function viewOK(v) { var need = VIEW_PERM[v]; if (!need) return true; return need.some(function (p) { return p === "@dept" ? hasDept() : can(p); }); }
-  function firstView() { return ["today", "refs", "pt", "appt", "rep", "svc", "list", "adopt"].filter(viewOK)[0] || "today"; }
+  function firstView() { return ["today", "refs", "pharm", "pt", "appt", "rep", "svc", "list", "adopt"].filter(viewOK)[0] || "today"; }
   function secPages(v) { var g = SECMAP.filter(function (a) { return a.indexOf(v) > -1; })[0] || []; return g.filter(function (k) { return root.querySelector('[data-hb-dtab="' + k + '"]') && viewOK(k); }); }
-  function dview(v) { try { mkAct(""); } catch (e0) {} if (SECP && ["list", "new", "req", "code", "adopt", "pet"].indexOf(v) > -1) v = "today"; if (isDr() && VIEW_PERM[v] && !viewOK(v)) v = firstView(); if (v !== "pet") lastView = v; root.removeAttribute("data-dcollapsed"); root.setAttribute("data-dview", v); try { syncBillMode(); } catch (e9) {} var _g = grpOf(v); if (_g) { root.setAttribute("data-grp", _g); [].forEach.call(root.querySelectorAll("[data-hb-grp]"), function (gb) { gb.classList.toggle("on", gb.getAttribute("data-hb-grp") === _g); }); } try { var TT = { refs: "📥 ارجاع‌ها", today: "📅 مراجعین امروز", pt: "👥 همه بیماران", appt: "🗓 نوبت‌ها", rep: "📊 گزارشات", svc: "💰 تعرفه‌ها", adopt: "🏡 واگذاری", list: "📒 شناسنامه‌ها", req: "📒 شناسنامه‌ها", code: "📒 شناسنامه‌ها", new: "📒 شناسنامه‌ها", pet: "📒 شناسنامه‌ها" }, g0 = root.querySelector('[data-hb-grp="clients"]'); if (g0 && TT[v]) { g0.textContent = TT[v]; g0.classList.add("on"); g0.setAttribute("data-multi", secPages(v).length > 1 ? "1" : ""); var sm0 = document.querySelector("[data-hb-secm]"); if (sm0) sm0.hidden = true; } } catch (e8) {} if (v === "today" && isDr() && srvOn() && todayBox()) todayLoad(); if (v === "appt" && isDr() && srvOn() && apBox()) apEnter(); if (v === "svc" && isDr() && srvOn()) svcEnter(); if (v === "rep" && isDr() && srvOn()) repEnter(); if (v === "refs" && isDr() && srvOn()) refEnter(); [].forEach.call(root.querySelectorAll("[data-hb-dtab]"), function (b) { b.classList.toggle("on", b.getAttribute("data-hb-dtab") === v); }); if (v === "list" && isDr() && srvOn() && drListRun) drListRun(); if (v === "adopt" && isDr() && srvOn()) adLoad(); if (v === "req" && isDr() && srvOn()) rqLoad(); if (v === "pt" && isDr() && srvOn() && ptBox() && !ptBox().hasAttribute("data-on")) { ptBox().setAttribute("data-on", "1"); ptEnter(); } if (v !== "pt" && ptBox()) ptBox().removeAttribute("data-on"); if (v === "list") tabCounts(); if (v !== "new" && v !== "pet") pendingReq = ""; }
+  function dview(v) { try { mkAct(""); } catch (e0) {} if (SECP && ["list", "new", "req", "code", "adopt", "pet"].indexOf(v) > -1) v = "today"; if (isDr() && VIEW_PERM[v] && !viewOK(v)) v = firstView(); if (v !== "pet") lastView = v; root.removeAttribute("data-dcollapsed"); root.setAttribute("data-dview", v); try { syncBillMode(); } catch (e9) {} var _g = grpOf(v); if (_g) { root.setAttribute("data-grp", _g); [].forEach.call(root.querySelectorAll("[data-hb-grp]"), function (gb) { gb.classList.toggle("on", gb.getAttribute("data-hb-grp") === _g); }); } try { var TT = { pharm: "💊 داروخانه", store: "📦 انبار", equip: "🩺 تجهیزات", buy: "🧾 فاکتورهای خرید", refs: "📥 ارجاع‌ها", today: "📅 مراجعین امروز", pt: "👥 همه بیماران", appt: "🗓 نوبت‌ها", rep: "📊 گزارشات", svc: "💰 تعرفه‌ها", adopt: "🏡 واگذاری", list: "📒 شناسنامه‌ها", req: "📒 شناسنامه‌ها", code: "📒 شناسنامه‌ها", new: "📒 شناسنامه‌ها", pet: "📒 شناسنامه‌ها" }, g0 = root.querySelector('[data-hb-grp="clients"]'); if (g0 && TT[v]) { g0.textContent = TT[v]; g0.classList.add("on"); g0.setAttribute("data-multi", secPages(v).length > 1 ? "1" : ""); var sm0 = document.querySelector("[data-hb-secm]"); if (sm0) sm0.hidden = true; } } catch (e8) {} if (v === "today" && isDr() && srvOn() && todayBox()) todayLoad(); if (v === "appt" && isDr() && srvOn() && apBox()) apEnter(); if (v === "svc" && isDr() && srvOn()) svcEnter(); if (v === "rep" && isDr() && srvOn()) repEnter(); if (v === "refs" && isDr() && srvOn()) refEnter(); if (["pharm", "store", "equip", "buy"].indexOf(v) > -1) { stkQ = ""; if (isDr() && srvOn()) stkEnter(v); } [].forEach.call(root.querySelectorAll("[data-hb-dtab]"), function (b) { b.classList.toggle("on", b.getAttribute("data-hb-dtab") === v); }); if (v === "list" && isDr() && srvOn() && drListRun) drListRun(); if (v === "adopt" && isDr() && srvOn()) adLoad(); if (v === "req" && isDr() && srvOn()) rqLoad(); if (v === "pt" && isDr() && srvOn() && ptBox() && !ptBox().hasAttribute("data-on")) { ptBox().setAttribute("data-on", "1"); ptEnter(); } if (v !== "pt" && ptBox()) ptBox().removeAttribute("data-on"); if (v === "list") tabCounts(); if (v !== "new" && v !== "pet") pendingReq = ""; }
   function purgeDrCache() { db.pets = db.pets.filter(function (p) { return !srvOf(p); }); db.recs = db.recs.filter(function (r) { return db.pets.some(function (p) { return p.id === r.pet; }); }); db.cur = db.pets[0] ? db.pets[0].id : null; save(); }
   function drDrop(msg) { try { localStorage.removeItem("dm_hb_dr"); } catch (e) {} purgeDrCache(); tokSet(""); setTimeout(function () { applyRole(); render(); toast(msg); }, 0); }
   function hbAsk(msg, okText, cb) {
@@ -1493,8 +1493,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var bar = document.querySelector(".hb-drbar"); if (!bar) return;
     var hb = document.createElement("button"); hb.type = "button"; hb.className = "hb-hmb"; hb.setAttribute("data-hb-hmb", ""); hb.setAttribute("aria-label", "منو"); hb.textContent = "☰"; bar.insertBefore(hb, bar.firstChild);
     try { var lg = document.querySelector(".hb-staffhdr .brandcol .logo"), tt = bar.querySelector(".hb-ttl"); if (lg && tt && !tt.querySelector(".hb-ttlogo")) { var c2 = lg.cloneNode(true); c2.setAttribute("class", "logo hb-ttlogo"); tt.insertBefore(c2, tt.firstChild); } } catch (e5) {}
-    var MG = [["🩺", "مراجعین", ["today", "pt", "appt"]], ["📥", "ارجاع‌ها", ["refs"]], ["📒", "شناسنامه‌ها", ["list", "req", "code", "new", "adopt"]], ["💰", "مالی", ["rep", "svc"]]];
-    var MS = [["🔬", "پاراکلینیک", [["🧪", "آزمایشگاه"], ["🩻", "تصویربرداری"]]], ["💊", "دارو و تجهیزات", [["💊", "داروخانه"], ["📦", "انبار"]]]];
+    var MG = [["🩺", "مراجعین", ["today", "pt", "appt"]], ["📥", "ارجاع‌ها", ["refs"]], ["💊", "دارو و تجهیزات", ["pharm", "store", "equip", "buy"]], ["📒", "شناسنامه‌ها", ["list", "req", "code", "new", "adopt"]], ["💰", "مالی", ["rep", "svc"]]];
+    var MS = [["🔬", "پاراکلینیک", [["🧪", "آزمایشگاه"], ["🩻", "تصویربرداری"]]]];
     function fitM() { var m = document.querySelector("[data-hb-mnu]"), vv = window.visualViewport; if (!m || !vv) return; m.style.right = "auto"; m.style.bottom = "auto"; m.style.left = vv.offsetLeft + "px"; m.style.top = vv.offsetTop + "px"; m.style.width = vv.width + "px"; m.style.height = vv.height + "px"; }
     if (window.visualViewport) { window.visualViewport.addEventListener("resize", fitM); window.visualViewport.addEventListener("scroll", fitM); }
     function closeM() { var m = document.querySelector("[data-hb-mnu]"); if (m) m.remove(); document.documentElement.classList.remove("hb-mnuopen"); }
@@ -1511,7 +1511,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     function usAgo(u) { return u.ago < 0 ? "هنوز وارد نشده" : u.ago <= 300 ? "🟢 آنلاین" : u.ago < 3600 ? toolFa(Math.round(u.ago / 60)) + " دقیقه پیش" : u.ago < 86400 ? toolFa(Math.round(u.ago / 3600)) + " ساعت پیش" : toolFa(Math.round(u.ago / 86400)) + " روز پیش"; }
     function usList() {
       var b = usBody(); if (!b) return;
-      b.innerHTML = '<div class="hb-usbtns"><button type="button" class="btn primary small" data-hb-usnew>＋ کاربر جدید</button><button type="button" class="btn ghost small" data-hb-usroles>🎭 نقش‌ها</button><button type="button" class="btn ghost small" data-hb-usdepts>🏥 بخش‌ها</button></div>' + (US.items.length ? US.items.map(function (u) { return '<button type="button" class="hb-usr' + (u.active ? "" : " off") + '" data-hb-usedit="' + esc(u.id) + '"><span><b>' + esc(u.name) + "</b> · " + esc(u.roleName) + "</span><em>" + (u.active ? usAgo(u) : "غیرفعال") + "</em></button>"; }).join("") : '<p class="hb-qmsg">هنوز کاربر شخصی تعریف نشده است. با «＋ کاربر جدید» شروع کنید. ورود قبلی با رمز مشترک تا آن زمان کار می‌کند.</p>');
+      b.innerHTML = '<div class="hb-usbtns"><button type="button" class="btn primary small" data-hb-usnew>＋ کاربر جدید</button><button type="button" class="btn ghost small" data-hb-usroles>🎭 نقش‌ها</button><button type="button" class="btn ghost small" data-hb-usdepts>🏥 بخش‌ها</button><button type="button" class="btn ghost small" data-hb-usalert>🔔 هشدار ایمیلی</button></div>' + (US.items.length ? US.items.map(function (u) { return '<button type="button" class="hb-usr' + (u.active ? "" : " off") + '" data-hb-usedit="' + esc(u.id) + '"><span><b>' + esc(u.name) + "</b> · " + esc(u.roleName) + "</span><em>" + (u.active ? usAgo(u) : "غیرفعال") + "</em></button>"; }).join("") : '<p class="hb-qmsg">هنوز کاربر شخصی تعریف نشده است. با «＋ کاربر جدید» شروع کنید. ورود قبلی با رمز مشترک تا آن زمان کار می‌کند.</p>');
     }
     function usDefs() { return US.defs || Object.keys(US.perms).map(function (k) { return { key: k, label: US.perms[k], group: "" }; }); }
     function usRoleOf(k) { return US.roles.filter(function (r) { return r.key === k; })[0] || { perms: [] }; }
@@ -1540,6 +1540,18 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       b.innerHTML = '<div class="hb-usbtns"><button type="button" class="btn ghost small" data-hb-usback>→ برگشت</button></div><h4 class="hb-pth2">نقش‌ها</h4>' + US.roles.map(function (r) { return '<button type="button" class="hb-usr" data-hb-usrole2="' + esc(r.key) + '"' + (r.all ? " disabled" : "") + "><span><b>" + esc(r.name) + "</b> · " + (r.base === "sec" ? "صفحهٔ منشی" : "صفحهٔ دکتر") + "</span><em>" + (r.all ? "همهٔ دسترسی‌ها" : "ویرایش") + "</em></button>"; }).join("")
         + '<div class="hb-usf" data-hb-usrk="' + esc(cur ? cur.key : "") + '"><h4 class="hb-pth2">' + (cur ? "ویرایش نقش «" + esc(cur.name) + "»" : "＋ نقش جدید") + '</h4><label>نام نقش<input type="text" maxlength="40" data-hb-rname value="' + esc(cur ? cur.name : "") + '"' + (cur && cur.builtin ? " disabled" : "") + '></label><label>صفحه<select data-hb-rbase' + (cur && cur.builtin ? " disabled" : "") + '><option value="sec"' + (cur && cur.base === "sec" ? " selected" : "") + '>صفحهٔ منشی</option><option value="dr"' + (cur && cur.base === "dr" ? " selected" : "") + ">صفحهٔ دکتر</option></select></label>"
         + '<div class="hb-usex"><b>تیک‌های پیش‌فرض این نقش</b><small>تغییر نقش، تیک‌های افرادی را که جداگانه تنظیم شده‌اند عوض نمی‌کند.</small>' + usTicks("data-hb-rperm", cur ? cur.perms : [], null, null, false) + '</div><p class="hb-err" data-hb-userr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-rsave>ذخیرهٔ نقش</button></div></div>';
+    }
+    function usAlert(j0) {
+      var b = usBody(); if (!b) return;
+      var draw = function (j) {
+        if (!j.ok) { b.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"; return; } var c = j.cfg, hs = "";
+        for (var h = 0; h < 24; h++) hs += '<option value="' + h + '"' + (c.hour === h ? " selected" : "") + ">ساعت " + toolFa(h) + "</option>";
+        b.innerHTML = '<div class="hb-usbtns"><button type="button" class="btn ghost small" data-hb-usback>→ برگشت</button></div><div class="hb-usf" data-hb-alf><h4 class="hb-pth2">🔔 هشدار ایمیلی روزانه</h4><small class="hb-mut">هر روز در ساعت انتخابی، فهرست کمبودها، اقلام نزدیک انقضا، تاریخ‌گذشته‌ها، تجهیزات در تعمیر و فاکتورهای در انتظار تأیید به این ایمیل فرستاده می‌شود (اگر هشداری نباشد ایمیلی نمی‌آید). در سایت هم با عدد قرمز کنار «دارو و تجهیزات» دیده می‌شود.</small>'
+          + '<label>ایمیل<input type="email" dir="ltr" data-al="email" value="' + esc(c.email) + '" placeholder="name@example.com"></label><label>ساعت ارسال<select data-al="hour">' + hs + '</select></label><label>هشدار انقضا، پیش‌فرض چند روز قبل<input type="text" inputmode="numeric" dir="ltr" data-al="exp" value="' + esc(c.expDays) + '"></label><label class="hb-usck"><input type="checkbox" data-al="on"' + (c.on ? " checked" : "") + "> ارسال روزانه فعال باشد</label>"
+          + (j.trig === false && c.on ? '<p class="hb-err">زمان‌بندی خودکار هنوز فعال نشده؛ یک بار در Apps Script تابع <b dir="ltr">setupStockAlerts</b> را اجرا و اجازه بدهید.</p>' : "") + (c.last ? '<small class="hb-mut">آخرین ارسال: ' + esc(jLabel(c.last)) + "</small>" : "")
+          + '<p class="hb-err" data-hb-userr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-alsave>ذخیره</button><button type="button" class="btn ghost" data-hb-altest>ذخیره و ارسال آزمایشی</button></div></div>';
+      };
+      if (j0) return draw(j0); b.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>'; api({ a: "alertCfg", t: tokGet() }).then(draw);
     }
     function usDepts(edit) {
       var b = usBody(); if (!b) return; var ds = US.depts || [], cur = edit ? ds.filter(function (d) { return d.key === edit; })[0] : null;
@@ -1595,6 +1607,18 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       if (t.closest("[data-hb-usnew]")) { usForm(null); return; }
       if (t.closest("[data-hb-usroles]")) { usRoles(""); return; }
       if (t.closest("[data-hb-usdepts]")) { usDepts(""); return; }
+      if (t.closest("[data-hb-usalert]")) { usAlert(null); return; }
+      if (t.closest("[data-hb-alsave]") || t.closest("[data-hb-altest]")) {
+        var fa = t.closest("[data-hb-alf]"), era = fa.querySelector("[data-hb-userr]"), test = !!t.closest("[data-hb-altest]");
+        var av = { email: fa.querySelector("[data-al=email]").value.trim(), hour: fa.querySelector("[data-al=hour]").value, expDays: faDigits2(fa.querySelector("[data-al=exp]").value) || 90, on: fa.querySelector("[data-al=on]").checked };
+        if (av.on && !av.email) { era.textContent = "ایمیل را بنویسید."; era.hidden = false; return; }
+        api({ a: "alertCfg", t: tokGet(), v: av }).then(function (j) {
+          if (!j.ok) { era.textContent = j.err === "bad" ? "ایمیل درست نیست." : errMsg(j.err); era.hidden = false; return; }
+          if (!test) { usAlert(j); toast("✅ تنظیمات هشدار ذخیره شد."); return; }
+          api({ a: "alertTest", t: tokGet() }).then(function (k) { usAlert(j); toast(k.ok ? "📩 ایمیل آزمایشی فرستاده شد؛ صندوق ایمیل (و Spam) را ببینید." : "⚠️ ارسال نشد" + (k.err === "noemail" ? ": ایمیل ثبت نشده." : "؛ یک بار تابع setupStockAlerts را در Apps Script اجرا کنید."), 7000); });
+        });
+        return;
+      }
       if ((b = t.closest("[data-hb-dpedit]"))) { usDepts(b.getAttribute("data-hb-dpedit")); return; }
       if (t.closest("[data-hb-dpsave]")) {
         var f3 = t.closest("[data-hb-dpk]"), er3 = f3.querySelector("[data-hb-userr]"), dv = { key: f3.getAttribute("data-hb-dpk"), name: f3.querySelector("[data-hb-dpname]").value.trim() }, da = f3.querySelector("[data-hb-dpact]");
@@ -1629,7 +1653,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         var av = g[2].filter(function (k) { return tx[k] && viewOK(k); }); if (!av.length) return;
         if (av.length === 1) { var rn = av[0] === "refs" ? Number(localStorage.getItem("dm_hb_refn") || 0) : 0; items += '<button type="button" class="hb-mi' + (cur === av[0] ? " on" : "") + '" data-hb-mgo="' + av[0] + '">' + esc(tx[av[0]]) + (av[0] === "refs" ? ' <span class="hb-refn" data-hb-refn' + (rn ? "" : " hidden") + ">" + (rn ? toolFa(rn) : "") + "</span>" : "") + "</button>"; return; }
         var open = av.indexOf(cur) > -1;
-        items += '<button type="button" class="hb-mi hb-mg' + (open ? " open" : "") + '" data-hb-mg="' + gi + '"><span>' + g[0] + " " + g[1] + '</span><span class="hb-arw">' + (open ? "▴" : "▾") + '</span></button><div class="hb-msub" data-hb-msub="' + gi + '"' + (open ? "" : " hidden") + ">" + av.map(function (k) { return '<button type="button" class="hb-mi hb-mis' + (cur === k ? " on" : "") + '" data-hb-mgo="' + k + '">' + esc(tx[k]) + "</button>"; }).join("") + "</div>";
+        var sn = av.indexOf("pharm") > -1 || av.indexOf("buy") > -1 ? Number(localStorage.getItem("dm_hb_stkn") || 0) : 0; items += '<button type="button" class="hb-mi hb-mg' + (open ? " open" : "") + '" data-hb-mg="' + gi + '"><span>' + g[0] + " " + g[1] + (sn ? ' <span class="hb-refn" data-hb-stkn>' + toolFa(sn) + "</span>" : "") + '</span><span class="hb-arw">' + (open ? "▴" : "▾") + '</span></button><div class="hb-msub" data-hb-msub="' + gi + '"' + (open ? "" : " hidden") + ">" + av.map(function (k) { return '<button type="button" class="hb-mi hb-mis' + (cur === k ? " on" : "") + '" data-hb-mgo="' + k + '">' + esc(tx[k]) + "</button>"; }).join("") + "</div>";
       });
       MS.forEach(function (g, gi) {
         items += '<button type="button" class="hb-mi hb-mg hb-misoon" data-hb-mg="s' + gi + '"><span>' + g[0] + " " + g[1] + '</span><span><small>به‌زودی</small> <span class="hb-arw">▾</span></span></button><div class="hb-msub" data-hb-msub="s' + gi + '" hidden>' + g[2].map(function (x) { return '<button type="button" class="hb-mi hb-mis hb-misoon" data-hb-msoon="' + x[1] + '"><span>' + x[0] + " " + x[1] + "</span><small>به‌زودی</small></button>"; }).join("") + "</div>";
@@ -3318,10 +3342,174 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var nw = JSON.stringify({ name: j.name || "", roleName: j.roleName || "", perms: j.perms || [], id: j.id || "", v38: "id" in j });
       try { localStorage.setItem("dm_hb_me", nw); } catch (x) {}
       var v = root.getAttribute("data-dview") || ""; if (old !== nw && v && VIEW_PERM[v] && !viewOK(v)) dview(firstView());
+      if (viewOK("pharm") && (can("stock_mgr") || can("users"))) stkLoad(true);
       api({ a: "refList", t: tokGet(), scope: "inbox" }).then(function (r) { if (r && r.ok) refBadge((r.items || []).filter(function (x) { return x.status !== "done"; }).length); });
     });
   }
   setTimeout(meRefresh, 1200); setInterval(function () { if (!document.hidden) meRefresh(); }, 300000);
+  // ---- داروخانه، انبار، تجهیزات، خرید (v40) ----
+  var STK = null, stkAt = 0, stkV = "", stkQ = "", stkJd = {}, stkAfter = "";
+  var STK_KIND = { pharm: "drug", store: "cons", equip: "equip" }, STK_ST = { ok: "✅ سالم", repair: "🔧 در تعمیر", broken: "⛔ خراب", retired: "🗄 کنار گذاشته" };
+  var STK_UNITS = ["عدد", "ویال", "آمپول", "قرص", "بسته", "جعبه", "شیشه", "سی‌سی", "میلی‌لیتر", "گرم", "رول", "جفت"];
+  function stkBox() { return q("[data-hb-stkbox]"); }
+  function stkLoad(force) { if (STK && !force && Date.now() - stkAt < 20000) return Promise.resolve(STK); return api({ a: "stkList", t: tokGet() }).then(function (j) { if (j.ok && j.items) { j.alerts = j.alerts || []; j.can = j.can || {}; STK = j; stkAt = Date.now(); stkBadge(j.alerts.length); } else if (j.ok) j = { ok: false, err: "old" }; return j; }); }
+  function stkBadge(n) { try { localStorage.setItem("dm_hb_stkn", String(n || 0)); } catch (x) {} [].forEach.call(document.querySelectorAll("[data-hb-stkn]"), function (e) { e.textContent = n ? toolFa(n) : ""; e.hidden = !n; }); }
+  function stkMsg(h) { var bx = stkBox(); if (bx) bx.innerHTML = '<div class="hb-ptform">' + h + "</div>"; }
+  function expLbl(iso) { if (!iso) return ""; var p = iso.split("-"); return toolFa(p[1] + "/" + p[0]); }
+  function expCls(iso, days) { if (!iso) return ""; var td = isoNow(); if (iso < td) return "bad"; return iso <= isoPlus(td, days || (STK && STK.expDef) || 90) ? "warn" : ""; }
+  function stkEnter(v) {
+    stkV = v || stkV; var bx = stkBox(); if (!bx) return; if (!STK) stkMsg('<p class="hb-qmsg">در حال بارگذاری…</p>');
+    stkLoad(true).then(function (j) { if (!j.ok) { stkMsg('<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"); return; } if (stkAfter) { var z = stkAfter; stkAfter = ""; if (z === "#buy") buyForm(); else stkItem(z); return; } if (stkV === "buy") buyEnter(); else stkRender(); });
+  }
+  function stkAlertsHtml(kind) {
+    var al = (STK.alerts || []).filter(function (a) { return kind === "buy" ? a.t === "pending" : a.kind === kind; }); if (!al.length) return "";
+    var IC = { low: "📉", exp: "⏳", expired: "⛔", equip: "🔧", warranty: "🛡", pending: "🧾" };
+    return '<div class="hb-stal"><b>⚠️ هشدارها (' + toolFa(al.length) + ")</b>" + al.map(function (a) { return '<div class="hb-stal1' + (a.t === "expired" || a.t === "low" ? " bad" : "") + '"' + (a.item ? ' data-hb-stitem="' + esc(a.item) + '" role="button"' : "") + ">" + IC[a.t] + " <b>" + esc(a.name) + "</b> " + esc(toolFa(String(a.msg).replace(/\d{4}-\d{2}-\d{2}/g, function (d) { return jLabel(d); }))) + "</div>"; }).join("") + "</div>";
+  }
+  function stkRender() {
+    var bx = stkBox(), kind = STK_KIND[stkV], c = STK.can || {}; if (!bx || !kind) return;
+    var qn = stkQ.toLowerCase(), l = STK.items.filter(function (x) { return x.kind === kind && (x.active || c.mgr) && (!qn || (x.name + " " + (x.cat || "") + " " + (x.serial || "")).toLowerCase().indexOf(qn) > -1); });
+    l.sort(function (a, b) { return a.active !== b.active ? (a.active ? -1 : 1) : a.name < b.name ? -1 : 1; });
+    var btns = kind === "equip" ? (c.mgr ? '<button type="button" class="btn primary small" data-hb-stnew>＋ دستگاه جدید</button>' : "")
+      : (c.use || c.mgr ? '<button type="button" class="btn primary small" data-hb-stuse>➖ ثبت مصرف</button>' : "") + (c.buy ? '<button type="button" class="btn ghost small" data-hb-stbuy>🧾 فاکتور خرید</button>' : "") + (c.mgr ? '<button type="button" class="btn ghost small" data-hb-stnew>＋ کالای جدید</button>' : "");
+    var rows = l.map(function (x) {
+      if (kind === "equip") return '<button type="button" class="hb-usr hb-stc' + (x.active ? "" : " off") + '" data-hb-stitem="' + esc(x.id) + '"><span><b>' + esc(x.name) + "</b><small>" + esc([x.brand, x.serial ? "سریال " + x.serial : "", x.loc].filter(Boolean).join(" · ")) + "</small></span><em>" + (STK_ST[x.status] || "") + (x.warranty ? "<small>گارانتی تا " + esc(jLabel(x.warranty)) + "</small>" : "") + "</em></button>";
+      var low = x.min > 0 && x.stock <= x.min, ec = expCls(x.nextExp, x.expDays);
+      return '<button type="button" class="hb-usr hb-stc' + (x.active ? "" : " off") + '" data-hb-stitem="' + esc(x.id) + '"><span><b>' + esc(x.name) + "</b>" + (x.cat ? "<small>" + esc(x.cat) + "</small>" : "") + '</span><em><b class="hb-stq' + (low ? " bad" : "") + '">' + toolFa(x.stock) + " " + esc(x.unit || "") + "</b>" + (x.nextExp ? '<small class="hb-ste ' + ec + '">انقضا ' + expLbl(x.nextExp) + "</small>" : "") + "</em></button>";
+    }).join("");
+    bx.innerHTML = '<div class="hb-ptform">' + stkAlertsHtml(kind) + '<div class="hb-usbtns hb-stbtns">' + btns + '</div><input type="search" class="hb-bsearch" data-hb-stq placeholder="🔎 جستجو…" value="' + esc(stkQ) + '"><div data-hb-stlist>' + (rows || '<p class="hb-qmsg">' + (STK.items.some(function (x) { return x.kind === kind; }) ? "موردی پیدا نشد." : kind === "equip" ? "هنوز دستگاهی ثبت نشده است." : "هنوز کالایی تعریف نشده است." + (c.mgr ? " با «＋ کالای جدید» شروع کنید." : "")) + "</p>") + "</div></div>";
+  }
+  function stkItem(id) {
+    var bx = stkBox(); if (!bx) return; var c = STK.can || {};
+    stkMsg('<p class="hb-qmsg">در حال بارگذاری…</p>');
+    api({ a: "stkGet", t: tokGet(), id: id }).then(function (j) {
+      if (!j.ok) { stkMsg('<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"); return; }
+      var x = j.item, eq = x.kind === "equip", T = { "in": "➕ خرید", use: "➖ مصرف", waste: "🗑 دورریز", adj: "🧮 اصلاح" };
+      var h = '<button type="button" class="btn small ghost hb-ptbk" data-hb-stback>→ برگشت</button><div class="hb-ptfile"><h4 class="hb-ptsec">' + esc(x.name) + (x.active ? "" : " (غیرفعال)") + '</h4><div class="hb-refkv">';
+      if (eq) h += [["وضعیت", STK_ST[x.status]], ["برند / مدل", x.brand], ["سریال", x.serial], ["محل", x.loc], ["تاریخ خرید", x.buyDate ? jLabel(x.buyDate) : ""], ["گارانتی تا", x.warranty ? jLabel(x.warranty) : ""], ["قیمت خرید", x.price ? money(x.price) : ""]].filter(function (r) { return r[1]; }).map(function (r) { return "<div><span>" + r[0] + "</span><b>" + esc(r[1]) + "</b></div>"; }).join("");
+      else h += "<div><span>موجودی</span><b" + (x.min > 0 && x.stock <= x.min ? ' class="hb-red"' : "") + ">" + toolFa(x.stock) + " " + esc(x.unit || "") + "</b></div>" + (x.cat ? "<div><span>گروه</span><b>" + esc(x.cat) + "</b></div>" : "") + (x.min ? "<div><span>حداقل موجودی</span><b>" + toolFa(x.min) + "</b></div>" : "") + (x.expDays ? "<div><span>هشدار انقضا</span><b>" + toolFa(x.expDays) + " روز قبل</b></div>" : "");
+      h += "</div>" + (x.note ? '<p class="hb-refnote">' + esc(x.note) + "</p>" : "");
+      if (!eq) h += '<h4 class="hb-ptsec">سری‌ها (Lot)</h4>' + (x.lots.length ? '<table class="hb-invt"><tr><th>سری</th><th>انقضا</th><th>مقدار</th></tr>' + x.lots.map(function (l) { return "<tr><td>" + esc(l.lot || "—") + '</td><td class="hb-ste ' + expCls(l.exp, x.expDays) + '">' + (l.exp ? expLbl(l.exp) + " <small>" + esc(jLabel(l.exp)) + "</small>" : "—") + "</td><td>" + toolFa(l.qty) + "</td></tr>"; }).join("") + "</table>" : '<p class="hb-mut">موجودی ندارد.</p>');
+      h += '<div class="hb-btns hb-center">' + (!eq && (c.use || c.mgr) && x.stock > 0 ? '<button type="button" class="btn primary small" data-hb-stuse="' + esc(x.id) + '">➖ ثبت مصرف</button>' : "") + (c.mgr && !eq ? '<button type="button" class="btn ghost small" data-hb-stadj="' + esc(x.id) + '">🧮 اصلاح موجودی</button>' : "") + (c.mgr && eq ? '<button type="button" class="btn primary small" data-hb-eqlog="' + esc(x.id) + '">🔧 ثبت تعمیر / سرویس</button>' : "") + (c.mgr ? '<button type="button" class="btn ghost small" data-hb-stedit="' + esc(x.id) + '">✏️ ویرایش</button>' : "") + "</div>";
+      if (eq) h += '<h4 class="hb-ptsec">سوابق تعمیر و سرویس</h4>' + (j.log.length ? j.log.map(function (g) { return '<div class="hb-refh"><b>' + esc(jLabel(g.date)) + "</b> " + (STK_ST[g.status] || "") + (g.cost ? " · " + money(g.cost) : "") + "<p>" + esc(g.desc) + '</p><small class="hb-mut">' + esc(g.by || "") + "</small></div>"; }).join("") : '<p class="hb-mut">ثبت نشده است.</p>');
+      else h += '<h4 class="hb-ptsec">گردش اخیر</h4>' + (j.moves.length ? '<table class="hb-invt"><tr><th>تاریخ</th><th>نوع</th><th>مقدار</th><th>شرح</th></tr>' + j.moves.map(function (m) { return "<tr><td>" + esc(jLabel(m.date)) + "</td><td>" + (T[m.type] || "") + '</td><td dir="ltr">' + (m.qty > 0 ? "+" : "") + toolFa(m.qty) + "</td><td>" + esc([m.pname, m.note, m.by].filter(Boolean).join(" · ")) + "</td></tr>"; }).join("") + "</table>" : '<p class="hb-mut">گردشی ثبت نشده است.</p>');
+      bx.innerHTML = '<div class="hb-ptform" data-hb-stcur="' + esc(x.id) + '">' + h + "</div></div>"; bx._item = x;
+    });
+  }
+  function stkItemForm(x, kind) {
+    var eq = kind === "equip"; x = x || { name: "", unit: "", cat: "", min: "", expDays: "", note: "", active: true, status: "ok" };
+    var cats = {}; STK.items.forEach(function (i) { if (i.kind === kind && i.cat) cats[i.cat] = 1; });
+    var h = '<button type="button" class="btn small ghost hb-ptbk" data-hb-stback>→ برگشت</button><div class="hb-usf hb-stf" data-hb-stform="' + esc(x.id || "") + '" data-kind="' + kind + '"><h4 class="hb-pth2">' + (x.id ? "✏️ ویرایش" : eq ? "＋ دستگاه جدید" : "＋ کالای جدید") + "</h4>"
+      + '<label>نام<input type="text" maxlength="60" data-sf="name" value="' + esc(x.name) + '" placeholder="' + (eq ? "مثلاً دستگاه سونوگرافی" : kind === "drug" ? "مثلاً آموکسی‌سیلین ۵۰۰" : "مثلاً سرنگ ۵ سی‌سی") + '"></label>';
+    if (eq) h += '<label>برند / مدل<input type="text" maxlength="40" data-sf="brand" value="' + esc(x.brand || "") + '"></label><label>شمارهٔ سریال<input type="text" dir="ltr" maxlength="40" data-sf="serial" value="' + esc(x.serial || "") + '"></label><label>محل<input type="text" maxlength="40" data-sf="loc" value="' + esc(x.loc || "") + '"></label><label>وضعیت<select data-sf="status">' + Object.keys(STK_ST).map(function (k) { return '<option value="' + k + '"' + (x.status === k ? " selected" : "") + ">" + STK_ST[k] + "</option>"; }).join("") + '</select></label><label>تاریخ خرید<div class="jd" data-stjd="buyDate"></div></label><label>گارانتی تا<div class="jd" data-stjd="warranty"></div></label><label>قیمت خرید (تومان)<input type="text" inputmode="numeric" dir="ltr" data-sf="price" value="' + esc(x.price || "") + '"></label>';
+    else h += '<label>واحد<select data-sf="unit">' + STK_UNITS.concat(x.unit && STK_UNITS.indexOf(x.unit) < 0 ? [x.unit] : []).map(function (u) { return "<option" + (u === (x.unit || "عدد") ? " selected" : "") + ">" + esc(u) + "</option>"; }).join("") + '</select></label><label>گروه (اختیاری)<input type="text" maxlength="30" data-sf="cat" list="hb-stcats" value="' + esc(x.cat || "") + '" placeholder="مثلاً آنتی‌بیوتیک"><datalist id="hb-stcats">' + Object.keys(cats).map(function (k) { return '<option value="' + esc(k) + '">'; }).join("") + '</datalist></label><label>حداقل موجودی (هشدار کمبود)<input type="text" inputmode="decimal" dir="ltr" data-sf="min" value="' + esc(x.min || "") + '" placeholder="۰ = بدون هشدار"></label><label>هشدار انقضا چند روز قبل<input type="text" inputmode="numeric" dir="ltr" data-sf="expDays" value="' + esc(x.expDays || "") + '" placeholder="خالی = پیش‌فرض"></label>';
+    h += '<label>توضیح<textarea rows="2" maxlength="300" data-sf="note">' + esc(x.note || "") + "</textarea></label>" + (x.id ? '<label class="hb-usck"><input type="checkbox" data-sf="active"' + (x.active ? " checked" : "") + "> فعال</label>" : "") + '<p class="hb-err" data-hb-sterr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-stsave>ذخیره</button></div></div>';
+    stkMsg(h); stkJd = {};
+    if (eq) [["buyDate", -10, 0], ["warranty", -2, 6]].forEach(function (z) { var c = q('[data-stjd="' + z[0] + '"]'); if (c) { stkJd[z[0]] = initJd(c, { optional: true, minY: z[1], maxY: z[2] }); stkJd[z[0]].set(x[z[0]] || ""); } });
+  }
+  function stkOpts(kind, sel, withStock) { return STK.items.filter(function (i) { return i.active && (kind ? i.kind === kind : i.kind !== "equip") && (!withStock || i.stock > 0); }).sort(function (a, b) { return a.name < b.name ? -1 : 1; }).map(function (i) { return '<option value="' + esc(i.id) + '"' + (i.id === sel ? " selected" : "") + ">" + esc(i.name) + (withStock ? " · " + toolFa(i.stock) + " " + esc(i.unit || "") : "") + "</option>"; }).join(""); }
+  function stkUseForm(id) {
+    var kind = STK_KIND[stkV] || "drug", it = id ? STK.items.filter(function (i) { return i.id === id; })[0] : null; if (it) kind = it.kind;
+    var o = stkOpts(kind, id, true);
+    stkMsg('<button type="button" class="btn small ghost hb-ptbk" data-hb-stback>→ برگشت</button><div class="hb-usf hb-stf" data-hb-stuseform><h4 class="hb-pth2">➖ ثبت مصرف</h4>' + (o ? '<label>قلم<select data-sf="item"><option value="">— انتخاب —</option>' + o + '</select></label><label>سری<select data-sf="lot"><option value="">خودکار (نزدیک‌ترین انقضا)</option></select></label><label>مقدار<input type="text" inputmode="decimal" dir="ltr" data-sf="qty" value="1"></label><label>نوع<select data-sf="type"><option value="use">مصرف</option><option value="waste">دورریز (تاریخ گذشته یا آسیب‌دیده)</option></select></label><label>برای (نام بیمار، اختیاری)<input type="text" maxlength="60" data-sf="pname"></label><label>توضیح<input type="text" maxlength="200" data-sf="note"></label><p class="hb-err" data-hb-sterr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-stusesave>ثبت مصرف</button></div>' : '<p class="hb-qmsg">قلمی با موجودی نیست.</p>') + "</div>");
+    stkLotFill();
+  }
+  function stkLotFill() { var f = q("[data-hb-stuseform]"); if (!f) return; var s = f.querySelector('[data-sf="item"]'), l = f.querySelector('[data-sf="lot"]'); if (!s || !l) return; var it = STK.items.filter(function (i) { return i.id === s.value; })[0]; l.innerHTML = '<option value="">خودکار (نزدیک‌ترین انقضا)</option>' + (it ? it.lots.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.lot || "بدون سری") + (x.exp ? " · انقضا " + expLbl(x.exp) : "") + " · " + toolFa(x.qty) + "</option>"; }).join("") : ""); }
+  function stkAdjForm(x) {
+    stkMsg('<button type="button" class="btn small ghost hb-ptbk" data-hb-stback>→ برگشت</button><div class="hb-usf hb-stf" data-hb-stadjform="' + esc(x.id) + '"><h4 class="hb-pth2">🧮 اصلاح موجودی «' + esc(x.name) + '»</h4><small class="hb-mut">مقدار واقعی هر سری را بعد از شمارش بنویسید.</small>'
+      + x.lots.map(function (l) { return '<label>' + esc(l.lot || "بدون سری") + (l.exp ? " · انقضا " + expLbl(l.exp) : "") + '<input type="text" inputmode="decimal" dir="ltr" data-adjlot="' + esc(l.id) + '" value="' + l.qty + '"></label>'; }).join("")
+      + '<b class="hb-mut">＋ افزودن سری بدون فاکتور (مثلاً موجودی اولیه)</b><label>شمارهٔ سری<input type="text" dir="ltr" maxlength="30" data-sf="lot"></label><label>انقضا (میلادی، روی جعبه)' + expSel("") + '</label><label>مقدار<input type="text" inputmode="decimal" dir="ltr" data-sf="qty" placeholder="۰"></label><label>دلیل<input type="text" maxlength="200" data-sf="note" placeholder="مثلاً شمارش انبار"></label><p class="hb-err" data-hb-sterr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-stadjsave>ذخیره</button></div></div>');
+  }
+  function expSel(iso) { var cy = new Date().getFullYear(), p = (iso || "").split("-"), ys = '<option value="">سال</option>', ms = '<option value="">ماه</option>'; for (var y = cy - 1; y <= cy + 8; y++) ys += '<option value="' + y + '"' + (String(y) === p[0] ? " selected" : "") + ">" + y + "</option>"; for (var m = 1; m <= 12; m++) ms += '<option value="' + m + '"' + (Number(p[1]) === m ? " selected" : "") + ">" + (m < 10 ? "0" : "") + m + "</option>"; return '<span class="hb-expsel" dir="ltr"><select data-expm>' + ms + "</select> / <select data-expy>" + ys + "</select></span>"; }
+  function expGet(el) { var m = el.querySelector("[data-expm]"), y = el.querySelector("[data-expy]"); if (!m || !y || !m.value || !y.value) return ""; var last = new Date(Date.UTC(+y.value, +m.value, 0)).getUTCDate(); return y.value + "-" + (m.value < 10 ? "0" : "") + m.value + "-" + last; }
+  function eqLogForm(x) {
+    stkMsg('<button type="button" class="btn small ghost hb-ptbk" data-hb-stback>→ برگشت</button><div class="hb-usf hb-stf" data-hb-eqform="' + esc(x.id) + '"><h4 class="hb-pth2">🔧 تعمیر / سرویس «' + esc(x.name) + '»</h4><label>تاریخ<div class="jd" data-stjd="date"></div></label><label>شرح<textarea rows="3" maxlength="400" data-sf="desc" placeholder="چه کاری انجام شد؟ توسط چه کسی؟"></textarea></label><label>هزینه (تومان)<input type="text" inputmode="numeric" dir="ltr" data-sf="cost"></label><label>وضعیت دستگاه بعد از این<select data-sf="status">' + Object.keys(STK_ST).map(function (k) { return '<option value="' + k + '"' + (x.status === k ? " selected" : "") + ">" + STK_ST[k] + "</option>"; }).join("") + '</select></label><p class="hb-err" data-hb-sterr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-eqsave>ذخیره</button></div></div>');
+    stkJd = { date: initJd(q('[data-stjd="date"]'), { minY: -2, maxY: 0 }) }; stkJd.date.set(isoNow());
+  }
+  // ---- فاکتورهای خرید ----
+  var BUYS = null;
+  var BUY_ST = { pending: "⏳ در انتظار تأیید", ok: "✅ تأیید شده", rejected: "❌ رد شده" };
+  function buyEnter() {
+    stkMsg('<p class="hb-qmsg">در حال بارگذاری…</p>');
+    api({ a: "buyList", t: tokGet() }).then(function (j) {
+      if (!j.ok) { stkMsg('<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"); return; } BUYS = j;
+      stkMsg(stkAlertsHtml("buy") + '<div class="hb-usbtns"><button type="button" class="btn primary small" data-hb-buynew>＋ فاکتور خرید جدید</button></div>' + (j.items.length ? j.items.map(function (b) { return '<button type="button" class="hb-usr hb-stc' + (b.status === "rejected" ? " off" : "") + '" data-hb-buyone="' + esc(b.id) + '"><span><b>' + esc(b.supplier || "بدون نام فروشنده") + (b.invNo ? " · #" + esc(b.invNo) : "") + "</b><small>" + esc(jLabel(b.date)) + " · " + toolFa(b.lines.length) + " قلم · " + esc(b.by || "") + "</small></span><em>" + (BUY_ST[b.status] || "") + "<small>" + money(b.total) + "</small></em></button>"; }).join("") : '<p class="hb-qmsg">فاکتور خریدی ثبت نشده است.</p>'));
+    });
+  }
+  function buyLine() { return '<div class="hb-byl"><div class="hb-byl1"><select data-bl="item"><option value="">— قلم —</option>' + (STK.items.some(function (i) { return i.kind === "drug" && i.active; }) ? '<optgroup label="💊 داروخانه">' + stkOpts("drug") + "</optgroup>" : "") + (STK.items.some(function (i) { return i.kind === "cons" && i.active; }) ? '<optgroup label="📦 انبار">' + stkOpts("cons") + "</optgroup>" : "") + '</select><button type="button" class="hb-qb" data-hb-bldel aria-label="حذف">✕</button></div><div class="hb-byl2"><label>سری<input type="text" dir="ltr" maxlength="30" data-bl="lot"></label><label>انقضا' + expSel("") + '</label><label>تعداد<input type="text" inputmode="decimal" dir="ltr" data-bl="qty"></label><label>قیمت واحد<input type="text" inputmode="numeric" dir="ltr" data-bl="cost"></label></div></div>'; }
+  function buyForm() {
+    if (!STK.items.some(function (i) { return i.kind !== "equip" && i.active; })) { stkMsg('<button type="button" class="btn small ghost hb-ptbk" data-hb-stback>→ برگشت</button><p class="hb-qmsg">اول باید کالاها در داروخانه یا انبار تعریف شوند' + (STK.can.mgr ? " (＋ کالای جدید)." : "؛ از مدیر بخواهید.") + "</p>"); return; }
+    stkMsg('<button type="button" class="btn small ghost hb-ptbk" data-hb-stback>→ برگشت</button><div class="hb-usf hb-stf" data-hb-buyform><h4 class="hb-pth2">🧾 فاکتور خرید جدید</h4><label>تاریخ فاکتور<div class="jd" data-stjd="date"></div></label><label>فروشنده / شرکت پخش<input type="text" maxlength="60" data-sf="supplier"></label><label>شمارهٔ فاکتور<input type="text" dir="ltr" maxlength="30" data-sf="invNo"></label><b class="hb-mut">اقلام (انقضا به میلادی، همان که روی جعبه است)</b><div data-hb-blines>' + buyLine() + '</div><button type="button" class="btn ghost small" data-hb-bladd>＋ قلم دیگر</button><div class="hb-rcsum"><span>جمع فاکتور</span><b data-hb-bltot>۰ تومان</b></div><label>توضیح<input type="text" maxlength="300" data-sf="note"></label>' + (STK.can.mgr ? "" : '<small class="hb-mut">بعد از ثبت، تا تأیید مدیر به موجودی اضافه نمی‌شود.</small>') + '<p class="hb-err" data-hb-sterr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-buysave>ثبت فاکتور</button></div></div>');
+    stkJd = { date: initJd(q('[data-stjd="date"]'), { minY: -1, maxY: 0 }) }; stkJd.date.set(isoNow());
+  }
+  function buyLines(f) { var o = []; [].forEach.call(f.querySelectorAll(".hb-byl"), function (l) { var g = function (k) { return l.querySelector('[data-bl="' + k + '"]').value.trim(); }; if (!g("item")) return; o.push({ item: g("item"), lot: g("lot"), exp: expGet(l), qty: Number(faDigits2(g("qty"))) || 0, cost: Number(faDigits2(g("cost")).replace(/[^0-9]/g, "")) || 0 }); }); return o; }
+  function buyTot() { var f = q("[data-hb-buyform]"), t = q("[data-hb-bltot]"); if (f && t) t.textContent = money(buyLines(f).reduce(function (s, x) { return s + x.qty * x.cost; }, 0)); }
+  function buyOne(id) {
+    var b = (BUYS.items || []).filter(function (x) { return x.id === id; })[0]; if (!b) return;
+    stkMsg('<button type="button" class="btn small ghost hb-ptbk" data-hb-buyback>→ برگشت</button><div class="hb-ptfile"><h4 class="hb-ptsec">🧾 ' + esc(b.supplier || "فاکتور خرید") + '</h4><div class="hb-refkv"><div><span>تاریخ</span><b>' + esc(jLabel(b.date)) + "</b></div>" + (b.invNo ? "<div><span>شماره</span><b>" + esc(b.invNo) + "</b></div>" : "") + "<div><span>ثبت‌کننده</span><b>" + esc(b.by || "") + "</b></div><div><span>وضعیت</span><b>" + (BUY_ST[b.status] || "") + (b.okBy ? " · " + esc(b.okBy) : "") + "</b></div></div>"
+      + '<table class="hb-invt"><tr><th>قلم</th><th>سری / انقضا</th><th>تعداد</th><th>مبلغ</th></tr>' + b.lines.map(function (x) { return "<tr><td>" + esc(x.name) + "</td><td>" + esc(x.lot || "—") + (x.exp ? " · " + expLbl(x.exp) : "") + "</td><td>" + toolFa(x.qty) + " " + esc(x.unit || "") + "</td><td>" + money(x.qty * x.cost) + "</td></tr>"; }).join("") + "</table>"
+      + '<div class="hb-rcsum"><span>جمع</span><b>' + money(b.total) + "</b></div>" + (b.note ? '<p class="hb-refnote">' + esc(b.note) + "</p>" : "")
+      + (b.status === "pending" && BUYS.mgr ? '<div class="hb-btns hb-center"><button type="button" class="btn primary" data-hb-buyok="' + esc(b.id) + '">✅ تأیید و افزودن به موجودی</button><button type="button" class="btn ghost hb-danger" data-hb-buyno="' + esc(b.id) + '">❌ رد</button></div>' : "") + "</div>");
+  }
+  function stkErr(f, m) { var e = f.querySelector("[data-hb-sterr]"); if (e) { e.textContent = m; e.hidden = false; } }
+  document.addEventListener("input", function (e) {
+    var t = e.target; if (!t.matches) return;
+    if (t.matches("[data-hb-stq]")) { stkQ = t.value.trim(); var p = t.selectionStart; stkRender(); var n = q("[data-hb-stq]"); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (x) {} } return; }
+    if (t.closest && t.closest("[data-hb-buyform]") && t.matches('[data-bl="qty"],[data-bl="cost"]')) buyTot();
+  });
+  document.addEventListener("change", function (e) { var t = e.target; if (!t.matches) return; if (t.matches('[data-hb-stuseform] [data-sf="item"]')) stkLotFill(); if (t.closest && t.closest("[data-hb-buyform]")) buyTot(); });
+  document.addEventListener("click", function (e) {
+    var t = e.target, b; if (!t.closest || !t.closest("[data-hb-stkbox]")) return;
+    if (t.closest("[data-hb-stback]")) { stkRender(); if (stkV === "buy") buyEnter(); return; }
+    if (t.closest("[data-hb-buyback]")) { buyEnter(); return; }
+    if ((b = t.closest("[data-hb-stitem]"))) { var iid = b.getAttribute("data-hb-stitem"), ii = STK.items.filter(function (x) { return x.id === iid; })[0]; if (ii && STK_KIND[stkV] !== ii.kind) { stkAfter = iid; dview(ii.kind === "drug" ? "pharm" : ii.kind === "cons" ? "store" : "equip"); return; } stkItem(iid); return; }
+    if (t.closest("[data-hb-stnew]")) { stkItemForm(null, STK_KIND[stkV]); return; }
+    if ((b = t.closest("[data-hb-stedit]"))) { var x0 = stkBox()._item; stkItemForm(x0, x0.kind); return; }
+    if ((b = t.closest("[data-hb-stuse]"))) { stkUseForm(b.getAttribute("data-hb-stuse") || ""); return; }
+    if (t.closest("[data-hb-stadj]")) { stkAdjForm(stkBox()._item); return; }
+    if (t.closest("[data-hb-eqlog]")) { eqLogForm(stkBox()._item); return; }
+    if (t.closest("[data-hb-stbuy]")) { stkAfter = "#buy"; dview("buy"); return; }
+    if (t.closest("[data-hb-buynew]")) { stkLoad().then(buyForm); return; }
+    if ((b = t.closest("[data-hb-buyone]"))) { buyOne(b.getAttribute("data-hb-buyone")); return; }
+    if (t.closest("[data-hb-bladd]")) { q("[data-hb-blines]").insertAdjacentHTML("beforeend", buyLine()); return; }
+    if ((b = t.closest("[data-hb-bldel]"))) { var ln = b.closest(".hb-byl"); if (ln.parentNode.children.length > 1) ln.remove(); buyTot(); return; }
+    var f, g = function (k) { var x = f.querySelector('[data-sf="' + k + '"]'); return x ? (x.type === "checkbox" ? x.checked : x.value.trim()) : undefined; };
+    var done = function (msg, after) { return function (j) { if (!j.ok) { stkErr(f, j.err === "dup" ? "این نام قبلاً ثبت شده است." : j.err === "short" ? "موجودی کافی نیست (موجود: " + toolFa(j.have) + ")." : j.err === "bad" ? "اطلاعات ناقص است." : errMsg(j.err)); var sb = f.querySelector(".btn.primary"); if (sb) sb.disabled = false; return; } if (j.items && j.alerts) { STK = Object.assign(STK || {}, j); stkAt = Date.now(); stkBadge(j.alerts.length); } if (msg) toast("✅ " + msg); after(j); }; };
+    var lock = function () { var sb = f.querySelector(".btn.primary"); if (sb) sb.disabled = true; };
+    if (t.closest("[data-hb-stsave]")) {
+      f = t.closest("[data-hb-stform]"); var kind = f.getAttribute("data-kind"), v = { id: f.getAttribute("data-hb-stform"), kind: kind, name: g("name"), unit: g("unit"), cat: g("cat"), min: faDigits2(g("min") || ""), expDays: faDigits2(g("expDays") || ""), note: g("note") };
+      if (kind === "equip") { v.brand = g("brand"); v.serial = g("serial"); v.loc = g("loc"); v.status = g("status"); v.price = faDigits2(g("price") || "").replace(/[^0-9]/g, ""); v.buyDate = stkJd.buyDate ? stkJd.buyDate.get() : ""; v.warranty = stkJd.warranty ? stkJd.warranty.get() : ""; }
+      var ac = g("active"); if (ac !== undefined) v.active = ac;
+      if (!v.name) { stkErr(f, "نام را بنویسید."); return; } lock();
+      api({ a: "itemSave", t: tokGet(), v: v }).then(done("ذخیره شد.", function () { if (v.id) stkItem(v.id); else stkRender(); })); return;
+    }
+    if (t.closest("[data-hb-stusesave]")) {
+      f = t.closest("[data-hb-stuseform]"); var u = { item: g("item"), lot: g("lot"), qty: faDigits2(g("qty")), type: g("type"), pname: g("pname"), note: g("note") };
+      if (!u.item) { stkErr(f, "قلم را انتخاب کنید."); return; } if (!(Number(u.qty) > 0)) { stkErr(f, "مقدار را درست بنویسید."); return; } lock();
+      api({ a: "stkUse", t: tokGet(), v: u }).then(done("مصرف ثبت شد.", function () { stkItem(u.item); })); return;
+    }
+    if (t.closest("[data-hb-stadjsave]")) {
+      f = t.closest("[data-hb-stadjform]"); var iid2 = f.getAttribute("data-hb-stadjform"), it0 = stkBox()._item, calls = [];
+      [].forEach.call(f.querySelectorAll("[data-adjlot]"), function (inp) { var lid = inp.getAttribute("data-adjlot"), nv = Number(faDigits2(inp.value)), old = (it0.lots.filter(function (l) { return l.id === lid; })[0] || {}).qty; if (!isNaN(nv) && nv !== old) calls.push({ item: iid2, lotId: lid, newQty: nv, note: g("note") || "اصلاح موجودی" }); });
+      var nq = Number(faDigits2(g("qty") || "")); if (nq > 0) calls.push({ item: iid2, lot: g("lot"), exp: expGet(f), qty: nq, note: g("note") || "موجودی اولیه" });
+      if (!calls.length) { stkErr(f, "تغییری وارد نشده است."); return; } lock();
+      calls.reduce(function (p, c) { return p.then(function (j) { if (j && !j.ok) return j; return api({ a: "stkAdj", t: tokGet(), v: c }); }); }, Promise.resolve(null)).then(done("موجودی اصلاح شد.", function () { stkItem(iid2); })); return;
+    }
+    if (t.closest("[data-hb-eqsave]")) {
+      f = t.closest("[data-hb-eqform]"); var ev = { item: f.getAttribute("data-hb-eqform"), date: stkJd.date.get(), desc: g("desc"), cost: faDigits2(g("cost") || "").replace(/[^0-9]/g, ""), status: g("status") };
+      if (!ev.desc) { stkErr(f, "شرح را بنویسید."); return; } lock();
+      api({ a: "eqLogSave", t: tokGet(), v: ev }).then(done("ثبت شد.", function () { stkLoad(true).then(function () { stkItem(ev.item); }); })); return;
+    }
+    if (t.closest("[data-hb-buysave]")) {
+      f = t.closest("[data-hb-buyform]"); var ls = buyLines(f), bv = { date: stkJd.date.get(), supplier: g("supplier"), invNo: g("invNo"), note: g("note"), lines: ls };
+      if (!ls.length) { stkErr(f, "حداقل یک قلم انتخاب کنید."); return; } if (ls.some(function (x) { return !(x.qty > 0); })) { stkErr(f, "تعداد همهٔ اقلام را بنویسید."); return; } lock();
+      api({ a: "buySave", t: tokGet(), v: bv }).then(done("", function (j) { toast(j.item.status === "ok" ? "✅ فاکتور ثبت و به موجودی اضافه شد." : "✅ فاکتور ثبت شد؛ بعد از تأیید مدیر به موجودی اضافه می‌شود."); STK = null; stkLoad(true).then(buyEnter); })); return;
+    }
+    if ((b = t.closest("[data-hb-buyok]")) || (b = t.closest("[data-hb-buyno]"))) {
+      var okk = b.hasAttribute("data-hb-buyok"), bid = b.getAttribute(okk ? "data-hb-buyok" : "data-hb-buyno");
+      hbAsk(okk ? "این فاکتور تأیید و اقلامش به موجودی اضافه شود؟" : "این فاکتور رد شود؟ (به موجودی اضافه نمی‌شود)", okk ? "تأیید" : "رد فاکتور", function () { api({ a: "buySet", t: tokGet(), id: bid, ok: okk ? 1 : 0 }).then(function (j) { if (!j.ok) { toast("⚠️ " + errMsg(j.err)); return; } toast(okk ? "✅ تأیید شد و به موجودی اضافه شد." : "فاکتور رد شد."); stkLoad(true).then(buyEnter); }); });
+    }
+  });
   function repBox() { return q("[data-hb-repbox]"); }
   function repMonths() { var t = jToday(), y = +t[0], m = +t[1], out = []; while (y > 1405 || (y === 1405 && m >= 7)) { out.push([y, m]); m--; if (m < 1) { m = 12; y--; } } return out.length ? out : [[1405, 7]]; }   // گزارش از مهر ۱۴۰۵ به بعد
   var repD = "";

@@ -2855,3 +2855,25 @@ html body .hb-usf .hb-tpr2 span { flex: 0 0 auto; }
 html body .hb-usf > *, html body .hb-usf [data-hb-tprows], html body .hb-tpr { min-width: 0; max-width: 100%; box-sizing: border-box; }
 html body .hb-usf .hb-tpr1 input[type="text"] { flex: 1 1 0; width: 0; }
 html body .hb-usf .hb-tpr2 { justify-content: flex-start; }
+/* v40 داروخانه، انبار، تجهیزات */
+html.hb-dr [data-dview="pharm"] .hb-stkbox, html.hb-dr [data-dview="store"] .hb-stkbox, html.hb-dr [data-dview="equip"] .hb-stkbox, html.hb-dr [data-dview="buy"] .hb-stkbox { display: block; }
+html.hb-dr [data-dview]:not([data-dview="pharm"]):not([data-dview="store"]):not([data-dview="equip"]):not([data-dview="buy"]) .hb-stkbox, .hb-stkbox:empty { display: none !important; }
+html.hb-dr [data-dview="pharm"] [data-hb-searchbox], html.hb-dr [data-dview="pharm"] [data-hb-verifybox], html.hb-dr [data-dview="pharm"] [data-hb-petform], html.hb-dr [data-dview="pharm"] [data-hb-main],
+html.hb-dr [data-dview="store"] [data-hb-searchbox], html.hb-dr [data-dview="store"] [data-hb-verifybox], html.hb-dr [data-dview="store"] [data-hb-petform], html.hb-dr [data-dview="store"] [data-hb-main],
+html.hb-dr [data-dview="equip"] [data-hb-searchbox], html.hb-dr [data-dview="equip"] [data-hb-verifybox], html.hb-dr [data-dview="equip"] [data-hb-petform], html.hb-dr [data-dview="equip"] [data-hb-main],
+html.hb-dr [data-dview="buy"] [data-hb-searchbox], html.hb-dr [data-dview="buy"] [data-hb-verifybox], html.hb-dr [data-dview="buy"] [data-hb-petform], html.hb-dr [data-dview="buy"] [data-hb-main] { display: none !important; }
+html .hb-drnav [data-hb-dtab="pharm"], html .hb-drnav [data-hb-dtab="store"], html .hb-drnav [data-hb-dtab="equip"], html .hb-drnav [data-hb-dtab="buy"] { display: none !important; }
+.hb-stc span { display: flex; flex-direction: column; text-align: right; min-width: 0; } .hb-stc small { color: #667; font-size: 12px; font-style: normal; display: block; }
+.hb-stc em { text-align: left; display: flex; flex-direction: column; align-items: flex-end; }
+.hb-stq { color: #1b7a4b; font-size: 14px; } .hb-stq.bad, .hb-red { color: #c62828 !important; }
+.hb-ste.warn { color: #b26a00 !important; font-weight: 700; } .hb-ste.bad { color: #c62828 !important; font-weight: 700; }
+.hb-stal { background: #fff8e1; border: 1px solid #f0d28a; border-radius: 12px; padding: 8px 10px; margin: 4px 0 10px; } .hb-stal > b { color: #8a5a00; display: block; margin-bottom: 4px; }
+.hb-stal1 { font-size: 13px; padding: 4px 0; border-top: 1px dashed #f0d28a; cursor: pointer; } .hb-stal1.bad { color: #c62828; }
+.hb-stbtns { flex-wrap: wrap; }
+.hb-expsel { display: flex; gap: 6px; align-items: center; } html body .hb-usf .hb-expsel select { width: auto; flex: 1 1 0; min-width: 0; }
+.hb-byl { border: 1px solid #d7e0ec; border-radius: 10px; padding: 8px; margin: 8px 0; background: #fbfcfe; }
+.hb-byl1 { display: flex; gap: 6px; align-items: center; } html body .hb-usf .hb-byl1 select { flex: 1 1 0; width: 0; min-width: 0; } .hb-byl1 .hb-qb { flex: 0 0 auto; width: 36px; height: 40px; }
+.hb-byl2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; } .hb-byl2 label { font-size: 12.5px; min-width: 0; }
+html body .hb-usf .hb-byl2 input[type="text"] { min-height: 40px; }
+.hb-stf .jd { display: flex; gap: 6px; } html body .hb-usf .jd select { flex: 1 1 0; width: 0; min-width: 0; }
+.hb-byl2 label:nth-child(2) { grid-column: 1 / -1; } html body .hb-usf .hb-byl2 .hb-expsel select { min-height: 40px; }

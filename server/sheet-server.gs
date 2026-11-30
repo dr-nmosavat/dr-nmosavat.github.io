@@ -226,7 +226,8 @@ var PERMS_DEF = [
   ['inv_view', 'دیدن فاکتورها', 'صورتحساب'], ['inv_issue', 'صدور فاکتور', 'صورتحساب'], ['inv_pay', 'دریافت وجه و تخفیف', 'صورتحساب'], ['void', 'ابطال فاکتور', 'صورتحساب'],
   ['rep_day', 'گزارش روز', 'مالی'], ['rep_dr', 'گزارش دکتر (سهم و هزینه)', 'مالی'], ['tariff', 'تعرفه‌ها', 'مالی'],
   ['book', 'شناسنامه‌ها', 'شناسنامه'], ['adopt', 'واگذاری', 'شناسنامه'],
-  ['users', 'کاربران، نقش‌ها و بخش‌ها', 'مدیریت']
+  ['inv_see', 'دیدن داروخانه، انبار و تجهیزات', 'دارو و تجهیزات'], ['stock_use', 'ثبت مصرف دارو و اقلام', 'دارو و تجهیزات'], ['buy_entry', 'ثبت فاکتور خرید (در انتظار تأیید)', 'دارو و تجهیزات'], ['stock_mgr', 'مدیریت انبار: تعریف کالا، تأیید خرید، اصلاح موجودی، تجهیزات', 'دارو و تجهیزات'],
+  ['users', 'کاربران، نقش‌ها، بخش‌ها و هشدارها', 'مدیریت']
 ];
 var PERM_LIST = {}; PERMS_DEF.forEach(function (p) { PERM_LIST[p[0]] = p[1]; });
 var ACT_PERM = {
@@ -240,9 +241,9 @@ var ACT_PERM = {
   userList: 'users', userSave: 'users', roleSave: 'users', deptSave: 'users', secUsers: 'users',
   refSave: 'refer', tplSave: 'users'
 };
-var FREE_ACT = { tplList: 1, refResult: 1, refSvc: 1, me: 1, pwChange: 1, deptList: 1, refList: 1, refDone: 1, refSet: 1, refTargets: 1 };   // کنترل دقیق‌تر داخل خود تابع
-var SEC_DEF = 'today,patients,pat_edit,appts,inv_view,inv_pay,rep_day';
-var DOC_DEF = 'today,patients,pat_edit,appts,clinical,refer,inv_view,inv_issue';
+var FREE_ACT = { stkList: 1, stkGet: 1, itemSave: 1, stkUse: 1, stkAdj: 1, buySave: 1, buyList: 1, buySet: 1, eqLogSave: 1, alertCfg: 1, alertTest: 1, tplList: 1, refResult: 1, refSvc: 1, me: 1, pwChange: 1, deptList: 1, refList: 1, refDone: 1, refSet: 1, refTargets: 1 };   // کنترل دقیق‌تر داخل خود تابع
+var SEC_DEF = 'today,patients,pat_edit,appts,inv_view,inv_pay,rep_day,inv_see';
+var DOC_DEF = 'today,patients,pat_edit,appts,clinical,refer,inv_view,inv_issue,inv_see,stock_use';
 var ROLE_SEED = [
   { key: 'dr', name: 'دکتر', base: 'dr', perms: '*', builtin: '1' },
   { key: 'mgr', name: 'مدیر', base: 'dr', perms: '*', builtin: '1' },
@@ -275,6 +276,13 @@ function usersAll_() {
       writeRow_(rsh, ROLE_COLS, r, r._row);
     });
     PropertiesService.getScriptProperties().setProperty('ROLES_V38', '1');
+  }
+  if (!prop_('ROLES_V40')) {   // v40: دیدن انبار برای منشی، و دیدن + مصرف برای نقش‌های دکتر
+    rr.forEach(function (r) {
+      if (r.perms === '*') return; var p = String(r.perms || '').split(',').filter(Boolean), add = r.base === 'sec' ? ['inv_see'] : ['inv_see', 'stock_use'];
+      add.forEach(function (x) { if (p.indexOf(x) < 0) p.push(x); }); r.perms = p.join(','); writeRow_(rsh, ROLE_COLS, r, r._row);
+    });
+    PropertiesService.getScriptProperties().setProperty('ROLES_V40', '1');
   }
   var out = {
     u: readAll_(hsheet_('Users', USERS_COLS), USERS_COLS).map(function (r) { return { id: r.id, name: r.name, role: r.role, extra: r.extra, deny: r.deny, active: r.active, must: r.must }; }),
@@ -336,7 +344,7 @@ function userSave_(b) {
   for (i = 0; i < rows.length; i++) if (rows[i] !== r && norm_(rows[i].name) === norm_(name)) return { ok: false, err: 'dup' };
   var role = all.r.filter(function (x) { return x.key === v.role; })[0]; if (!role) return { ok: false, err: 'bad' };
   var pass = String(v.pass || '');
-  if (!r) { if (pass.length < 4) return { ok: false, err: 'weakpass' }; r = { id: String(Date.now()).slice(-7) + String(Math.floor(Math.random() * 10)), created: nowIso_(), active: '1' }; }
+  if (!r) { if (pass.length < 4) return { ok: false, err: 'weakpass' }; var nid; do { nid = String(Date.now()).slice(-7) + String(Math.floor(Math.random() * 10)); } while (rows.some(function (x) { return String(x.id) === nid; })); r = { id: nid, created: nowIso_(), active: '1' }; }
   if (CUR_CTX_ && String(CUR_CTX_.id) === String(r.id) && v.active === false) return { ok: false, err: 'self' };
   r.name = name; r.role = v.role; r.updated = nowIso_(); if (v.active === false) r.active = '0'; else if (v.active === true) r.active = '1';
   if (v.perms) {   // تیک‌های همین فرد: تفاوت با نقش → مجوز اضافه (با مهلت) یا حذف‌شده
@@ -492,6 +500,176 @@ function refSet_(b) {   // لغو ارجاع: فرستنده یا مدیر
   return { ok: false, err: 'notfound' };
 }
 
+// ======================= داروخانه، انبار، تجهیزات (v40) =======================
+var ITEM_COLS = ['id', 'kind', 'name', 'unit', 'cat', 'min', 'expDays', 'active', 'note', 'brand', 'serial', 'loc', 'status', 'buyDate', 'price', 'warranty', 'created', 'updated'];
+var LOT_COLS = ['id', 'item', 'lot', 'exp', 'qty', 'cost', 'buy', 'created'];
+var MOVE_COLS = ['id', 'at', 'date', 'item', 'lotId', 'qty', 'type', 'pkey', 'pname', 'note', 'by'];
+var BUY_COLS = ['id', 'date', 'supplier', 'invNo', 'lines', 'total', 'status', 'note', 'by', 'at', 'okBy', 'okAt'];
+var EQLOG_COLS = ['id', 'item', 'date', 'desc', 'cost', 'status', 'by', 'at'];
+var STK_KINDS = { drug: 1, cons: 1, equip: 1 };
+function stkCanSee_() { return can_('inv_see') || can_('stock_use') || can_('buy_entry') || can_('stock_mgr'); }
+function qty_(v) { var n = Number(String(v == null ? '' : v).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/٫/g, '.').replace(/[^0-9.\-]/g, '')); return isFinite(n) ? Math.round(n * 100) / 100 : 0; }
+function isoOk_(s) { s = String(s || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''; }
+function stkData_() {
+  var items = readAll_(hsheet_('Items', ITEM_COLS), ITEM_COLS), lots = readAll_(hsheet_('Lots', LOT_COLS), LOT_COLS), by = {};
+  items.forEach(function (it) { it.stock = 0; it.lots = []; by[it.id] = it; });
+  lots.forEach(function (l) { var it = by[l.item], q = qty_(l.qty); if (!it || q <= 0) return; it.stock = Math.round((it.stock + q) * 100) / 100; it.lots.push({ id: l.id, lot: l.lot, exp: l.exp, qty: q }); });
+  items.forEach(function (it) { it.lots.sort(function (a, b) { return (a.exp || '9999') < (b.exp || '9999') ? -1 : 1; }); it.nextExp = (it.lots.filter(function (l) { return l.exp; })[0] || {}).exp || ''; });
+  return { items: items, by: by, lots: lots };
+}
+function itemOut_(it) {
+  var o = { id: it.id, kind: it.kind, name: it.name, unit: it.unit, cat: it.cat, min: qty_(it.min), expDays: qty_(it.expDays), active: it.active !== '0', note: it.note, stock: it.stock, lots: it.lots, nextExp: it.nextExp };
+  if (it.kind === 'equip') { o.brand = it.brand; o.serial = it.serial; o.loc = it.loc; o.status = it.status || 'ok'; o.buyDate = it.buyDate; o.warranty = it.warranty; if (can_('stock_mgr') || can_('rep_dr')) o.price = num_(it.price); }
+  return o;
+}
+function stkAlerts_(d) {
+  d = d || stkData_(); var td = today_(), def = qty_(prop_('ALERT_EXPDAYS')) || 90, out = [];
+  d.items.forEach(function (it) {
+    if (it.active === '0') return;
+    if (it.kind === 'equip') {
+      if (it.status === 'repair' || it.status === 'broken') out.push({ t: 'equip', item: it.id, name: it.name, kind: it.kind, msg: it.status === 'repair' ? 'در تعمیر' : 'خراب' });
+      if (it.warranty && it.warranty >= td && it.warranty <= addDays_(td, 30)) out.push({ t: 'warranty', item: it.id, name: it.name, kind: it.kind, msg: 'پایان گارانتی ' + it.warranty });
+      return;
+    }
+    var mn = qty_(it.min); if (mn > 0 && it.stock <= mn) out.push({ t: 'low', item: it.id, name: it.name, kind: it.kind, msg: 'موجودی ' + it.stock + ' ' + (it.unit || '') + ' (حداقل ' + mn + ')' });
+    var lim = addDays_(td, qty_(it.expDays) || def);
+    it.lots.forEach(function (l) { if (!l.exp) return; if (l.exp < td) out.push({ t: 'expired', item: it.id, name: it.name, kind: it.kind, msg: 'تاریخ گذشته: ' + l.qty + ' ' + (it.unit || '') + (l.lot ? ' · سری ' + l.lot : '') + ' · ' + l.exp }); else if (l.exp <= lim) out.push({ t: 'exp', item: it.id, name: it.name, kind: it.kind, msg: 'انقضا ' + l.exp + ': ' + l.qty + ' ' + (it.unit || '') + (l.lot ? ' · سری ' + l.lot : '') }); });
+  });
+  var pend = readAll_(hsheet_('Buys', BUY_COLS), BUY_COLS).filter(function (x) { return x.status === 'pending'; }).length;
+  if (pend) out.push({ t: 'pending', item: '', name: 'فاکتور خرید', kind: '', msg: pend + ' فاکتور در انتظار تأیید' });
+  return out;
+}
+function stkList_() {
+  if (!stkCanSee_()) return { ok: false, err: 'auth' };
+  var d = stkData_(), al = can_('stock_mgr') || can_('users') ? stkAlerts_(d) : [];
+  return { ok: true, expDef: qty_(prop_('ALERT_EXPDAYS')) || 90, items: d.items.map(itemOut_), alerts: al, can: { use: can_('stock_use'), buy: can_('buy_entry') || can_('stock_mgr'), mgr: can_('stock_mgr') } };
+}
+function stkGet_(b) {
+  if (!stkCanSee_()) return { ok: false, err: 'auth' };
+  var d = stkData_(), it = d.by[String(b.id || '')]; if (!it) return { ok: false, err: 'notfound' };
+  var mv = readAll_(hsheet_('Moves', MOVE_COLS), MOVE_COLS).filter(function (m) { return m.item === it.id; }).slice(-60).reverse().map(function (m) { return { at: m.at, date: m.date, qty: qty_(m.qty), type: m.type, pname: m.pname, note: m.note, by: m.by }; });
+  var lg = it.kind === 'equip' ? readAll_(hsheet_('EqLog', EQLOG_COLS), EQLOG_COLS).filter(function (x) { return x.item === it.id; }).reverse().map(function (x) { return { date: x.date, desc: x.desc, cost: can_('stock_mgr') || can_('rep_dr') ? num_(x.cost) : 0, status: x.status, by: x.by }; }) : [];
+  return { ok: true, item: itemOut_(it), moves: mv, log: lg };
+}
+function itemSave_(b) {
+  if (!can_('stock_mgr')) return { ok: false, err: 'auth' };
+  var v = b.v || {}, name = clip_(v.name, 60).trim(); if (!name || !STK_KINDS[v.kind]) return { ok: false, err: 'bad' };
+  var sh = hsheet_('Items', ITEM_COLS), rows = readAll_(sh, ITEM_COLS), r = null, i;
+  if (v.id) for (i = 0; i < rows.length; i++) if (rows[i].id === v.id) { r = rows[i]; break; }
+  for (i = 0; i < rows.length; i++) if (rows[i] !== r && rows[i].kind === v.kind && norm_(rows[i].name) === norm_(name) && (v.kind !== 'equip')) return { ok: false, err: 'dup' };
+  if (!r) r = { id: 'I' + rnd_(7).toUpperCase(), created: nowIso_(), active: '1', kind: v.kind };
+  r.name = name; r.unit = clip_(v.unit, 15); r.cat = clip_(v.cat, 30); r.min = String(Math.max(0, qty_(v.min))); r.expDays = String(Math.max(0, Math.round(qty_(v.expDays)))); r.note = clip_(v.note, 300);
+  if (r.kind === 'equip') { r.brand = clip_(v.brand, 40); r.serial = clip_(v.serial, 40); r.loc = clip_(v.loc, 40); r.status = ['ok', 'repair', 'broken', 'retired'].indexOf(v.status) > -1 ? v.status : 'ok'; r.buyDate = isoOk_(v.buyDate); r.warranty = isoOk_(v.warranty); r.price = String(num_(v.price)); }
+  if (v.active === false) r.active = '0'; else if (v.active === true) r.active = '1';
+  r.updated = nowIso_(); writeRow_(sh, ITEM_COLS, r, r._row || 0);
+  if (!r._row && r.kind === 'equip' && qty_(v.qty) > 0) { /* تجهیزات موجودی ندارند */ }
+  return stkList_();
+}
+function moveAdd_(it, lotId, q, type, v) { writeRow_(hsheet_('Moves', MOVE_COLS), MOVE_COLS, { id: 'M' + rnd_(8), at: nowIso_(), date: today_(), item: it.id, lotId: lotId || '', qty: String(q), type: type, pkey: clip_(v.pkey, 20), pname: clip_(v.pname, 60), note: clip_(v.note, 200), by: myName_() }, 0); }
+function stkUse_(b) {   // مصرف: از نزدیک‌ترین انقضا (یا سری انتخابی)
+  if (!can_('stock_use') && !can_('stock_mgr')) return { ok: false, err: 'auth' };
+  var v = b.v || {}, q = qty_(v.qty); if (!(q > 0)) return { ok: false, err: 'bad' };
+  var lsh = hsheet_('Lots', LOT_COLS), lots = readAll_(lsh, LOT_COLS), d = stkData_(), it = d.by[String(v.item || '')]; if (!it || it.kind === 'equip') return { ok: false, err: 'bad' };
+  var mine = lots.filter(function (l) { return l.item === it.id && qty_(l.qty) > 0 && (!v.lot || l.id === v.lot); }).sort(function (a, c) { return (a.exp || '9999') < (c.exp || '9999') ? -1 : 1; });
+  var have = mine.reduce(function (s, l) { return s + qty_(l.qty); }, 0); if (have + 1e-9 < q) return { ok: false, err: 'short', have: have };
+  var left = q;
+  mine.forEach(function (l) { if (left <= 0) return; var take = Math.min(left, qty_(l.qty)); l.qty = String(Math.round((qty_(l.qty) - take) * 100) / 100); writeRow_(lsh, LOT_COLS, l, l._row); moveAdd_(it, l.id, -take, v.type === 'waste' ? 'waste' : 'use', v); left = Math.round((left - take) * 100) / 100; });
+  return stkList_();
+}
+function stkAdj_(b) {   // اصلاح موجودی (شمارش انبار) یا افزودن سری بدون فاکتور
+  if (!can_('stock_mgr')) return { ok: false, err: 'auth' };
+  var v = b.v || {}, d = stkData_(), it = d.by[String(v.item || '')]; if (!it || it.kind === 'equip') return { ok: false, err: 'bad' };
+  var lsh = hsheet_('Lots', LOT_COLS), q = qty_(v.qty);
+  if (v.lotId) {
+    var l = readAll_(lsh, LOT_COLS).filter(function (x) { return x.id === v.lotId && x.item === it.id; })[0]; if (!l) return { ok: false, err: 'bad' };
+    var nq = Math.max(0, qty_(v.newQty)), dq = Math.round((nq - qty_(l.qty)) * 100) / 100; if (!dq) return stkList_();
+    l.qty = String(nq); writeRow_(lsh, LOT_COLS, l, l._row); moveAdd_(it, l.id, dq, 'adj', v); return stkList_();
+  }
+  if (!(q > 0)) return { ok: false, err: 'bad' };
+  var nl = { id: 'L' + rnd_(8), item: it.id, lot: clip_(v.lot, 30), exp: isoOk_(v.exp), qty: String(q), cost: String(num_(v.cost)), buy: '', created: nowIso_() };
+  writeRow_(lsh, LOT_COLS, nl, 0); moveAdd_(it, nl.id, q, 'adj', v); return stkList_();
+}
+function buyApply_(r) {
+  var lines = []; try { lines = JSON.parse(r.lines || '[]'); } catch (e) {}
+  var d = stkData_(), lsh = hsheet_('Lots', LOT_COLS);
+  lines.forEach(function (x) { var it = d.by[x.item]; if (!it || it.kind === 'equip') return; var nl = { id: 'L' + rnd_(8), item: it.id, lot: x.lot, exp: x.exp, qty: String(x.qty), cost: String(x.cost), buy: r.id, created: nowIso_() }; writeRow_(lsh, LOT_COLS, nl, 0); moveAdd_(it, nl.id, x.qty, 'in', { note: 'خرید ' + (r.supplier || '') + (r.invNo ? ' #' + r.invNo : '') }); });
+}
+function buyOut_(r) { var l = []; try { l = JSON.parse(r.lines || '[]'); } catch (e) {} return { id: r.id, date: r.date, supplier: r.supplier, invNo: r.invNo, lines: l, total: num_(r.total), status: r.status, note: r.note, by: r.by, at: r.at, okBy: r.okBy, okAt: r.okAt }; }
+function buySave_(b) {
+  if (!can_('buy_entry') && !can_('stock_mgr')) return { ok: false, err: 'auth' };
+  var v = b.v || {}, d = stkData_();
+  var lines = (v.lines || []).slice(0, 60).map(function (x) { return { item: String(x.item || ''), lot: clip_(x.lot, 30), exp: isoOk_(x.exp), qty: qty_(x.qty), cost: num_(x.cost) }; }).filter(function (x) { var it = d.by[x.item]; return it && it.kind !== 'equip' && x.qty > 0; });
+  if (!lines.length) return { ok: false, err: 'bad' };
+  lines.forEach(function (x) { x.name = d.by[x.item].name; x.unit = d.by[x.item].unit; });
+  var mgr = can_('stock_mgr'), r = { id: 'B' + rnd_(7).toUpperCase(), date: isoOk_(v.date) || today_(), supplier: clip_(v.supplier, 60), invNo: clip_(v.invNo, 30), lines: JSON.stringify(lines), total: String(lines.reduce(function (s, x) { return s + Math.round(x.qty * x.cost); }, 0)), status: mgr ? 'ok' : 'pending', note: clip_(v.note, 300), by: myName_(), at: nowIso_(), okBy: mgr ? myName_() : '', okAt: mgr ? nowIso_() : '' };
+  writeRow_(hsheet_('Buys', BUY_COLS), BUY_COLS, r, 0);
+  if (mgr) buyApply_(r);
+  return { ok: true, item: buyOut_(r) };
+}
+function buyList_() {
+  if (!can_('buy_entry') && !can_('stock_mgr')) return { ok: false, err: 'auth' };
+  var rows = readAll_(hsheet_('Buys', BUY_COLS), BUY_COLS).filter(function (r) { return r.id; });
+  rows.sort(function (x, y) { return (x.status === 'pending') !== (y.status === 'pending') ? (x.status === 'pending' ? -1 : 1) : (x.at < y.at ? 1 : -1); });
+  return { ok: true, items: rows.slice(0, 150).map(buyOut_), mgr: can_('stock_mgr') };
+}
+function buySet_(b) {
+  if (!can_('stock_mgr')) return { ok: false, err: 'auth' };
+  var sh = hsheet_('Buys', BUY_COLS), rows = readAll_(sh, BUY_COLS), i;
+  for (i = 0; i < rows.length; i++) if (rows[i].id === String(b.id || '')) {
+    var r = rows[i]; if (r.status !== 'pending') return { ok: false, err: 'bad' };
+    r.status = b.ok ? 'ok' : 'rejected'; r.okBy = myName_(); r.okAt = nowIso_(); if (b.note) r.note = clip_((r.note ? r.note + ' | ' : '') + b.note, 300);
+    writeRow_(sh, BUY_COLS, r, r._row); if (b.ok) buyApply_(r); return { ok: true, item: buyOut_(r) };
+  }
+  return { ok: false, err: 'notfound' };
+}
+function eqLogSave_(b) {
+  if (!can_('stock_mgr')) return { ok: false, err: 'auth' };
+  var v = b.v || {}, ish = hsheet_('Items', ITEM_COLS), it = readAll_(ish, ITEM_COLS).filter(function (x) { return x.id === String(v.item || '') && x.kind === 'equip'; })[0];
+  if (!it || !clip_(v.desc, 10)) return { ok: false, err: 'bad' };
+  var st = ['ok', 'repair', 'broken', 'retired'].indexOf(v.status) > -1 ? v.status : it.status || 'ok';
+  writeRow_(hsheet_('EqLog', EQLOG_COLS), EQLOG_COLS, { id: 'E' + rnd_(7), item: it.id, date: isoOk_(v.date) || today_(), desc: clip_(v.desc, 400), cost: String(num_(v.cost)), status: st, by: myName_(), at: nowIso_() }, 0);
+  if (st !== it.status) { it.status = st; it.updated = nowIso_(); writeRow_(ish, ITEM_COLS, it, it._row); }
+  return stkGet_({ id: it.id });
+}
+// ---- هشدار ایمیلی روزانه ----
+function alertCfg_(b) {
+  if (!can_('users')) return { ok: false, err: 'auth' };
+  var P = PropertiesService.getScriptProperties();
+  if (b.v) {
+    var em = String(b.v.email || '').trim(); if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return { ok: false, err: 'bad' };
+    P.setProperty('ALERT_EMAIL', em); P.setProperty('ALERT_HOUR', String(Math.max(0, Math.min(23, Math.round(qty_(b.v.hour)))))); P.setProperty('ALERT_EXPDAYS', String(Math.max(1, Math.min(730, Math.round(qty_(b.v.expDays) || 90)))));
+    P.setProperty('ALERT_ON', b.v.on ? '1' : '');
+    try { alertTriggerEnsure_(); } catch (e) { return { ok: true, cfg: alertCfgOut_(), trig: false, trigErr: String(e).slice(0, 120) }; }
+  }
+  return { ok: true, cfg: alertCfgOut_(), trig: alertTrigOn_() };
+}
+function alertCfgOut_() { return { email: prop_('ALERT_EMAIL') || '', hour: prop_('ALERT_HOUR') === null ? 9 : Number(prop_('ALERT_HOUR')), expDays: qty_(prop_('ALERT_EXPDAYS')) || 90, on: prop_('ALERT_ON') === '1', last: prop_('ALERT_SENT') || '' }; }
+function alertTrigOn_() { try { return ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'stockAlertTick'; }); } catch (e) { return false; } }
+function alertTriggerEnsure_() { if (!alertTrigOn_()) ScriptApp.newTrigger('stockAlertTick').timeBased().everyHours(1).create(); }
+function alertText_() {
+  var al = stkAlerts_(), K = { drug: '💊 داروخانه', cons: '📦 انبار', equip: '🩺 تجهیزات', '': '🧾 خرید' }, T = { low: 'کمبود', exp: 'نزدیک انقضا', expired: 'تاریخ گذشته', equip: 'دستگاه', warranty: 'گارانتی', pending: 'تأیید' };
+  if (!al.length) return '';
+  return al.map(function (a) { return '• [' + (K[a.kind] || '') + ' · ' + (T[a.t] || '') + '] ' + a.name + ' — ' + a.msg; }).join('\n');
+}
+function alertSend_(force) {
+  var to = prop_('ALERT_EMAIL'); if (!to) return { ok: false, err: 'noemail' };
+  var txt = alertText_(); if (!txt && !force) return { ok: true, sent: false };
+  MailApp.sendEmail(to, 'هشدارهای داروخانه و انبار — ' + today_(), (txt || 'امروز هشداری وجود ندارد.') + '\n\nجزئیات در کارتابل سایت.\n— سایت دکتر نیلوفر مساوات');
+  return { ok: true, sent: true };
+}
+function alertTest_() { if (!can_('users')) return { ok: false, err: 'auth' }; try { return alertSend_(true); } catch (e) { return { ok: false, err: 'mail', msg: String(e).slice(0, 120) }; } }
+function stockAlertTick() {   // هر ساعت اجرا می‌شود؛ فقط در ساعت تعیین‌شده و روزی یک بار ایمیل می‌فرستد
+  if (prop_('ALERT_ON') !== '1') return;
+  var h = Number(Utilities.formatDate(new Date(), CFG.tz, 'H')), want = prop_('ALERT_HOUR') === null ? 9 : Number(prop_('ALERT_HOUR')), td = today_();
+  if (h !== want || prop_('ALERT_SENT') === td) return;
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { CUR_CTX_ = null; CUR_ROLE_ = 'dr'; alertSend_(false); PropertiesService.getScriptProperties().setProperty('ALERT_SENT', td); } finally { lock.releaseLock(); }
+}
+function setupStockAlerts() {   // یک بار از ویرایشگر اجرا کنید تا اجازهٔ ایمیل و زمان‌بندی داده شود
+  alertTriggerEnsure_();
+  try { SpreadsheetApp.getUi().alert('هشدار روزانهٔ انبار فعال شد. ایمیل و ساعت را از سایت (☰ ← کاربران ← 🔔 هشدار ایمیلی) تنظیم کنید.'); } catch (e) {}
+}
+
 // نقش از روی توکن: 'dr' (دکتر) | 'sec' (منشی) | ''
 function roleOf_(t) {
   var mu = /^(\d{10,16})\.([0-9a-f]{24})u(\d{1,10})$/.exec(String(t || ''));
@@ -543,7 +721,7 @@ function cleanRec_(b, code, dr) {
 
 // ---- کش خواندن‌ها (۲۵ ثانیه) با ابطال خودکار هر بار که چیزی نوشته می‌شود ----
 var CACHEABLE_ = { svcList: 1, invList: 1, qList: 1, patList: 1, todayList: 1, apList: 1, todayBundle: 1 };
-var NOBUMP_ = { tplList: 1, refSvc: 1, refList: 1, refTargets: 1, deptList: 1, me: 1, userNames: 1, secNames: 1, userList: 1, search: 1, get: 1, repList: 1, lookup: 1, secUsers: 1, adoptAdmin: 1, petReqList: 1, touch: 1, verifyCode: 1, verifyPet: 1 };
+var NOBUMP_ = { stkList: 1, stkGet: 1, buyList: 1, alertCfg: 1, alertTest: 1, tplList: 1, refSvc: 1, refList: 1, refTargets: 1, deptList: 1, me: 1, userNames: 1, secNames: 1, userList: 1, search: 1, get: 1, repList: 1, lookup: 1, secUsers: 1, adoptAdmin: 1, petReqList: 1, touch: 1, verifyCode: 1, verifyPet: 1 };
 function health_(b) {
   var a = String(b.a || ''), cache = null, key = ''; CUR_CTX_ = null; var role = (a === 'drLogin' || a === 'userNames' || a === 'secNames') ? '' : roleOf_(b.t);
   CUR_USER_ = role ? userOf_(b.t) : '';
@@ -646,6 +824,17 @@ function healthRaw_(b) {
     if (a === 'refResult') return refResult_(b);
     if (a === 'tplList') return tplList_(b);
     if (a === 'tplSave') return tplSave_(b);
+    if (a === 'stkList') return stkList_();
+    if (a === 'stkGet') return stkGet_(b);
+    if (a === 'itemSave') return itemSave_(b);
+    if (a === 'stkUse') return stkUse_(b);
+    if (a === 'stkAdj') return stkAdj_(b);
+    if (a === 'buySave') return buySave_(b);
+    if (a === 'buyList') return buyList_();
+    if (a === 'buySet') return buySet_(b);
+    if (a === 'eqLogSave') return eqLogSave_(b);
+    if (a === 'alertCfg') return alertCfg_(b);
+    if (a === 'alertTest') return alertTest_();
     if (a === 'refSet') return refSet_(b);
     if (a === 'qAdd') return qAdd_(b, role0);
     if (a === 'qSet') return qSet_(b);
@@ -790,7 +979,7 @@ function doGet(e) {
   }
   if (p.action === 'spin') return json_(spin_(p));
   if (p.action === 'verify') return verifyPage_(p);
-  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v39-results' });
+  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v40-stock' });
 }
 
 // ======================= چرخ هدیه =======================
