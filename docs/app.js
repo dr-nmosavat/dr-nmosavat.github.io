@@ -1310,7 +1310,12 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     if (IOSMODE && enc.length < 6000) return jsonpApi(body, enc).then(function (j) { return j.ok === false && j.err === "net" ? fetchApi(body) : apiPost(j, body); });
     return fetchApi(body);
   }
-  function apiPost(j, body) { if (j && j.ok === false && j.err === "auth" && body.t !== undefined && DRPAGE && localStorage.getItem("dm_hb_dr") === "1") drDrop("ورود شما از طرف سرور تأیید نشد؛ لطفاً دوباره وارد شوید."); return j; }
+  var authChk = 0;
+  function apiPost(j, body) {   // «دسترسی ندارد» ≠ «ورود نامعتبر»: قبل از خروج، اعتبار ورود با «me» بررسی می‌شود
+    if (j && j.ok === false && j.err === "auth" && body.t !== undefined && DRPAGE && localStorage.getItem("dm_hb_dr") === "1") {
+      var drop = function () { drDrop("ورود شما از طرف سرور تأیید نشد؛ لطفاً دوباره وارد شوید."); };
+      if (body.a === "me") drop(); else if (Date.now() - authChk > 3000) { authChk = Date.now(); fetchApi({ a: "me", t: body.t }).then(function (m) { if (m && m.ok === false && m.err === "auth") drop(); }); }
+    } return j; }
   var jpN = 0;
   function jsonpApi(body, enc) {
     return new Promise(function (res) {
@@ -1330,7 +1335,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function tokSet(t) { try { if (t) localStorage.setItem("dm_hb_tok", JSON.stringify({ t: t, exp: (Number(String(t).split(".")[0]) || Date.now() + 3 * 86400000) - 60000 })); else localStorage.removeItem("dm_hb_tok"); } catch (e) {} }
   var DRPAGE = document.body.classList.contains("hb-drpage"), SECP = document.body.classList.contains("hb-secpage");
   var drListRun = null, pendingReq = "";
-  function grpOf(v) { return { pharm: "clients", store: "clients", equip: "clients", buy: "clients", refs: "clients", today: "clients", pt: "clients", list: "book", "new": "book", req: "book", code: "book", adopt: "more", svc: "more", rep: SECP ? "clients" : "more", appt: "clients" }[v]; }
+  function grpOf(v) { if (/^dp_/.test(v)) return "clients"; return { pharm: "clients", store: "clients", equip: "clients", buy: "clients", refs: "clients", today: "clients", pt: "clients", list: "book", "new": "book", req: "book", code: "book", adopt: "more", svc: "more", rep: SECP ? "clients" : "more", appt: "clients" }[v]; }
   var lastView = "";
   var SECMAP = [["today", "pt", "appt"], ["refs"], ["pharm", "store", "equip", "buy"], ["list", "req", "code", "new", "adopt"], ["rep", "svc"]];
   var SEC_DEF_C = ["today", "patients", "pat_edit", "appts", "inv_view", "inv_pay", "rep_day"];
@@ -1338,10 +1343,22 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function can(p) { var ps = myPerms(); return ps.indexOf("*") > -1 || ps.indexOf(p) > -1; }
   function hasDept() { return myPerms().some(function (x) { return x === "*" || /^d_/.test(x); }); }
   var VIEW_PERM = { today: ["today"], pt: ["patients"], appt: ["appts"], rep: ["rep_day", "rep_dr"], svc: ["tariff"], list: ["book"], req: ["book"], code: ["book"], "new": ["book"], adopt: ["adopt"], refs: ["refer", "@dept"], pharm: ["inv_see", "stock_use", "buy_entry", "stock_mgr"], store: ["inv_see", "stock_use", "buy_entry", "stock_mgr"], equip: ["inv_see", "stock_use", "buy_entry", "stock_mgr"], buy: ["buy_entry", "stock_mgr"] };
-  function viewOK(v) { var need = VIEW_PERM[v]; if (!need) return true; return need.some(function (p) { return p === "@dept" ? hasDept() : can(p); }); }
+  function deptsGet() { try { return JSON.parse(localStorage.getItem("dm_hb_depts") || "[]") || []; } catch (x) { return []; } }
+  function deptIcon(n) { n = String(n || ""); return /آزمایش|لب|lab/i.test(n) ? "🧪" : /رادیو|تصویر|سونو|x-?ray/i.test(n) ? "🩻" : /جراح/.test(n) ? "🔪" : /دندان/.test(n) ? "🦷" : /بستری|icu/i.test(n) ? "🛏" : "🏥"; }
+  function deptViews() { return deptsGet().map(function (d) { return "dp_" + d.key; }); }
+  function deptSync(list) {   // دکمه‌های پنهان هر بخش (برای منو و عنوان)
+    list = (list || []).filter(function (d) { return d.active !== false && d.active !== "0"; }).map(function (d) { return { key: d.key, name: d.name }; });
+    try { localStorage.setItem("dm_hb_depts", JSON.stringify(list)); } catch (x) {}
+    var rb = root.querySelector('[data-hb-dtab="refs"]'); if (!rb) return;
+    [].forEach.call(root.querySelectorAll('[data-hb-dtab^="dp_"]'), function (b) { b.parentNode.removeChild(b); });
+    var after = rb; list.forEach(function (d) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-g", rb.getAttribute("data-g") || ""); b.setAttribute("data-hb-dtab", "dp_" + d.key); b.textContent = deptIcon(d.name) + " " + d.name; after.parentNode.insertBefore(b, after.nextSibling); after = b; });
+    SECMAP.forEach(function (g, i) { if (g.indexOf("refs") > -1) SECMAP[i] = ["refs"].concat(deptViews()); });
+  }
+  function deptName(k) { var d = deptsGet().filter(function (x) { return x.key === k; })[0]; return d ? d.name : ""; }
+  function viewOK(v) { if (/^dp_/.test(v)) return can("d_" + v.slice(3)); var need = VIEW_PERM[v]; if (!need) return true; return need.some(function (p) { return p === "@dept" ? hasDept() : can(p); }); }
   function firstView() { return ["today", "refs", "pharm", "pt", "appt", "rep", "svc", "list", "adopt"].filter(viewOK)[0] || "today"; }
   function secPages(v) { var g = SECMAP.filter(function (a) { return a.indexOf(v) > -1; })[0] || []; return g.filter(function (k) { return root.querySelector('[data-hb-dtab="' + k + '"]') && viewOK(k); }); }
-  function dview(v) { try { mkAct(""); } catch (e0) {} if (SECP && ["list", "new", "req", "code", "adopt", "pet"].indexOf(v) > -1) v = "today"; if (isDr() && VIEW_PERM[v] && !viewOK(v)) v = firstView(); if (v !== "pet") lastView = v; root.removeAttribute("data-dcollapsed"); root.setAttribute("data-dview", v); try { syncBillMode(); } catch (e9) {} var _g = grpOf(v); if (_g) { root.setAttribute("data-grp", _g); [].forEach.call(root.querySelectorAll("[data-hb-grp]"), function (gb) { gb.classList.toggle("on", gb.getAttribute("data-hb-grp") === _g); }); } try { var TT = { pharm: "💊 داروخانه", store: "📦 انبار", equip: "🩺 تجهیزات", buy: "🧾 فاکتورهای خرید", refs: "🔬 پاراکلینیک و ارجاع‌ها", today: "📅 مراجعین امروز", pt: "👥 همه بیماران", appt: "🗓 نوبت‌ها", rep: "📊 گزارشات", svc: "💰 تعرفه‌ها", adopt: "🏡 واگذاری", list: "📒 شناسنامه‌ها", req: "📒 شناسنامه‌ها", code: "📒 شناسنامه‌ها", new: "📒 شناسنامه‌ها", pet: "📒 شناسنامه‌ها" }, g0 = root.querySelector('[data-hb-grp="clients"]'); if (g0 && TT[v]) { g0.textContent = TT[v]; g0.classList.add("on"); g0.setAttribute("data-multi", secPages(v).length > 1 ? "1" : ""); var sm0 = document.querySelector("[data-hb-secm]"); if (sm0) sm0.hidden = true; } } catch (e8) {} if (v === "today" && isDr() && srvOn() && todayBox()) todayLoad(); if (v === "appt" && isDr() && srvOn() && apBox()) apEnter(); if (v === "svc" && isDr() && srvOn()) svcEnter(); if (v === "rep" && isDr() && srvOn()) repEnter(); if (v === "refs" && isDr() && srvOn()) refEnter(); if (["pharm", "store", "equip", "buy"].indexOf(v) > -1) { stkQ = ""; if (isDr() && srvOn()) stkEnter(v); } [].forEach.call(root.querySelectorAll("[data-hb-dtab]"), function (b) { b.classList.toggle("on", b.getAttribute("data-hb-dtab") === v); }); if (v === "list" && isDr() && srvOn() && drListRun) drListRun(); if (v === "adopt" && isDr() && srvOn()) adLoad(); if (v === "req" && isDr() && srvOn()) rqLoad(); if (v === "pt" && isDr() && srvOn() && ptBox() && !ptBox().hasAttribute("data-on")) { ptBox().setAttribute("data-on", "1"); ptEnter(); } if (v !== "pt" && ptBox()) ptBox().removeAttribute("data-on"); if (v === "list") tabCounts(); if (v !== "new" && v !== "pet") pendingReq = ""; }
+  function dview(v) { try { mkAct(""); } catch (e0) {} if (SECP && ["list", "new", "req", "code", "adopt", "pet"].indexOf(v) > -1) v = "today"; if (isDr() && (VIEW_PERM[v] || /^dp_/.test(v)) && !viewOK(v)) v = firstView(); if (v !== "pet") lastView = v; root.removeAttribute("data-dcollapsed"); root.setAttribute("data-dview", v); try { syncBillMode(); } catch (e9) {} var _g = grpOf(v); if (_g) { root.setAttribute("data-grp", _g); [].forEach.call(root.querySelectorAll("[data-hb-grp]"), function (gb) { gb.classList.toggle("on", gb.getAttribute("data-hb-grp") === _g); }); } try { var TT = { pharm: "💊 داروخانه", store: "📦 انبار", equip: "🩺 تجهیزات", buy: "🧾 فاکتورهای خرید", refs: "📥 ارجاع‌های من", today: "📅 مراجعین امروز", pt: "👥 همه بیماران", appt: "🗓 نوبت‌ها", rep: "📊 گزارشات", svc: "💰 تعرفه‌ها", adopt: "🏡 واگذاری", list: "📒 شناسنامه‌ها", req: "📒 شناسنامه‌ها", code: "📒 شناسنامه‌ها", new: "📒 شناسنامه‌ها", pet: "📒 شناسنامه‌ها" }, g0 = root.querySelector('[data-hb-grp="clients"]'); if (/^dp_/.test(v)) TT[v] = deptIcon(deptName(v.slice(3))) + " " + deptName(v.slice(3)); if (g0 && TT[v]) { g0.textContent = TT[v]; g0.classList.add("on"); g0.setAttribute("data-multi", secPages(v).length > 1 ? "1" : ""); var sm0 = document.querySelector("[data-hb-secm]"); if (sm0) sm0.hidden = true; } } catch (e8) {} if (v === "today" && isDr() && srvOn() && todayBox()) todayLoad(); if (v === "appt" && isDr() && srvOn() && apBox()) apEnter(); if (v === "svc" && isDr() && srvOn()) svcEnter(); if (v === "rep" && isDr() && srvOn()) repEnter(); if (v === "refs" && isDr() && srvOn()) { refDept = ""; refEnter(); } if (/^dp_/.test(v) && isDr() && srvOn()) { refDept = v.slice(3); refEnter(); } if (["pharm", "store", "equip", "buy"].indexOf(v) > -1) { stkQ = ""; if (isDr() && srvOn()) stkEnter(v); } [].forEach.call(root.querySelectorAll("[data-hb-dtab]"), function (b) { b.classList.toggle("on", b.getAttribute("data-hb-dtab") === v); }); if (v === "list" && isDr() && srvOn() && drListRun) drListRun(); if (v === "adopt" && isDr() && srvOn()) adLoad(); if (v === "req" && isDr() && srvOn()) rqLoad(); if (v === "pt" && isDr() && srvOn() && ptBox() && !ptBox().hasAttribute("data-on")) { ptBox().setAttribute("data-on", "1"); ptEnter(); } if (v !== "pt" && ptBox()) ptBox().removeAttribute("data-on"); if (v === "list") tabCounts(); if (v !== "new" && v !== "pet") pendingReq = ""; }
   function purgeDrCache() { db.pets = db.pets.filter(function (p) { return !srvOf(p); }); db.recs = db.recs.filter(function (r) { return db.pets.some(function (p) { return p.id === r.pet; }); }); db.cur = db.pets[0] ? db.pets[0].id : null; save(); }
   function drDrop(msg) { try { localStorage.removeItem("dm_hb_dr"); } catch (e) {} purgeDrCache(); tokSet(""); setTimeout(function () { applyRole(); render(); toast(msg); }, 0); }
   function hbAsk(msg, okText, cb) {
@@ -1493,7 +1510,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var bar = document.querySelector(".hb-drbar"); if (!bar) return;
     var hb = document.createElement("button"); hb.type = "button"; hb.className = "hb-hmb"; hb.setAttribute("data-hb-hmb", ""); hb.setAttribute("aria-label", "منو"); hb.textContent = "☰"; bar.insertBefore(hb, bar.firstChild);
     try { var lg = document.querySelector(".hb-staffhdr .brandcol .logo"), tt = bar.querySelector(".hb-ttl"); if (lg && tt && !tt.querySelector(".hb-ttlogo")) { var c2 = lg.cloneNode(true); c2.setAttribute("class", "logo hb-ttlogo"); tt.insertBefore(c2, tt.firstChild); } } catch (e5) {}
-    var MG = [["🩺", "مراجعین", ["today", "pt", "appt"]], ["🔬", "پاراکلینیک و ارجاع‌ها", ["refs"]], ["💊", "دارو و تجهیزات", ["pharm", "store", "equip", "buy"]], ["📒", "شناسنامه‌ها", ["list", "req", "code", "new", "adopt"]], ["💰", "مالی", ["rep", "svc"]]];
+    var MG = [["🩺", "مراجعین", ["today", "pt", "appt"]], ["🔬", "پاراکلینیک", ["refs"]], ["💊", "دارو و تجهیزات", ["pharm", "store", "equip", "buy"]], ["📒", "شناسنامه‌ها", ["list", "req", "code", "new", "adopt"]], ["💰", "مالی", ["rep", "svc"]]];
     var MS = [];
     function fitM() { var m = document.querySelector("[data-hb-mnu]"), vv = window.visualViewport; if (!m || !vv) return; m.style.right = "auto"; m.style.bottom = "auto"; m.style.left = vv.offsetLeft + "px"; m.style.top = vv.offsetTop + "px"; m.style.width = vv.width + "px"; m.style.height = vv.height + "px"; }
     if (window.visualViewport) { window.visualViewport.addEventListener("resize", fitM); window.visualViewport.addEventListener("scroll", fitM); }
@@ -1632,7 +1649,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       if (t.closest("[data-hb-dpsave]")) {
         var f3 = t.closest("[data-hb-dpk]"), er3 = f3.querySelector("[data-hb-userr]"), dv = { key: f3.getAttribute("data-hb-dpk"), name: f3.querySelector("[data-hb-dpname]").value.trim() }, da = f3.querySelector("[data-hb-dpact]");
         if (!dv.name) { er3.textContent = "نام بخش را بنویسید."; er3.hidden = false; return; } if (da) dv.active = da.checked;
-        api({ a: "deptSave", t: tokGet(), v: dv }).then(function (j) { if (!j.ok) { er3.textContent = US_ERR[j.err] || errMsg(j.err); er3.hidden = false; return; } US = j; usDepts(""); toast("✅ بخش ذخیره شد."); });
+        api({ a: "deptSave", t: tokGet(), v: dv }).then(function (j) { if (!j.ok) { er3.textContent = US_ERR[j.err] || errMsg(j.err); er3.hidden = false; return; } US = j; usDepts(""); try { deptSync(j.depts || []); } catch (x) {} toast("✅ بخش ذخیره شد."); });
         return;
       }
       if (t.closest("[data-hb-usback]")) { usList(); return; }
@@ -1658,6 +1675,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       closeM(); var me = meGet() || {}, canUsers = can("users"); var tx = {}, cur = root.getAttribute("data-dview") || "";
       [].forEach.call(root.querySelectorAll("[data-hb-dtab]"), function (b) { var v = b.getAttribute("data-hb-dtab"), t = (b.textContent || "").replace(/\s+/g, " ").trim(); if (t && !tx[v]) tx[v] = t; });
       var items = "";
+      MG.forEach(function (g) { if (g[2].indexOf("refs") > -1) g[2] = deptViews().concat(["refs"]); });
       MG.forEach(function (g, gi) {
         var av = g[2].filter(function (k) { return tx[k] && viewOK(k); }); if (!av.length) return;
         if (av.length === 1) { var rn = av[0] === "refs" ? Number(localStorage.getItem("dm_hb_refn") || 0) : 0; items += '<button type="button" class="hb-mi' + (cur === av[0] ? " on" : "") + '" data-hb-mgo="' + av[0] + '">' + esc(tx[av[0]]) + (av[0] === "refs" ? ' <span class="hb-refn" data-hb-refn' + (rn ? "" : " hidden") + ">" + (rn ? toolFa(rn) : "") + "</span>" : "") + "</button>"; return; }
@@ -3191,8 +3209,22 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   var refTab = "in", refItems = [], refOpen = "", refSvc = null, refTg = null;
   function refBox() { return q("[data-hb-refbox]"); }
   var REF_ST = { open: "⏳ در انتظار نتیجه", result: "💰 در انتظار هزینه", done: "✅ انجام شد" };
+  var refDept = "", refDF = "act";
   function refEnter() {
     var bx = refBox(); if (!bx) return; refOpen = "";
+    if (refDept) {   // صفحهٔ یک بخش: همهٔ ارجاع‌های آن بخش (مدیر و دکتر ارشد همهٔ بخش‌ها را می‌بینند)
+      refTab = "in"; var dn = deptName(refDept);
+      bx.innerHTML = '<div class="hb-ptform"><h3 class="hb-pth">' + deptIcon(dn) + " " + esc(dn) + '</h3><div class="seg hb-repmode"><button type="button" class="btn small ' + (refDF === "act" ? "primary" : "ghost") + '" data-hb-refdf="act">⏳ در جریان</button><button type="button" class="btn small ' + (refDF === "done" ? "primary" : "ghost") + '" data-hb-refdf="done">✅ انجام‌شده</button></div><div data-hb-refout><p class="hb-qmsg">در حال بارگذاری…</p></div></div>';
+      api({ a: "refList", t: tokGet(), scope: "inbox" }).then(function (j) {
+        var out = bx.querySelector("[data-hb-refout]"); if (!out) return;
+        if (!j.ok) { out.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"; return; }
+        var all = (j.items || []).filter(function (r) { return r.dept === refDept; }), na = all.filter(function (r) { return r.status !== "done"; }).length;
+        refItems = all.filter(function (r) { return refDF === "done" ? r.status === "done" : r.status !== "done"; });
+        var sb = bx.querySelector('[data-hb-refdf="act"]'); if (sb) sb.textContent = "⏳ در جریان" + (na ? " (" + toolFa(na) + ")" : "");
+        out.innerHTML = refItems.length ? refItems.map(function (r) { return '<button type="button" class="hb-usr hb-refc' + (r.status !== "done" ? "" : " off") + '" data-hb-refone="' + esc(r.id) + '"><span><b>' + esc(r.name) + "</b> · " + esc(r.species || "") + (r.fno ? " · پروندهٔ " + esc(r.fno) : "") + "<small>از " + esc(r.fromName) + " · " + esc(r.reason || "") + (r.resultBy ? " · نتیجه: " + esc(r.resultBy) : "") + "</small></span><em>" + (REF_ST[r.status] || "") + "<small>" + esc(jLabel(r.date)) + "</small></em></button>"; }).join("") : '<p class="hb-qmsg">' + (refDF === "done" ? "هنوز کاری در این بخش انجام نشده است." : "ارجاع در جریانی برای این بخش نیست.") + "</p>";
+      });
+      return;
+    }
     if (!can("refer") && refTab === "out") refTab = "in";
     bx.innerHTML = '<div class="hb-ptform"><div class="seg hb-repmode"><button type="button" class="btn small ' + (refTab === "in" ? "primary" : "ghost") + '" data-hb-reftab="in">📥 دریافتی</button>' + (can("refer") || can("users") ? '<button type="button" class="btn small ' + (refTab === "out" ? "primary" : "ghost") + '" data-hb-reftab="out">📤 ارسالی</button>' : "") + '</div><div data-hb-refout><p class="hb-qmsg">در حال بارگذاری…</p></div></div>';
     api({ a: "refList", t: tokGet(), scope: refTab === "in" ? "inbox" : "sent" }).then(function (j) {
@@ -3339,6 +3371,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   document.addEventListener("click", function (e) {
     var t = e.target, b; if (!t.closest) return;
     if ((b = t.closest("[data-hb-reftab]"))) { refTab = b.getAttribute("data-hb-reftab"); refEnter(); return; }
+    if ((b = t.closest("[data-hb-refdf]"))) { refDF = b.getAttribute("data-hb-refdf"); refEnter(); return; }
     if ((b = t.closest("[data-hb-refone]"))) { refShow(b.getAttribute("data-hb-refone")); return; }
     if (t.closest("[data-hb-refback]")) { refEnter(); return; }
     if (t.closest("[data-hb-rfadd]")) { var c0 = t.closest("[data-hb-rfm]") || t.closest("[data-hb-refform]"); var ls = c0 && c0.querySelector("[data-hb-rflines]"); if (ls) ls.insertAdjacentHTML("beforeend", refLineHtml(refSvc || [])); return; }
@@ -3365,9 +3398,11 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       try { localStorage.setItem("dm_hb_me", nw); } catch (x) {}
       var v = root.getAttribute("data-dview") || ""; if (old !== nw && v && VIEW_PERM[v] && !viewOK(v)) dview(firstView());
       if (viewOK("pharm") && (can("stock_mgr") || can("users"))) stkLoad(true);
+      api({ a: "deptList", t: tokGet() }).then(function (dj) { if (dj && dj.ok) deptSync(dj.depts || []); });
       api({ a: "refList", t: tokGet(), scope: "inbox" }).then(function (r) { if (r && r.ok) refBadge((r.items || []).filter(function (x) { return x.status !== "done"; }).length); });
     });
   }
+  try { deptSync(deptsGet()); } catch (e9) {}
   setTimeout(meRefresh, 1200); setInterval(function () { if (!document.hidden) meRefresh(); }, 300000);
   // ---- داروخانه، انبار، تجهیزات، خرید (v40) ----
   var STK = null, stkAt = 0, stkV = "", stkQ = "", stkJd = {}, stkAfter = "";

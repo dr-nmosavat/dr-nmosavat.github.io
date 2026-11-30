@@ -2813,7 +2813,7 @@ select[data-hb-user] { display: block; width: 100%; min-height: 58px; padding: 0
 [data-hb-npm] .hb-bnbox input { margin: 4px 0; }
 /* v38 ارجاع‌ها */
 html.hb-dr [data-dview="refs"] .hb-refbox { display: block; }
-html.hb-dr [data-dview]:not([data-dview="refs"]) .hb-refbox, .hb-refbox:empty { display: none !important; }
+html.hb-dr [data-dview]:not([data-dview="refs"]):not([data-dview^="dp_"]) .hb-refbox, .hb-refbox:empty { display: none !important; }
 html.hb-dr [data-dview="refs"] [data-hb-searchbox], html.hb-dr [data-dview="refs"] [data-hb-verifybox], html.hb-dr [data-dview="refs"] [data-hb-petform], html.hb-dr [data-dview="refs"] [data-hb-main] { display: none !important; }
 .hb-refc span { display: flex; flex-direction: column; text-align: right; } .hb-refc small, .hb-refc em small { color: #667; font-size: 12px; font-style: normal; display: block; }
 .hb-refc em { text-align: left; }
@@ -2893,3 +2893,7 @@ html body .hb-rfile .hb-qb { position: absolute; top: -8px; left: -8px; width: 2
 .hb-blst { display: block; font-size: 11.5px; color: #667; font-weight: 400; }
 .hb-blauto { opacity: .5; cursor: not-allowed; background: #f3f5f8 !important; } .hb-blauto .hb-blmain { cursor: not-allowed; }
 .hb-bldrug.on { border-color: #6a4bc4 !important; background: #f6f3ff !important; }
+/* v43 صفحهٔ هر بخش */
+html.hb-dr [data-dview^="dp_"] .hb-refbox { display: block !important; }
+html.hb-dr [data-dview^="dp_"] [data-hb-searchbox], html.hb-dr [data-dview^="dp_"] [data-hb-verifybox], html.hb-dr [data-dview^="dp_"] [data-hb-petform], html.hb-dr [data-dview^="dp_"] [data-hb-main] { display: none !important; }
+html .hb-drnav [data-hb-dtab^="dp_"] { display: none !important; }
