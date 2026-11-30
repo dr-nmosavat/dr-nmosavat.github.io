@@ -1552,6 +1552,34 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     }
     document.addEventListener("touchend", function (e) { var t = e.target; if (t && t.hasAttribute && t.hasAttribute("data-hb-mclose") && t.classList.contains("hb-mnuov")) { e.preventDefault(); closeM(); } });
   })();
+  // مرورگرهای بدون فونت ایموجی (مثل ویندوز ۷): ایموجی‌ها به‌جای مربع خالی حذف شوند
+  (function () {
+    function emojiOK() {
+      try {
+        var c = document.createElement("canvas"); c.width = c.height = 28; var x = c.getContext("2d"); x.textBaseline = "top"; x.font = "22px sans-serif"; x.fillText("\uD83D\uDE00", 0, 0);
+        var d = x.getImageData(0, 0, 28, 28).data, i; for (i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && (Math.abs(d[i] - d[i + 1]) > 24 || Math.abs(d[i + 1] - d[i + 2]) > 24)) return true; return false;
+      } catch (e) { return true; }
+    }
+    var force = /[?&]noemoji=1/.test(location.search);
+    if (!force && emojiOK()) return;
+    var RX; try { RX = new RegExp("[\\u{1F000}-\\u{1FAFF}\\u2705\\u26A0\\u270F\\u23ED\\u2B50\\u274C\\u2764\\uFE0F\\u200D]\\s?", "gu"); } catch (e1) { RX = /[\uD83C-\uD83E][\uDC00-\uDFFF]\s?|[\u2705\u26A0\u270F\u23ED\u2B50\u274C\u2764\uFE0F\u200D]\s?/g; }
+    document.documentElement.classList.add("hb-noemoji");
+    function clean(n) {
+      if (!n) return; var t;
+      if (n.nodeType === 3) { t = n.nodeValue; if (t && RX.test(t)) { RX.lastIndex = 0; n.nodeValue = t.replace(RX, ""); } RX.lastIndex = 0; return; }
+      if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName)) return;
+      if (n.hasAttribute && n.hasAttribute("placeholder")) { var ph = n.getAttribute("placeholder"); if (RX.test(ph)) n.setAttribute("placeholder", ph.replace(RX, "")); RX.lastIndex = 0; }
+      var w = document.createTreeWalker(n, 4, null, false), nd, list = []; while ((nd = w.nextNode())) list.push(nd); list.forEach(clean);
+      var ph2 = n.querySelectorAll ? n.querySelectorAll("[placeholder]") : []; [].forEach.call(ph2, function (e) { var v = e.getAttribute("placeholder"); if (RX.test(v)) e.setAttribute("placeholder", v.replace(RX, "")); RX.lastIndex = 0; });
+    }
+    var pend = false, q2 = [];
+    function flush() { pend = false; var l = q2; q2 = []; l.forEach(clean); }
+    function start() {
+      clean(document.body);
+      try { new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === "characterData") q2.push(m.target); else [].forEach.call(m.addedNodes, function (a) { q2.push(a); }); }); if (!pend) { pend = true; (window.requestAnimationFrame || setTimeout)(flush, 16); } }).observe(document.body, { childList: true, characterData: true, subtree: true }); } catch (e2) {}
+    }
+    if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+  })();
   (function () { try { var sc = document.querySelector('script[src*="app.js?v="]'), v = sc ? sc.getAttribute("src").split("v=")[1] : ""; var el = document.createElement("p"); el.className = "hb-ver"; el.setAttribute("dir", "ltr"); el.textContent = "v" + v; root.appendChild(el); } catch (e) {} })();
   function goPg(i) {
     if (IOSMODE) { iosShow(i); return; }
@@ -2769,6 +2797,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function syncBillMode() { document.documentElement.classList.toggle("hb-billmode", ptMode === "bill" && !!root.getAttribute("data-dview") && root.getAttribute("data-dview") === "pt"); }
   function billFit() {
     if (!document.documentElement.classList.contains("hb-billmode")) return; var l = q("[data-hb-blist]"), bar = q(".hb-blbar"); if (!l || !bar) return;
+    if ((window.innerWidth || document.documentElement.clientWidth) >= 760) { try { window.scrollTo(0, 0); } catch (e0) {} }
     l.style.height = "auto"; l.style.maxHeight = "none"; var top = l.getBoundingClientRect().top, ih = window.innerHeight || document.documentElement.clientHeight;
     var er0 = q("[data-hb-berr]"), eh = er0 && !er0.hidden ? er0.offsetHeight + 8 : 0, ew = q("[data-hb-ewarn]"); l.style.height = Math.max(170, ih - top - bar.offsetHeight - (ew ? ew.offsetHeight + 10 : 0) - eh - 14) + "px";
   }

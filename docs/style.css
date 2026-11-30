@@ -2778,3 +2778,25 @@ html body .hb-staffhdr .hb-drbar.hb-titlebar { top: auto !important; }
 .hb-askb { display: flex; gap: 10px; } .hb-askb .btn { flex: 1; min-height: 46px; margin: 0; } .hb-bnm[data-hb-ask] .hb-bnbox label { font-size: 16px; text-align: center; padding: 6px 0 10px; }
 .hb-userfld { margin: 4px 0 16px !important; }
 select[data-hb-user] { display: block; width: 100%; min-height: 58px; padding: 0 16px; font-size: 18px; font-weight: 700; color: #1f3b63; background-color: #fff; border: 2px solid #1f5aa6; border-radius: 14px; box-sizing: border-box; }
+/* ===== صورتحساب روی لپ‌تاپ/تبلت پهن: به اندازهٔ پنجره؛ فقط لیست خدمات اسکرول دارد ===== */
+.hb-bl::-webkit-scrollbar { width: 16px; } .hb-bl::-webkit-scrollbar-track { background: #cfd9e8; border-radius: 8px; } .hb-bl::-webkit-scrollbar-thumb { background: #1f5aa6; border-radius: 8px; border: 3px solid #cfd9e8; }
+.hb-bl { scrollbar-color: #1f5aa6 #cfd9e8; scrollbar-width: auto; -webkit-overflow-scrolling: touch; }
+@media (min-width: 760px) {
+  html.hb-billmode, html.hb-billmode body { overflow: hidden; }
+  html.hb-billmode footer, html.hb-billmode .hb-ver, html.hb-billmode .wrap > footer { display: none !important; }
+  html.hb-billmode .hb-staffhdr .hb-drbar.hb-titlebar { min-height: 0 !important; padding: 6px 62px !important; flex-direction: row !important; gap: 12px; }
+  html.hb-billmode .hb-staffhdr .hb-drbar .hb-drbadge { display: none !important; }
+  html.hb-billmode .hb-staffhdr { padding-top: 4px !important; padding-bottom: 4px !important; }
+  html.hb-billmode .hb-bill { max-width: 1000px; margin-left: auto; margin-right: auto; }
+  html.hb-billmode .hb-bsum { grid-template-columns: 1fr 1.9fr 1.5fr 1.4fr !important; gap: 4px 14px; padding: 4px 12px; margin-bottom: 6px; }
+  html.hb-billmode .hb-bsum .hb-bc1 { order: 1; } html.hb-billmode .hb-bsum .hb-bc2 { order: 2; grid-column: auto; } html.hb-billmode .hb-bsum .hb-bc3 { order: 3; } html.hb-billmode .hb-bsum .hb-bc4 { order: 4; grid-column: auto; border-top: 0 !important; padding-top: 0; }
+  html.hb-billmode .hb-bsum .hb-bc { height: 38px; min-height: 38px; }
+  html.hb-billmode .hb-bact { padding-top: 6px; }
+}
+@media (min-width: 760px) {
+  html.hb-billmode body .hb-staffhdr .hb-drbar.hb-titlebar { flex-direction: row !important; min-height: 0 !important; padding: 6px 70px !important; }
+  html.hb-billmode body .hb-staffhdr .hb-drbar .hb-drbadge { display: none !important; }
+  html.hb-billmode body .hb-staffhdr .hb-drbar .hb-tmid { flex-direction: row; gap: 14px; align-items: center; }
+  html.hb-billmode body .hb-staffhdr .hb-drbar .hb-hmb, html.hb-billmode body .hb-staffhdr .hb-drbar .hb-drbtn { height: 36px; min-height: 36px; }
+}
+@media (min-width: 760px) { html.hb-billmode body .hb-staffhdr .hb-drbar.hb-titlebar { padding: 6px 96px !important; justify-content: center !important; } }
