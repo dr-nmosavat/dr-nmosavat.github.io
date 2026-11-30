@@ -241,7 +241,7 @@ var ACT_PERM = {
   userList: 'users', userSave: 'users', roleSave: 'users', deptSave: 'users', secUsers: 'users',
   refSave: 'refer', tplSave: 'users'
 };
-var FREE_ACT = { svcStock: 1, refShare: 1, refSms: 1, fileUp: 1, fileList: 1, fileGet: 1, fileDel: 1, cfgGet: 1, cfgSet: 1, stkReport: 1, buyMeta: 1, stkList: 1, stkGet: 1, itemSave: 1, stkUse: 1, stkAdj: 1, buySave: 1, buyList: 1, buySet: 1, eqLogSave: 1, alertCfg: 1, alertTest: 1, tplList: 1, refResult: 1, refSvc: 1, me: 1, pwChange: 1, deptList: 1, refList: 1, refDone: 1, refSet: 1, refTargets: 1 };   // کنترل دقیق‌تر داخل خود تابع
+var FREE_ACT = { drugPick: 1, svcStock: 1, refShare: 1, refSms: 1, fileUp: 1, fileList: 1, fileGet: 1, fileDel: 1, cfgGet: 1, cfgSet: 1, stkReport: 1, buyMeta: 1, stkList: 1, stkGet: 1, itemSave: 1, stkUse: 1, stkAdj: 1, buySave: 1, buyList: 1, buySet: 1, eqLogSave: 1, alertCfg: 1, alertTest: 1, tplList: 1, refResult: 1, refSvc: 1, me: 1, pwChange: 1, deptList: 1, refList: 1, refDone: 1, refSet: 1, refTargets: 1 };   // کنترل دقیق‌تر داخل خود تابع
 var SEC_DEF = 'today,patients,pat_edit,appts,inv_view,inv_pay,rep_day,inv_see';
 var DOC_DEF = 'today,patients,pat_edit,appts,clinical,refer,inv_view,inv_issue,inv_see,stock_use';
 var ROLE_SEED = [
@@ -544,7 +544,7 @@ function stkAlerts_(d) {
 function stkList_() {
   if (!stkCanSee_()) return { ok: false, err: 'auth' };
   var d = stkData_(), al = can_('stock_mgr') || can_('users') ? stkAlerts_(d) : [];
-  return { ok: true, expDef: qty_(prop_('ALERT_EXPDAYS')) || 90, items: d.items.map(itemOut_), alerts: al, can: { use: can_('stock_use'), buy: can_('buy_entry') || can_('stock_mgr'), mgr: can_('stock_mgr') } };
+  var mg = stkMargin_(); return { ok: true, margin: mg, expDef: qty_(prop_('ALERT_EXPDAYS')) || 90, items: d.items.map(function (it) { var o = itemOut_(it); if (it.kind === 'drug') { o.sell = drugSell_(it, mg, d.lots); o.cost = can_('stock_mgr') || can_('rep_dr') ? drugCost_(it, d.lots) : undefined; } return o; }), alerts: al, can: { use: can_('stock_use'), buy: can_('buy_entry') || can_('stock_mgr'), mgr: can_('stock_mgr') } };
 }
 function stkGet_(b) {
   if (!stkCanSee_()) return { ok: false, err: 'auth' };
@@ -694,11 +694,25 @@ function xMerge_(old, nx) {   // فیلدهای آزاد برای طراحی‌�
   var s = JSON.stringify(o); return s.length > 4000 ? old || '{}' : s;
 }
 // ---- مواد مصرفی هر خدمت و کسر خودکار ----
+function stkMargin_() { var c = cfgAll_().stk_margin; var n = Number(c); return isFinite(n) && c !== null && c !== '' ? Math.max(0, Math.min(1000, n)) : 30; }
+function drugCost_(it, all) {   // قیمت خرید واحد: سری‌ای که اول مصرف می‌شود؛ وگرنه آخرین خرید
+  var pos = (it.lots || []).filter(function (l) { return l.qty > 0; });
+  var lots = (all || readAll_(hsheet_('Lots', LOT_COLS), LOT_COLS)).filter(function (l) { return l.item === it.id && num_(l.cost) > 0; }), byId = {}; lots.forEach(function (l) { byId[l.id] = num_(l.cost); });
+  for (var i = 0; i < pos.length; i++) if (byId[pos[i].id]) return byId[pos[i].id];
+  return lots.length ? num_(lots[lots.length - 1].cost) : 0;
+}
+function drugSell_(it, m, all) { var fx = num_(xParse_(it.x).sell); if (fx > 0) return fx; var c = drugCost_(it, all); return c ? Math.ceil(c * (1 + m / 100) / 1000) * 1000 : 0; }
+function drugPick_() {   // فهرست داروخانه برای فاکتور: فقط داروی فعال با موجودی
+  if (!can_('inv_issue') && !can_('stock_mgr')) return { ok: false, err: 'auth' };
+  var d = stkData_(), m = stkMargin_(), svs = svcStockMap_(), by = {};
+  Object.keys(svs).forEach(function (n) { svs[n].forEach(function (l) { (by[l.item] = by[l.item] || []).push(n); }); });
+  return { ok: true, margin: m, items: d.items.filter(function (it) { return it.kind === 'drug' && it.active !== '0' && it.stock > 0; }).map(function (it) { var x = xParse_(it.x); return { id: it.id, name: it.name, unit: it.unit || '', stock: it.stock, sell: drugSell_(it, m, d.lots), auto: !!x.auto, autoBy: by[it.id] || [], cat: it.cat || '' }; }) };
+}
 function svcStockMap_() { var m = {}; readAll_(svSheet_(), SV_COLS).forEach(function (s) { if (!s.name || !s.stock) return; try { var l = JSON.parse(s.stock) || []; if (l.length) m[s.name] = l; } catch (e) {} }); return m; }
 function svcStock_(b) {
   if (!can_('stock_mgr') && !can_('tariff')) return { ok: false, err: 'auth' };
   var sh = svSheet_(), rows = readAll_(sh, SV_COLS), r = rows.filter(function (x) { return x.id === String(b.id || ''); })[0]; if (!r) return { ok: false, err: 'notfound' };
-  var d = stkData_(), l = (b.stock || []).slice(0, 20).map(function (x) { return { item: String(x.item || ''), qty: qty_(x.qty) }; }).filter(function (x) { return d.by[x.item] && d.by[x.item].kind !== 'equip' && x.qty > 0; });
+  var d = stkData_(), l = (b.stock || []).slice(0, 20).map(function (x) { return { item: String(x.item || ''), qty: qty_(x.qty) }; }).filter(function (x) { var it = d.by[x.item]; return it && (it.kind === 'cons' || (it.kind === 'drug' && xParse_(it.x).auto)) && x.qty > 0; });
   r.stock = JSON.stringify(l); r.updated = nowIso_(); writeRow_(sh, SV_COLS, r, r._row);
   return { ok: true, id: r.id, stock: l };
 }
@@ -716,9 +730,13 @@ function consume_(it, q, v, type) {   // از نزدیک‌ترین انقضا؛
 }
 function invStockSync_(inv) {   // موجودی = خدمات فاکتور × مواد هر خدمت؛ ویرایش فقط تفاوت را اعمال می‌کند؛ ابطال برمی‌گرداند
   var svs = svcStockMap_(), P = PropertiesService.getScriptProperties();
-  if (!Object.keys(svs).length && !prop_('STK_INV_USED')) return;
+  var items = []; try { items = JSON.parse(inv.items || '[]'); } catch (e) {}
+  if (!Object.keys(svs).length && !prop_('STK_INV_USED') && !items.some(function (x) { return x.item; })) return;
   var need = {};
-  if (inv.status !== 'void') { var items = []; try { items = JSON.parse(inv.items || '[]'); } catch (e) {} items.forEach(function (x) { (svs[x.name] || []).forEach(function (l) { need[l.item] = Math.round(((need[l.item] || 0) + qty_(l.qty) * num_(x.qty)) * 100) / 100; }); }); }
+  if (inv.status !== 'void') items.forEach(function (x) {
+    if (x.item) { need[x.item] = Math.round(((need[x.item] || 0) + num_(x.qty)) * 100) / 100; return; }   // دارو از داروخانه (انتخاب دستی)
+    (svs[x.name] || []).forEach(function (l) { need[l.item] = Math.round(((need[l.item] || 0) + qty_(l.qty) * num_(x.qty)) * 100) / 100; });
+  });
   var mv = readAll_(hsheet_('Moves', MOVE_COLS), MOVE_COLS).filter(function (m) { return m.ref === inv.id; }), have = {};
   mv.forEach(function (m) { have[m.item] = Math.round(((have[m.item] || 0) - qty_(m.qty)) * 100) / 100; });
   var ids = Object.keys(need).concat(Object.keys(have)).filter(function (x, i, a) { return a.indexOf(x) === i; }); if (!ids.length) return;
@@ -884,7 +902,7 @@ function cleanRec_(b, code, dr) {
 
 // ---- کش خواندن‌ها (۲۵ ثانیه) با ابطال خودکار هر بار که چیزی نوشته می‌شود ----
 var CACHEABLE_ = { svcList: 1, invList: 1, qList: 1, patList: 1, todayList: 1, apList: 1, todayBundle: 1 };
-var NOBUMP_ = { refShare: 1, refSms: 1, fileList: 1, fileGet: 1, cfgGet: 1, stkReport: 1, stkList: 1, stkGet: 1, buyList: 1, alertCfg: 1, alertTest: 1, tplList: 1, refSvc: 1, refList: 1, refTargets: 1, deptList: 1, me: 1, userNames: 1, secNames: 1, userList: 1, search: 1, get: 1, repList: 1, lookup: 1, secUsers: 1, adoptAdmin: 1, petReqList: 1, touch: 1, verifyCode: 1, verifyPet: 1 };
+var NOBUMP_ = { drugPick: 1, refShare: 1, refSms: 1, fileList: 1, fileGet: 1, cfgGet: 1, stkReport: 1, stkList: 1, stkGet: 1, buyList: 1, alertCfg: 1, alertTest: 1, tplList: 1, refSvc: 1, refList: 1, refTargets: 1, deptList: 1, me: 1, userNames: 1, secNames: 1, userList: 1, search: 1, get: 1, repList: 1, lookup: 1, secUsers: 1, adoptAdmin: 1, petReqList: 1, touch: 1, verifyCode: 1, verifyPet: 1 };
 function health_(b) {
   var a = String(b.a || ''), cache = null, key = ''; CUR_CTX_ = null; var role = (a === 'drLogin' || a === 'userNames' || a === 'secNames') ? '' : roleOf_(b.t);
   CUR_USER_ = role ? userOf_(b.t) : '';
@@ -1002,6 +1020,7 @@ function healthRaw_(b) {
     if (a === 'alertCfg') return alertCfg_(b);
     if (a === 'alertTest') return alertTest_();
     if (a === 'svcStock') return svcStock_(b);
+    if (a === 'drugPick') return drugPick_();
     if (a === 'refShare') return refShare_(b);
     if (a === 'refSms') return refSms_(b);
     if (a === 'fileUp') return fileUp_(b);
@@ -1156,7 +1175,7 @@ function doGet(e) {
   }
   if (p.action === 'spin') return json_(spin_(p));
   if (p.action === 'verify') return verifyPage_(p);
-  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v41-full' });
+  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v42-pharmacy' });
 }
 
 // ======================= چرخ هدیه =======================
@@ -1587,10 +1606,13 @@ function invSave_(b) {   // فقط دکتر: صدور/ویرایش فاکتور 
   if (v.id) for (i = 0; i < rows.length; i++) if (rows[i].id === String(v.id)) { r = rows[i]; break; }
   if (!r && v.vid) for (i = 0; i < rows.length; i++) if (rows[i].vid === String(v.vid) && rows[i].status !== 'void') { r = rows[i]; break; }
   if (!r) r = { id: 'F-' + rnd_(6).toUpperCase(), created: nowIso_(), paid: '0' };
-  var items = (v.items || []).slice(0, 40).map(function (x) { var o = { name: clip_(x.name, 60), qty: Math.max(1, Math.min(99, num_(x.qty) || 1)), price: num_(x.price) }; if (date_(x.rep)) o.rep = date_(x.rep); return o; }).filter(function (x) { return x.name; });
+  var items = (v.items || []).slice(0, 40).map(function (x) { var o = { name: clip_(x.name, 60), qty: Math.max(1, Math.min(99, num_(x.qty) || 1)), price: num_(x.price) }; if (date_(x.rep)) o.rep = date_(x.rep); if (x.item && /^[A-Z0-9-]{2,20}$/.test(String(x.item))) o.item = String(x.item); return o; }).filter(function (x) { return x.name; });
+  if (items.some(function (x) { return x.item; })) {   // سطرهای داروخانه: فقط داروی تعریف‌شده؛ سهم دکتر صفر؛ هزینه = قیمت خرید
+    var sd = stkData_(); items = items.filter(function (x) { if (!x.item) return true; var it = sd.by[x.item]; if (!it || it.kind !== 'drug') return false; x.name = it.name; x.unit = it.unit || ''; x.cost = drugCost_(it, sd.lots); x.pct = 0; return true; });
+  }
   var svMap = {}; readAll_(svSheet_(), SV_COLS).forEach(function (q) { if (q.name) svMap[q.name] = q; });
   var oldMap = {}; try { JSON.parse(r.items || '[]').forEach(function (q) { oldMap[q.name] = q; }); } catch (e) {}
-  items.forEach(function (o) { var old = oldMap[o.name], sv = svMap[o.name];
+  items.forEach(function (o) { if (o.item) return; var old = oldMap[o.name], sv = svMap[o.name];
     if (old && old.cost != null && old.price === o.price) { o.cost = old.cost; o.pct = old.pct; return; }   // سهم قبلی ثابت می‌ماند
     o.cost = sv ? num_(sv.cost) : 0; o.pct = sv && sv.pct !== '' && sv.pct != null ? num_(sv.pct) : defPct_(); });
   var sub = items.reduce(function (t, x) { return t + x.qty * x.price; }, 0), disc = Math.min(sub, num_(v.disc));

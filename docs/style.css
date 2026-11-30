@@ -2888,3 +2888,8 @@ html body .hb-usf .hb-byl2 input[type="text"] { min-height: 40px; }
 html body .hb-usf input[data-hb-shurl] { font-size: 13px; }
 .hb-svsl { margin: 6px 0; } html body .hb-usf .hb-svsl select { flex: 1 1 0; width: 0; min-width: 0; min-height: 40px; } html body .hb-usf .hb-svsl input[type="text"] { width: 64px; flex: 0 0 auto; min-height: 40px; text-align: center; }
 html body .hb-rfile .hb-qb { position: absolute; top: -8px; left: -8px; width: 26px !important; height: 26px !important; min-height: 0 !important; min-width: 0 !important; padding: 0 !important; line-height: 24px; border-radius: 50%; font-size: 12px; }
+/* v42 داروخانه در فاکتور */
+.hb-btabs { display: flex; gap: 6px; margin: 4px 0 2px; } .hb-btabs .btn { flex: 1 1 0; }
+.hb-blst { display: block; font-size: 11.5px; color: #667; font-weight: 400; }
+.hb-blauto { opacity: .5; cursor: not-allowed; background: #f3f5f8 !important; } .hb-blauto .hb-blmain { cursor: not-allowed; }
+.hb-bldrug.on { border-color: #6a4bc4 !important; background: #f6f3ff !important; }
