@@ -2907,3 +2907,12 @@ html .hb-drnav [data-hb-dtab^="dp_"] { display: none !important; }
 .hb-rnx2 { display: grid; gap: 6px; margin: 2px 24px 6px 0; } .hb-rnx2 select, .hb-rnx2 input { min-height: 40px; width: 100%; box-sizing: border-box; font-size: 16px; }
 .hb-rnx2[hidden] { display: none !important; }
 html body .hb-usf textarea[data-hb-shmsg] { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; line-height: 1.8; border: 1.5px solid #9fb0c6; border-radius: 10px; padding: 8px; }
+/* v44 سوابق دسته‌بندی‌شده و چاپ */
+.hb-pcats { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; } .hb-pcats .btn { flex: 0 1 auto; }
+[data-hb-ptint][hidden] { display: none !important; }
+#hb-pd { display: none; }
+.pd-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #1f5aa6; padding-bottom: 6px; margin-bottom: 10px; } .pd-head b { font-size: 18px; color: #1f3b63; }
+.pd-info { width: 100%; border-collapse: collapse; margin-bottom: 8px; } .pd-info td { border: 1px solid #cfd8e6; padding: 4px 8px; } .pd-info td:nth-child(odd) { background: #f3f6fb; width: 18%; color: #445; }
+.pd-imgs { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .pd-imgs img { max-width: 48%; max-height: 300px; object-fit: contain; border: 1px solid #cfd8e6; }
+.pd-foot { margin-top: 14px; font-size: 11.5px; color: #667; border-top: 1px dashed #cfd8e6; padding-top: 6px; }
+@media print { html.hb-printdoc body > *:not(#hb-pd) { display: none !important; } html.hb-printdoc body { background: #fff !important; } html.hb-printdoc #hb-pd { display: block !important; color: #000; background: #fff; padding: 8mm; font-size: 13px; line-height: 1.9; } html.hb-printdoc #hb-pd .hb-invt { width: 100%; border-collapse: collapse; } html.hb-printdoc #hb-pd .hb-invt th, html.hb-printdoc #hb-pd .hb-invt td { border: 1px solid #bbb; padding: 3px 6px; text-align: right; } html.hb-printdoc #hb-pd .hb-rbad td { color: #b00; font-weight: 700; } }

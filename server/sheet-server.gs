@@ -411,10 +411,15 @@ function refMine_(r) {   // آیا این ارجاع در صندوق من است
   if (r.toId && String(r.toId) === myId_()) return true;
   return !!(r.dept && can_('d_' + r.dept));
 }
+function isSecBase_() { return CUR_CTX_ ? CUR_CTX_.base === 'sec' : CUR_ROLE_ === 'sec'; }
+function refSees_(r) {   // محتوای بالینی ارجاع: گیرنده، فرستندهٔ غیرپذیرش، دارندهٔ «بالینی»، مدیر؛ پذیرش فقط نتیجهٔ آزمایش و تصویربرداری
+  return refMine_(r) || (r.fromId === myId_() && (!isSecBase_() || refPara_(r))) || can_('clinical') || can_('users') || (refPara_(r) && can_('patients'));
+}
 function refOut_(r, withHist) {
   var o = { id: r.id, date: r.date, created: r.created, pkey: r.pkey, vid: r.vid, name: r.name, species: r.species, owner: r.owner, phone: r.phone, fno: r.fno, fromId: r.fromId, fromName: r.fromName, dept: r.dept, toId: r.toId, toName: r.toName, reason: r.reason, note: r.note, status: r.status, resultBy: r.resultBy, resultAt: r.resultAt, invoice: r.invoice, x: xParse_(r.x) };
   try { o.services = JSON.parse(r.services || '[]'); } catch (e) { o.services = []; }
   try { o.result = JSON.parse(r.result || '{}'); } catch (e2) { o.result = {}; }
+  if (!refSees_(r)) { o.result = {}; o.note = ''; o.hidden = true; withHist = false; }
   if (withHist) o.refHist = readAll_(hsheet_('Refs', REF_COLS), REF_COLS).filter(function (x) { return x.pkey === r.pkey && x.id !== r.id && x.status === 'done'; }).slice(-10).map(function (x) { var rs = {}; try { rs = JSON.parse(x.result || '{}'); } catch (e3) {} return { date: x.date, toName: x.toName, reason: x.reason, result: rs }; });
   if (withHist) o.hist = readAll_(hsheet_('Patients', PT_COLS), PT_COLS).filter(function (x) { return x.pkey === r.pkey && x.deleted !== '1'; }).sort(function (x, y) { return x.date < y.date ? 1 : -1; }).slice(0, 20).map(function (x) { return { date: x.date, reason: x.reason, note: x.note }; });
   return o;
@@ -429,6 +434,7 @@ function refSave_(b) {
   var r = { id: 'R' + rnd_(7).toUpperCase(), created: nowIso_(), updated: nowIso_(), date: today_(), pkey: v.pkey, vid: clip_(v.vid, 20), name: clip_(v.name, 40), species: clip_(v.species, 20), owner: clip_(v.owner, 40), phone: String(v.phone || '').replace(/[^0-9+]/g, '').slice(0, 16), fno: clip_(v.fno, 20),
     fromId: myId_(), fromName: myName_(), dept: dept ? dept.key : '', toId: to ? String(to.id) : '', toName: to ? to.name : (dept ? dept.name : ''), reason: clip_(v.reason, 120), note: clip_(v.note, 600), services: JSON.stringify(services), status: 'open', result: '', resultBy: '', resultAt: '', invoice: '', x: xMerge_('', v.x) };
   writeRow_(hsheet_('Refs', REF_COLS), REF_COLS, r, 0);
+  try { qAdd_({ v: { pkey: r.pkey, name: r.name, species: r.species, owner: r.owner, phone: r.phone, status: 'done', note: 'ارجاع به ' + r.toName } }, 'dr'); } catch (eq) {}
   return { ok: true, item: refOut_(r, false) };
 }
 function refList_(b) {
@@ -445,15 +451,18 @@ function refDone_(b) {   // گیرندهٔ ارجاع: شرح + هزینه ← �
   for (i = 0; i < rows.length; i++) if (rows[i].id === String(b.id || '')) { r = rows[i]; break; }
   if (!r) return { ok: false, err: 'notfound' }; if (!refMine_(r)) return { ok: false, err: 'auth' }; if (r.status !== 'open' && r.status !== 'result') return { ok: false, err: 'bad' };
   var pr = {}; readAll_(svSheet_(), SV_COLS).forEach(function (q) { if (q.name) pr[q.name] = num_(q.price); });   // قیمت از تعرفه، نه از دستگاه کاربر
-  var v = b.v || {}, lines = (v.items || []).slice(0, 30).map(function (x) { var n = clip_(x.name, 60); return { name: n, qty: Math.max(1, Math.min(99, num_(x.qty) || 1)), price: n in pr ? pr[n] : num_(x.price) }; }).filter(function (x) { return x.name; });
+  var v = b.v || {}, lines = (v.items || []).slice(0, 30).map(function (x) { var n = clip_(x.name, 60), o = { name: n, qty: Math.max(1, Math.min(99, num_(x.qty) || 1)), price: n in pr ? pr[n] : num_(x.price) }; if (date_(x.rep)) o.rep = date_(x.rep); return o; }).filter(function (x) { return x.name; });
   var res = { text: clip_(v.text, 2000), fields: v.fields && typeof v.fields === 'object' ? v.fields : {} };
   if (lines.length) {
     var ish = hsheet_('Invoices', INV_COLS), invs = readAll_(ish, INV_COLS), ex = null;
-    if (r.vid) for (i = 0; i < invs.length; i++) if (invs[i].vid === r.vid && invs[i].status !== 'void') { ex = invs[i]; break; }
+    var td = today_();   // هزینه به فاکتور «روز انجام کار» می‌رود، نه فاکتور مراجعهٔ قدیمی (که ممکن است تسویه شده باشد)
+    for (i = 0; i < invs.length; i++) if (invs[i].pkey === r.pkey && invs[i].date === td && invs[i].status !== 'void') { ex = invs[i]; break; }
+    var vid2 = ex ? ex.vid : '';
+    if (!ex) { var vs = readAll_(hsheet_('Patients', PT_COLS), PT_COLS).filter(function (x) { return x.pkey === r.pkey && x.date === td && x.deleted !== '1'; })[0]; vid2 = vs ? vs.id : ''; }
     var items = []; try { items = ex ? JSON.parse(ex.items || '[]') : []; } catch (e) {}
-    lines.forEach(function (l) { var hit = items.filter(function (x) { return x.name === l.name && x.price === l.price; })[0]; if (hit) hit.qty += l.qty; else items.push(l); });
+    lines.forEach(function (l) { var hit = items.filter(function (x) { return x.name === l.name && x.price === l.price && !x.item; })[0]; if (hit) { hit.qty += l.qty; if (l.rep) hit.rep = l.rep; } else items.push(l); });
     var save = CUR_ROLE_; CUR_ROLE_ = 'dr';
-    var out = invSave_({ v: { id: ex ? ex.id : '', vid: r.vid, pkey: r.pkey, name: r.name, owner: r.owner, phone: r.phone, date: ex ? ex.date : today_(), items: items, disc: ex ? num_(ex.disc) : 0, tax: ex ? (num_(ex.tax) > 0 ? 1 : 0) : 0, note: ex ? ex.note : '' } });
+    var out = invSave_({ v: { id: ex ? ex.id : '', vid: vid2, pkey: r.pkey, name: r.name, owner: r.owner, phone: r.phone, date: ex ? ex.date : today_(), items: items, disc: ex ? num_(ex.disc) : 0, tax: ex ? (num_(ex.tax) > 0 ? 1 : 0) : 0, note: ex ? ex.note : '' } });
     CUR_ROLE_ = save; if (!out.ok) return out; r.invoice = out.item.id;
   }
   if (r.status === 'open' || res.text) { r.result = JSON.stringify(res); r.resultBy = myName_(); r.resultAt = nowIso_(); }
@@ -783,7 +792,7 @@ function refKind_(r) { var d = r.dept ? deptOf_(r.dept) : null, n = (d ? d.name 
 function siteUrl_() { return String(prop_('SITE_URL') || 'https://drniloofarmosavat.ir').replace(/\/+$/, ''); }
 function shareKey_(kind, id) { return sig16_('share|' + kind + '|' + id + '|' + (prop_('SHARE_SALT') || '')).slice(0, 20); }
 function refFind_(id) { var sh = hsheet_('Refs', REF_COLS), rows = readAll_(sh, REF_COLS); for (var i = 0; i < rows.length; i++) if (rows[i].id === String(id || '')) return { sh: sh, r: rows[i] }; return null; }
-function refAccess_(r) { return refMine_(r) || r.fromId === myId_() || can_('patients') || can_('clinical') || can_('users'); }
+function refAccess_(r) { return refSees_(r); }
 function refShare_(b) {
   if (b.pkey) { if (!can_('patients') && !can_('clinical')) return { ok: false, err: 'auth' }; var pk = String(b.pkey); return { ok: true, url: siteUrl_() + '/result.html?p=' + encodeURIComponent(pk) + '&k=' + shareKey_('p', pk) }; }
   var f = refFind_(b.id); if (!f) return { ok: false, err: 'notfound' }; if (!refAccess_(f.r)) return { ok: false, err: 'auth' }; if (!refPara_(f.r)) return { ok: false, err: 'notpara' };
@@ -958,7 +967,7 @@ function todayBundle_(b, role) {
   return out;
 }
 function healthRaw_(b) {
-  var a = String(b.a || '');
+  var a = String(b.a || ''); OPEN_MAP_ = null;
   if (a === 'drLogin') return drLogin_(b);
   if (a === 'secNames') return userNames_({ kind: 'sec' });
   if (a === 'userNames') return userNames_(b);
@@ -1204,7 +1213,7 @@ function doGet(e) {
   }
   if (p.action === 'spin') return json_(spin_(p));
   if (p.action === 'verify') return verifyPage_(p);
-  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v43-flow' });
+  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v44-simple' });
 }
 
 // ======================= چرخ هدیه =======================
@@ -1628,8 +1637,14 @@ function svcSave_(b) {   // فقط دکتر: کل فهرست تعرفه‌ها
   rows.forEach(function (r) { if (!seen[r.id] && r.active !== '0') { r.active = '0'; r.updated = nowIso_(); writeRow_(sh, SV_COLS, r, r._row); } });   // حذف = غیرفعال
   return svcList_();
 }
+var OPEN_MAP_ = null;
+function openOf_(pkey) {   // نام بخش‌هایی که هنوز کارشان با این پرونده تمام نشده (بدون هیچ محتوای بالینی)
+  if (!pkey) return [];
+  if (!OPEN_MAP_) { OPEN_MAP_ = {}; try { readAll_(hsheet_('Refs', REF_COLS), REF_COLS).forEach(function (x) { if (x.pkey && (x.status === 'open' || x.status === 'result')) { var l = OPEN_MAP_[x.pkey] || (OPEN_MAP_[x.pkey] = []); if (x.toName && l.indexOf(x.toName) < 0) l.push(x.toName); } }); } catch (e) {} }
+  return OPEN_MAP_[pkey] || [];
+}
 function invOut_(r) { var items = []; try { items = JSON.parse(r.items || '[]'); } catch (e) {} if (!can_('rep_dr')) items = items.map(function (x) { var o = {}; for (var k in x) if (k !== 'cost' && k !== 'pct') o[k] = x[k]; return o; });
-  return { id: r.id, date: r.date, pkey: r.pkey, vid: r.vid, name: r.name, owner: r.owner, phone: r.phone, items: items, sub: num_(r.sub), disc: num_(r.disc), total: num_(r.total), status: r.status, paid: num_(r.paid), method: r.method, paidAt: r.paidAt, note: r.note, tax: num_(r.tax), payBy: r.payBy || '' }; }
+  return { id: r.id, date: r.date, pkey: r.pkey, vid: r.vid, name: r.name, owner: r.owner, phone: r.phone, items: items, sub: num_(r.sub), disc: num_(r.disc), total: num_(r.total), status: r.status, paid: num_(r.paid), method: r.method, paidAt: r.paidAt, note: r.note, tax: num_(r.tax), payBy: r.payBy || '', openAt: openOf_(r.pkey) }; }
 function invSave_(b) {   // فقط دکتر: صدور/ویرایش فاکتور یک مراجعه
   var sh = hsheet_('Invoices', INV_COLS), rows = readAll_(sh, INV_COLS), v = b.v || {}, r = null, i;
   if (v.id) for (i = 0; i < rows.length; i++) if (rows[i].id === String(v.id)) { r = rows[i]; break; }
