@@ -1337,7 +1337,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   var drListRun = null, pendingReq = "";
   function grpOf(v) { if (/^dp_/.test(v)) return "clients"; return { pharm: "clients", store: "clients", equip: "clients", buy: "clients", refs: "clients", today: "clients", pt: "clients", list: "book", "new": "book", req: "book", code: "book", adopt: "more", svc: "more", rep: SECP ? "clients" : "more", appt: "clients" }[v]; }
   var lastView = "";
-  var SECMAP = [["today", "pt", "appt"], ["refs"], ["pharm", "store", "equip", "buy"], ["list", "req", "code", "new", "adopt"], ["rep", "svc"]];
+  var SECMAP = [["today", "pt", "appt", "refs"], ["pharm", "store", "equip", "buy"], ["list", "req", "code", "new", "adopt"], ["rep", "svc"]];
   var SEC_DEF_C = ["today", "patients", "pat_edit", "appts", "inv_view", "inv_pay", "rep_day"];
   function myPerms() { var m = null; try { m = JSON.parse(localStorage.getItem("dm_hb_me") || "null"); } catch (x) {} if (m && m.perms && m.v38) return m.perms; return SECP ? SEC_DEF_C : ["*"]; }
   function can(p) { var ps = myPerms(); return ps.indexOf("*") > -1 || ps.indexOf(p) > -1; }
@@ -1345,18 +1345,20 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   var VIEW_PERM = { today: ["today"], pt: ["patients"], appt: ["appts"], rep: ["rep_day", "rep_dr"], svc: ["tariff"], list: ["book"], req: ["book"], code: ["book"], "new": ["book"], adopt: ["adopt"], refs: ["refer", "@dept"], pharm: ["inv_see", "stock_use", "buy_entry", "stock_mgr"], store: ["inv_see", "stock_use", "buy_entry", "stock_mgr"], equip: ["inv_see", "stock_use", "buy_entry", "stock_mgr"], buy: ["buy_entry", "stock_mgr"] };
   function deptsGet() { try { return JSON.parse(localStorage.getItem("dm_hb_depts") || "[]") || []; } catch (x) { return []; } }
   function deptIcon(n) { n = String(n || ""); return /آزمایش|لب|lab/i.test(n) ? "🧪" : /رادیو|تصویر|سونو|x-?ray/i.test(n) ? "🩻" : /جراح/.test(n) ? "🔪" : /دندان/.test(n) ? "🦷" : /بستری|icu/i.test(n) ? "🛏" : "🏥"; }
-  function deptViews() { return deptsGet().map(function (d) { return "dp_" + d.key; }); }
+  function deptType(k) { var d = deptsGet().filter(function (x) { return x.key === k; })[0]; return d && d.type === "care" ? "care" : "para"; }
+  function deptViews(t) { return deptsGet().filter(function (d) { return !t || (d.type === "care" ? "care" : "para") === t; }).map(function (d) { return "dp_" + d.key; }); }
   function deptSync(list) {   // دکمه‌های پنهان هر بخش (برای منو و عنوان)
-    list = (list || []).filter(function (d) { return d.active !== false && d.active !== "0"; }).map(function (d) { return { key: d.key, name: d.name }; });
+    list = (list || []).filter(function (d) { return d.active !== false && d.active !== "0"; }).map(function (d) { return { key: d.key, name: d.name, type: d.type === "care" ? "care" : "para" }; });
     try { localStorage.setItem("dm_hb_depts", JSON.stringify(list)); } catch (x) {}
     var rb = root.querySelector('[data-hb-dtab="refs"]'); if (!rb) return;
     [].forEach.call(root.querySelectorAll('[data-hb-dtab^="dp_"]'), function (b) { b.parentNode.removeChild(b); });
     var after = rb; list.forEach(function (d) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-g", rb.getAttribute("data-g") || ""); b.setAttribute("data-hb-dtab", "dp_" + d.key); b.textContent = deptIcon(d.name) + " " + d.name; after.parentNode.insertBefore(b, after.nextSibling); after = b; });
-    SECMAP.forEach(function (g, i) { if (g.indexOf("refs") > -1) SECMAP[i] = ["refs"].concat(deptViews()); });
+    for (var si = SECMAP.length - 1; si >= 0; si--) if (SECMAP[si].length && /^dp_/.test(SECMAP[si][0])) SECMAP.splice(si, 1);
+    if (deptViews("para").length) SECMAP.push(deptViews("para")); if (deptViews("care").length) SECMAP.push(deptViews("care"));
   }
   function deptName(k) { var d = deptsGet().filter(function (x) { return x.key === k; })[0]; return d ? d.name : ""; }
   function viewOK(v) { if (/^dp_/.test(v)) return can("d_" + v.slice(3)); var need = VIEW_PERM[v]; if (!need) return true; return need.some(function (p) { return p === "@dept" ? hasDept() : can(p); }); }
-  function firstView() { return ["today", "refs", "pharm", "pt", "appt", "rep", "svc", "list", "adopt"].filter(viewOK)[0] || "today"; }
+  function firstView() { var dv = deptViews().filter(viewOK); if (dv.length && !can("today")) return dv[0]; return ["today", "refs", "pharm", "pt", "appt", "rep", "svc", "list", "adopt"].filter(viewOK)[0] || "today"; }
   function secPages(v) { var g = SECMAP.filter(function (a) { return a.indexOf(v) > -1; })[0] || []; return g.filter(function (k) { return root.querySelector('[data-hb-dtab="' + k + '"]') && viewOK(k); }); }
   function dview(v) { try { mkAct(""); } catch (e0) {} if (SECP && ["list", "new", "req", "code", "adopt", "pet"].indexOf(v) > -1) v = "today"; if (isDr() && (VIEW_PERM[v] || /^dp_/.test(v)) && !viewOK(v)) v = firstView(); if (v !== "pet") lastView = v; root.removeAttribute("data-dcollapsed"); root.setAttribute("data-dview", v); try { syncBillMode(); } catch (e9) {} var _g = grpOf(v); if (_g) { root.setAttribute("data-grp", _g); [].forEach.call(root.querySelectorAll("[data-hb-grp]"), function (gb) { gb.classList.toggle("on", gb.getAttribute("data-hb-grp") === _g); }); } try { var TT = { pharm: "💊 داروخانه", store: "📦 انبار", equip: "🩺 تجهیزات", buy: "🧾 فاکتورهای خرید", refs: "📥 ارجاع‌های من", today: "📅 مراجعین امروز", pt: "👥 همه بیماران", appt: "🗓 نوبت‌ها", rep: "📊 گزارشات", svc: "💰 تعرفه‌ها", adopt: "🏡 واگذاری", list: "📒 شناسنامه‌ها", req: "📒 شناسنامه‌ها", code: "📒 شناسنامه‌ها", new: "📒 شناسنامه‌ها", pet: "📒 شناسنامه‌ها" }, g0 = root.querySelector('[data-hb-grp="clients"]'); if (/^dp_/.test(v)) TT[v] = deptIcon(deptName(v.slice(3))) + " " + deptName(v.slice(3)); if (g0 && TT[v]) { g0.textContent = TT[v]; g0.classList.add("on"); g0.setAttribute("data-multi", secPages(v).length > 1 ? "1" : ""); var sm0 = document.querySelector("[data-hb-secm]"); if (sm0) sm0.hidden = true; } } catch (e8) {} if (v === "today" && isDr() && srvOn() && todayBox()) todayLoad(); if (v === "appt" && isDr() && srvOn() && apBox()) apEnter(); if (v === "svc" && isDr() && srvOn()) svcEnter(); if (v === "rep" && isDr() && srvOn()) repEnter(); if (v === "refs" && isDr() && srvOn()) { refDept = ""; refEnter(); } if (/^dp_/.test(v) && isDr() && srvOn()) { refDept = v.slice(3); refEnter(); } if (["pharm", "store", "equip", "buy"].indexOf(v) > -1) { stkQ = ""; if (isDr() && srvOn()) stkEnter(v); } [].forEach.call(root.querySelectorAll("[data-hb-dtab]"), function (b) { b.classList.toggle("on", b.getAttribute("data-hb-dtab") === v); }); if (v === "list" && isDr() && srvOn() && drListRun) drListRun(); if (v === "adopt" && isDr() && srvOn()) adLoad(); if (v === "req" && isDr() && srvOn()) rqLoad(); if (v === "pt" && isDr() && srvOn() && ptBox() && !ptBox().hasAttribute("data-on")) { ptBox().setAttribute("data-on", "1"); ptEnter(); } if (v !== "pt" && ptBox()) ptBox().removeAttribute("data-on"); if (v === "list") tabCounts(); if (v !== "new" && v !== "pet") pendingReq = ""; }
   function purgeDrCache() { db.pets = db.pets.filter(function (p) { return !srvOf(p); }); db.recs = db.recs.filter(function (r) { return db.pets.some(function (p) { return p.id === r.pet; }); }); db.cur = db.pets[0] ? db.pets[0].id : null; save(); }
@@ -1510,7 +1512,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var bar = document.querySelector(".hb-drbar"); if (!bar) return;
     var hb = document.createElement("button"); hb.type = "button"; hb.className = "hb-hmb"; hb.setAttribute("data-hb-hmb", ""); hb.setAttribute("aria-label", "منو"); hb.textContent = "☰"; bar.insertBefore(hb, bar.firstChild);
     try { var lg = document.querySelector(".hb-staffhdr .brandcol .logo"), tt = bar.querySelector(".hb-ttl"); if (lg && tt && !tt.querySelector(".hb-ttlogo")) { var c2 = lg.cloneNode(true); c2.setAttribute("class", "logo hb-ttlogo"); tt.insertBefore(c2, tt.firstChild); } } catch (e5) {}
-    var MG = [["🩺", "مراجعین", ["today", "pt", "appt"]], ["🔬", "پاراکلینیک", ["refs"]], ["💊", "دارو و تجهیزات", ["pharm", "store", "equip", "buy"]], ["📒", "شناسنامه‌ها", ["list", "req", "code", "new", "adopt"]], ["💰", "مالی", ["rep", "svc"]]];
+    var MG = [["🩺", SECP ? "مراجعین" : "داخلی", ["today", "pt", "appt", "refs"]], ["🔬", "پاراکلینیک", [], "para"], ["🏥", "بخش‌های درمانی", [], "care"], ["💊", "دارو و تجهیزات", ["pharm", "store", "equip", "buy"]], ["📒", "شناسنامه‌ها", ["list", "req", "code", "new", "adopt"]], ["💰", "مالی", ["rep", "svc"]]];
     var MS = [];
     function fitM() { var m = document.querySelector("[data-hb-mnu]"), vv = window.visualViewport; if (!m || !vv) return; m.style.right = "auto"; m.style.bottom = "auto"; m.style.left = vv.offsetLeft + "px"; m.style.top = vv.offsetTop + "px"; m.style.width = vv.width + "px"; m.style.height = vv.height + "px"; }
     if (window.visualViewport) { window.visualViewport.addEventListener("resize", fitM); window.visualViewport.addEventListener("scroll", fitM); }
@@ -1581,8 +1583,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     }
     function usDepts(edit) {
       var b = usBody(); if (!b) return; var ds = US.depts || [], cur = edit ? ds.filter(function (d) { return d.key === edit; })[0] : null;
-      b.innerHTML = '<div class="hb-usbtns"><button type="button" class="btn ghost small" data-hb-usback>→ برگشت</button></div><h4 class="hb-pth2">بخش‌ها</h4>' + (ds.length ? ds.map(function (d) { return '<button type="button" class="hb-usr' + (d.active ? "" : " off") + '" data-hb-dpedit="' + esc(d.key) + '"><span><b>🏥 ' + esc(d.name) + "</b></span><em>" + (d.active ? "فعال" : "غیرفعال") + "</em></button>"; }).join("") : '<p class="hb-qmsg">هنوز بخشی تعریف نشده است (مثلاً آزمایشگاه، رادیولوژی، جراحی).</p>')
-        + '<div class="hb-usf" data-hb-dpk="' + esc(cur ? cur.key : "") + '"><h4 class="hb-pth2">' + (cur ? "ویرایش بخش" : "＋ بخش جدید") + '</h4><label>نام بخش<input type="text" maxlength="40" data-hb-dpname value="' + esc(cur ? cur.name : "") + '" placeholder="مثلاً آزمایشگاه"></label>' + (cur ? '<label class="hb-usck"><input type="checkbox" data-hb-dpact' + (cur.active ? " checked" : "") + "> فعال</label>" : "") + '<small class="hb-mut">بعد از ساخت بخش، در فرم هر کاربر تیک «کار در بخش» را بزنید تا ارجاع‌های آن بخش را ببیند.</small><p class="hb-err" data-hb-userr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-dpsave>ذخیرهٔ بخش</button>' + (cur ? '<button type="button" class="btn ghost" data-hb-usdepts>بخش جدید</button>' : "") + "</div>" + (cur ? '<button type="button" class="btn ghost hb-bman" data-hb-tpl="' + esc(cur.key) + '">🧪 قالب‌های نتیجهٔ این بخش</button>' : "") + "</div>";
+      b.innerHTML = '<div class="hb-usbtns"><button type="button" class="btn ghost small" data-hb-usback>→ برگشت</button></div><h4 class="hb-pth2">بخش‌ها</h4>' + (ds.length ? ds.map(function (d) { return '<button type="button" class="hb-usr' + (d.active ? "" : " off") + '" data-hb-dpedit="' + esc(d.key) + '"><span><b>' + deptIcon(d.name) + " " + esc(d.name) + "</b> · " + (d.type === "care" ? "درمانی" : "پاراکلینیک") + "</span><em>" + (d.active ? "فعال" : "غیرفعال") + "</em></button>"; }).join("") : '<p class="hb-qmsg">هنوز بخشی تعریف نشده است (مثلاً آزمایشگاه، رادیولوژی، جراحی).</p>')
+        + '<div class="hb-usf" data-hb-dpk="' + esc(cur ? cur.key : "") + '"><h4 class="hb-pth2">' + (cur ? "ویرایش بخش" : "＋ بخش جدید") + '</h4><label>نام بخش<input type="text" maxlength="40" data-hb-dpname value="' + esc(cur ? cur.name : "") + '" placeholder="مثلاً آزمایشگاه یا جراحی"></label><label>نوع بخش<select data-hb-dptype><option value="para"' + (!cur || cur.type !== "care" ? " selected" : "") + '>🔬 پاراکلینیک: آزمایشگاه، رادیولوژی، سونو (نتیجه + لینک برای صاحب پت)</option><option value="care"' + (cur && cur.type === "care" ? " selected" : "") + '>🏥 درمانی: جراحی، دندان، بستری (شرح کار + هزینه)</option></select></label>' + (cur ? '<label class="hb-usck"><input type="checkbox" data-hb-dpact' + (cur.active ? " checked" : "") + "> فعال</label>" : "") + '<small class="hb-mut">بعد از ساخت بخش، در فرم هر کاربر تیک «کار در بخش» را بزنید تا ارجاع‌های آن بخش را ببیند.</small><p class="hb-err" data-hb-userr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-dpsave>ذخیرهٔ بخش</button>' + (cur ? '<button type="button" class="btn ghost" data-hb-usdepts>بخش جدید</button>' : "") + "</div>" + (cur ? '<button type="button" class="btn ghost hb-bman" data-hb-tpl="' + esc(cur.key) + '">🧪 قالب‌های نتیجهٔ این بخش</button>' : "") + "</div>";
     }
     // ---- قالب‌های نتیجهٔ هر بخش ----
     var TP = null, TPdept = "";
@@ -1647,7 +1649,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       }
       if ((b = t.closest("[data-hb-dpedit]"))) { usDepts(b.getAttribute("data-hb-dpedit")); return; }
       if (t.closest("[data-hb-dpsave]")) {
-        var f3 = t.closest("[data-hb-dpk]"), er3 = f3.querySelector("[data-hb-userr]"), dv = { key: f3.getAttribute("data-hb-dpk"), name: f3.querySelector("[data-hb-dpname]").value.trim() }, da = f3.querySelector("[data-hb-dpact]");
+        var f3 = t.closest("[data-hb-dpk]"), er3 = f3.querySelector("[data-hb-userr]"), dv = { key: f3.getAttribute("data-hb-dpk"), name: f3.querySelector("[data-hb-dpname]").value.trim(), type: f3.querySelector("[data-hb-dptype]").value }, da = f3.querySelector("[data-hb-dpact]");
         if (!dv.name) { er3.textContent = "نام بخش را بنویسید."; er3.hidden = false; return; } if (da) dv.active = da.checked;
         api({ a: "deptSave", t: tokGet(), v: dv }).then(function (j) { if (!j.ok) { er3.textContent = US_ERR[j.err] || errMsg(j.err); er3.hidden = false; return; } US = j; usDepts(""); try { deptSync(j.depts || []); } catch (x) {} toast("✅ بخش ذخیره شد."); });
         return;
@@ -1675,10 +1677,10 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       closeM(); var me = meGet() || {}, canUsers = can("users"); var tx = {}, cur = root.getAttribute("data-dview") || "";
       [].forEach.call(root.querySelectorAll("[data-hb-dtab]"), function (b) { var v = b.getAttribute("data-hb-dtab"), t = (b.textContent || "").replace(/\s+/g, " ").trim(); if (t && !tx[v]) tx[v] = t; });
       var items = "";
-      MG.forEach(function (g) { if (g[2].indexOf("refs") > -1) g[2] = deptViews().concat(["refs"]); });
+      MG.forEach(function (g) { if (g[3]) g[2] = deptViews(g[3]); });
       MG.forEach(function (g, gi) {
         var av = g[2].filter(function (k) { return tx[k] && viewOK(k); }); if (!av.length) return;
-        if (av.length === 1) { var rn = av[0] === "refs" ? Number(localStorage.getItem("dm_hb_refn") || 0) : 0; items += '<button type="button" class="hb-mi' + (cur === av[0] ? " on" : "") + '" data-hb-mgo="' + av[0] + '">' + esc(tx[av[0]]) + (av[0] === "refs" ? ' <span class="hb-refn" data-hb-refn' + (rn ? "" : " hidden") + ">" + (rn ? toolFa(rn) : "") + "</span>" : "") + "</button>"; return; }
+        if (av.length === 1 && !g[3]) { var rn = av[0] === "refs" ? Number(localStorage.getItem("dm_hb_refn") || 0) : 0; items += '<button type="button" class="hb-mi' + (cur === av[0] ? " on" : "") + '" data-hb-mgo="' + av[0] + '">' + esc(tx[av[0]]) + (av[0] === "refs" ? ' <span class="hb-refn" data-hb-refn' + (rn ? "" : " hidden") + ">" + (rn ? toolFa(rn) : "") + "</span>" : "") + "</button>"; return; }
         var open = av.indexOf(cur) > -1;
         var sn = av.indexOf("pharm") > -1 || av.indexOf("buy") > -1 ? Number(localStorage.getItem("dm_hb_stkn") || 0) : 0; items += '<button type="button" class="hb-mi hb-mg' + (open ? " open" : "") + '" data-hb-mg="' + gi + '"><span>' + g[0] + " " + g[1] + (sn ? ' <span class="hb-refn" data-hb-stkn>' + toolFa(sn) + "</span>" : "") + '</span><span class="hb-arw">' + (open ? "▴" : "▾") + '</span></button><div class="hb-msub" data-hb-msub="' + gi + '"' + (open ? "" : " hidden") + ">" + av.map(function (k) { return '<button type="button" class="hb-mi hb-mis' + (cur === k ? " on" : "") + '" data-hb-mgo="' + k + '">' + esc(tx[k]) + "</button>"; }).join("") + "</div>";
       });
@@ -2589,10 +2591,20 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function ptFormHtml() {
     return '<div class="hb-ptform hb-ptvform"><h4 class="hb-ptsec hb-ptsec2" data-hb-ptvt>پروندهٔ بیمار · مراجعهٔ امروز</h4>' + ptVisitFields() + '<p class="hb-err" data-hb-pterr2 hidden></p><div class="hb-btns hb-center"><button type="button" class="btn small primary" data-hb-ptsavev>ثبت مراجعه</button><button type="button" class="btn small ghost" data-hb-ptvcancel hidden>انصراف از ویرایش</button></div></div>';
   }
+  var ptRefItems = [], refFocusAt = 0;
   function ptRefsLoad(pk) {
     api({ a: "refList", t: tokGet(), scope: "pkey", pkey: pk }).then(function (j) {
-      var el = q("[data-hb-ptrefs]"); if (!el || ptCur !== pk || !j.ok || !(j.items || []).length) return;
-      el.innerHTML = '<h4 class="hb-ptsec">📥 ارجاع‌ها و نتایج</h4>' + (j.items.some(function (x) { return x.status !== "open"; }) ? '<div class="hb-btns hb-center"><button type="button" class="btn ghost small" data-hb-ptshare="' + esc(pk) + '">🔗 لینک همهٔ نتایج برای صاحب پت</button></div>' : "") + j.items.map(function (x) { return '<div class="hb-ptv hb-ptref"><div class="hb-ptvt"><b>' + esc(fd(x.date)) + "</b> · " + esc(x.toName) + " · " + esc(x.reason || "") + ' <small class="hb-mut">' + (REF_ST[x.status] || "") + "</small></div>" + (x.status !== "open" ? refResHtml(x.result, x.species) + '<p class="hb-mut">' + esc(x.resultBy || "") + "</p>" : "") + "</div>"; }).join("");
+      var el = q("[data-hb-ptrefs]"); if (!el || ptCur !== pk || !j.ok || !(j.items || []).length) return; ptRefItems = j.items;
+      var NX = { sender: "↩️ برگشت به داخلی", reception: "🧾 برگشت به پذیرش", dept: "➡️ رفت به بخش دیگر", person: "➡️ رفت به همکار", end: "پایان" };
+      var anyPara = j.items.some(function (x) { return x.status !== "open" && x.dept && deptType(x.dept) === "para"; });
+      el.innerHTML = '<h4 class="hb-ptsec">🔬 ارجاع‌ها، نتایج و شرح بخش‌ها</h4>' + (anyPara ? '<div class="hb-btns hb-center"><button type="button" class="btn ghost small" data-hb-ptshare="' + esc(pk) + '">🔗 لینک همهٔ جواب‌های آزمایش و تصویربرداری</button></div>' : "")
+        + j.items.map(function (x) { var nx = x.x && x.x.next; return '<div class="hb-ptv hb-ptref' + (x.id === refFocus ? " hb-focus" : "") + '" data-hb-refcard="' + esc(x.id) + '"><div class="hb-ptvt"><b>' + esc(fd(x.date)) + "</b> · " + (x.dept ? deptIcon(x.toName) + " " : "👤 ") + esc(x.toName) + " · " + esc(x.reason || "") + ' <small class="hb-mut">' + (REF_ST[x.status] || "") + "</small></div>"
+          + '<p class="hb-mut hb-refby">ارجاع از ' + esc(x.fromName) + (x.note ? " · " + esc(x.note) : "") + "</p>"
+          + (x.status !== "open" ? refResHtml(x.result, x.species) + '<div class="hb-rfiles" data-hb-rffiles="' + esc(x.id) + '"></div><p class="hb-mut">' + esc(x.resultBy || "") + (x.invoice ? " · 💰 هزینه در فاکتور همین مراجعه" : "") + (nx && NX[nx.to] ? " · " + NX[nx.to] + (nx.name ? " (" + esc(nx.name) + ")" : "") : "") + "</p>" : "")
+          + (x.status !== "open" && x.dept && deptType(x.dept) === "para" ? '<div class="hb-btns"><button type="button" class="btn ghost small" data-hb-rfshare="' + esc(x.id) + '">🔗 لینک برای صاحب پت</button>' + (x.phone ? '<button type="button" class="btn ghost small" data-hb-rfsms="' + esc(x.id) + '">📩 پیامک</button>' : "") + "</div>" : "")
+          + "</div>"; }).join("");
+      j.items.forEach(function (x) { if (x.status !== "open") filesLoad(x.id, true); });
+      var fc = refFocus && el.querySelector('[data-hb-refcard="' + refFocus + '"]'); if (Date.now() - refFocusAt > 8000) refFocus = ""; if (fc) setTimeout(function () { try { fc.scrollIntoView({ block: "center" }); } catch (e) { } }, 50);
     });
   }
   function ptMedHtml(g) {
@@ -3206,7 +3218,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   });
   document.addEventListener("input", function (e) { if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-hb-repq")) { repPk = ""; repFileList(e.target.value); var o = repBox().querySelector("[data-hb-repout]"); if (o) o.innerHTML = ""; } });
   // ---- ارجاع به بخش / همکار (v38) ----
-  var refTab = "in", refItems = [], refOpen = "", refSvc = null, refTg = null;
+  var refTab = "wait", refItems = [], refOpen = "", refSvc = null, refTg = null, refFocus = "";
   function refBox() { return q("[data-hb-refbox]"); }
   var REF_ST = { open: "⏳ در انتظار نتیجه", result: "💰 در انتظار هزینه", done: "✅ انجام شد" };
   var refDept = "", refDF = "act";
@@ -3225,21 +3237,35 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       });
       return;
     }
-    if (!can("refer") && refTab === "out") refTab = "in";
-    bx.innerHTML = '<div class="hb-ptform"><div class="seg hb-repmode"><button type="button" class="btn small ' + (refTab === "in" ? "primary" : "ghost") + '" data-hb-reftab="in">📥 دریافتی</button>' + (can("refer") || can("users") ? '<button type="button" class="btn small ' + (refTab === "out" ? "primary" : "ghost") + '" data-hb-reftab="out">📤 ارسالی</button>' : "") + '</div><div data-hb-refout><p class="hb-qmsg">در حال بارگذاری…</p></div></div>';
-    api({ a: "refList", t: tokGet(), scope: refTab === "in" ? "inbox" : "sent" }).then(function (j) {
-      var out = bx.querySelector("[data-hb-refout]"); if (!out) return;
-      if (!j.ok) { out.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"; return; }
-      refItems = j.items || []; if (refTab === "in") refBadge(refItems.filter(function (r) { return r.status !== "done"; }).length);
-      out.innerHTML = refItems.length ? refItems.map(function (r) { return '<button type="button" class="hb-usr hb-refc' + (r.status !== "done" ? "" : " off") + '" data-hb-refone="' + esc(r.id) + '"><span><b>' + esc(r.name) + "</b> · " + esc(r.species || "") + (r.fno ? " · پروندهٔ " + esc(r.fno) : "") + "<small>" + (refTab === "in" ? "از " + esc(r.fromName) : "به " + esc(r.toName)) + " · " + esc(r.reason || "") + "</small></span><em>" + (REF_ST[r.status] || "") + "<small>" + esc(jLabel(r.date)) + "</small></em></button>"; }).join("") : '<p class="hb-qmsg">' + (refTab === "in" ? "ارجاعی برای شما نیست." : "ارجاعی نفرستاده‌اید.") + "</p>";
+    if (["wait", "got", "me"].indexOf(refTab) < 0) refTab = "wait";
+    var me0 = (meGet() || {}).id || "";
+    bx.innerHTML = '<div class="hb-ptform"><h3 class="hb-pth">📥 ارجاع‌های من</h3><div class="seg hb-repmode hb-ref3"><button type="button" class="btn small ' + (refTab === "wait" ? "primary" : "ghost") + '" data-hb-reftab="wait">⏳ منتظر جواب</button><button type="button" class="btn small ' + (refTab === "got" ? "primary" : "ghost") + '" data-hb-reftab="got">✅ جواب آمده</button><button type="button" class="btn small ' + (refTab === "me" ? "primary" : "ghost") + '" data-hb-reftab="me">📥 به من</button></div><div data-hb-refout><p class="hb-qmsg">در حال بارگذاری…</p></div></div>';
+    Promise.all([api({ a: "refList", t: tokGet(), scope: "sent" }), api({ a: "refList", t: tokGet(), scope: "inbox" })]).then(function (a) {
+      var out = bx.querySelector("[data-hb-refout]"); if (!out) return; var js = a[0], ji = a[1];
+      if (!js.ok && !ji.ok) { out.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(js.err)) + "</p>"; return; }
+      var sent = (js.ok ? js.items : []).filter(function (r) { return !me0 || r.fromId === me0 || !can("users") || r.fromId === me0; }), mine = (ji.ok ? ji.items : []).filter(function (r) { return r.toId && r.toId === me0; });
+      if (can("users") && me0) sent = sent.filter(function (r) { return r.fromId === me0; });
+      var wait = sent.filter(function (r) { return r.status !== "done"; }), got = sent.filter(function (r) { return r.status === "done"; }), news = got.filter(function (r) { return r.x && r.x.seen === false; }).length, meOpen = mine.filter(function (r) { return r.status !== "done"; }).length;
+      refBadge(news + meOpen);
+      var setL = function (k, t) { var e = bx.querySelector('[data-hb-reftab="' + k + '"]'); if (e) e.textContent = t; };
+      setL("wait", "⏳ منتظر جواب" + (wait.length ? " (" + toolFa(wait.length) + ")" : "")); setL("got", "✅ جواب آمده" + (news ? " (" + toolFa(news) + " تازه)" : "")); setL("me", "📥 به من" + (meOpen ? " (" + toolFa(meOpen) + ")" : ""));
+      refItems = refTab === "wait" ? wait : refTab === "got" ? got : mine;
+      var NX = { sender: "برگشت به داخلی", reception: "برگشت به پذیرش", dept: "رفت به بخش دیگر", person: "رفت به همکار", end: "پایان" };
+      out.innerHTML = refItems.length ? refItems.map(function (r) { var nw = refTab === "got" && r.x && r.x.seen === false, nx = r.x && r.x.next; return '<button type="button" class="hb-usr hb-refc' + (nw ? " hb-new" : "") + '" data-hb-refone="' + esc(r.id) + '"><span><b>' + (nw ? "🆕 " : "") + esc(r.name) + "</b>" + (r.fno ? " · پروندهٔ " + esc(r.fno) : "") + "<small>" + (refTab === "me" ? "از " + esc(r.fromName) : (r.dept ? deptIcon(r.toName) + " " : "👤 ") + esc(r.toName)) + " · " + esc(r.reason || "") + (nx && NX[nx.to] ? " · " + NX[nx.to] + (nx.name ? " (" + esc(nx.name) + ")" : "") : "") + "</small></span><em>" + (REF_ST[r.status] || "") + "<small>" + esc(jLabel(r.date)) + "</small></em></button>"; }).join("")
+        : '<p class="hb-qmsg">' + (refTab === "wait" ? "پرونده‌ای منتظر جواب نیست." : refTab === "got" ? "هنوز جوابی نیامده است." : "ارجاعی به شما نیست.") + "</p>";
     });
+  }
+  function refOpenFile(r) {   // پروندهٔ بیمار، روی همان جواب
+    if (r.status === "done" && r.x && r.x.seen === false) { r.x.seen = true; api({ a: "refSeen", t: tokGet(), id: r.id }); }
+    refFocus = r.id; refFocusAt = Date.now(); ptJump(r.pkey); ptVOpen = false; ptTab = "med"; ptBackView = "refs"; if (ptLoaded && ptGroup(r.pkey).length) ptShow();
+    else if (ptLoaded) { toast("⚠️ پرونده پیدا نشد؛ جزئیات ارجاع باز شد."); dview("refs"); setTimeout(function () { refShow(r.id); }, 600); }
   }
   function refBadge(n) { try { localStorage.setItem("dm_hb_refn", String(n || 0)); } catch (x) {} [].forEach.call(document.querySelectorAll("[data-hb-refn]"), function (e) { e.textContent = n ? toolFa(n) : ""; e.hidden = !n; }); }
   function refSvcGet() { return refSvc ? Promise.resolve(refSvc) : api({ a: "refSvc", t: tokGet() }).then(function (j) { refSvc = j.ok ? j.items || [] : []; return refSvc; }); }
   function refLineHtml(list) { return '<div class="hb-refl"><select data-hb-rfsv><option value="">— انتخاب خدمت —</option>' + list.map(function (s) { return '<option value="' + esc(s.name) + '" data-p="' + s.price + '">' + esc(s.name) + " · " + money(s.price) + "</option>"; }).join("") + '</select><input type="text" inputmode="numeric" dir="ltr" data-hb-rfq value="1" aria-label="تعداد"><button type="button" class="btn ghost small" data-hb-rfdel aria-label="حذف">✕</button></div>'; }
   function refShow(id) {
     var bx = refBox(), r = refItems.filter(function (x) { return x.id === id; })[0]; if (!bx || !r) return; refOpen = id;
-    var out = bx.querySelector("[data-hb-refout]"), inbox = refTab === "in";
+    var out = bx.querySelector("[data-hb-refout]"), inbox = refTab === "in" || refTab === "me";
     var info = function (h, rh) {
       return '<button type="button" class="btn small ghost hb-ptbk" data-hb-refback>→ برگشت</button><div class="hb-ptfile hb-refd"><h4 class="hb-ptsec">مشخصات بیمار</h4><div class="hb-ptinfo"><b class="hb-ptn1">' + esc(r.name) + "</b>" + (r.fno ? '<span class="hb-fno">پروندهٔ ' + esc(r.fno) + "</span>" : "") + "<span>" + esc(r.species || "") + (r.owner ? " · سرپرست: " + esc(r.owner) : "") + "</span>" + (r.phone ? '<a class="hb-call" dir="ltr" href="tel:' + esc(r.phone) + '">📞 ' + esc(r.phone) + "</a>" : "") + "</div>"
         + '<h4 class="hb-ptsec">ارجاع</h4><div class="hb-refkv"><div><span>از</span><b>' + esc(r.fromName) + "</b></div><div><span>به</span><b>" + esc(r.toName) + "</b></div><div><span>تاریخ</span><b>" + esc(jLabel(r.date)) + "</b></div><div><span>دلیل</span><b>" + esc(r.reason || "—") + "</b></div><div><span>وضعیت</span><b>" + (REF_ST[r.status] || "") + "</b></div></div>" + (r.note ? '<p class="hb-refnote">' + esc(r.note) + "</p>" : "")
@@ -3298,14 +3324,24 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   var rcRows = [], rcQ = "", rcId = "";
   function refCost(id) {
     var r = refItems.filter(function (x) { return x.id === id; })[0]; if (!r) return; rcId = id; rcQ = "";
-    refSvcGet().then(function (list) {
-      var want = {}; (r.services || []).forEach(function (s) { want[s.name] = s.qty; });
+    Promise.all([refSvcGet(), refTg ? Promise.resolve(refTg) : api({ a: "refTargets", t: tokGet() }).then(function (j) { if (j.ok) refTg = j; return j; })]).then(function (aa) {
+      var list = aa[0], want = {}; (r.services || []).forEach(function (s) { want[s.name] = s.qty; });
       rcRows = list.map(function (s) { return { name: s.name, price: s.price, qty: want[s.name] || 1, on: !!want[s.name] }; });
       var m = document.createElement("div"); m.className = "hb-bnm hb-usm"; m.setAttribute("data-hb-rcm", "");
-      m.innerHTML = '<div class="hb-usbox hb-rcbox"><div class="hb-ush"><b>💰 هزینه‌های «' + esc(r.name) + '»</b><button type="button" class="hb-mx" data-hb-rcx aria-label="بستن">✕</button></div><input type="search" class="hb-bsearch" data-hb-rcq placeholder="🔎 جستجوی خدمت…"><div class="hb-bl hb-rcl" data-hb-rcl></div><div class="hb-rcsum"><span>جمع هزینهٔ این ارجاع</span><b data-hb-rcsum></b></div><small class="hb-mut">به فاکتور همان مراجعه اضافه می‌شود؛ دریافت وجه در فاکتور اصلی.</small><p class="hb-err" data-hb-rcerr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-rcsend>ارسال</button><button type="button" class="btn ghost" data-hb-rcnone>بدون هزینه</button></div></div>';
+      m.innerHTML = '<div class="hb-usbox hb-rcbox"><div class="hb-ush"><b>💰 هزینه‌های «' + esc(r.name) + '»</b><button type="button" class="hb-mx" data-hb-rcx aria-label="بستن">✕</button></div><input type="search" class="hb-bsearch" data-hb-rcq placeholder="🔎 جستجوی خدمت…"><div class="hb-bl hb-rcl" data-hb-rcl></div><div class="hb-rcsum"><span>جمع هزینهٔ این ارجاع</span><b data-hb-rcsum></b></div><small class="hb-mut">به فاکتور همان مراجعه اضافه می‌شود؛ دریافت وجه در فاکتور اصلی.</small><p class="hb-err" data-hb-rcerr hidden></p>' + refNextHtml(r) + '<div class="hb-askb"><button type="button" class="btn primary" data-hb-rcsend>ارسال</button><button type="button" class="btn ghost" data-hb-rcnone>بدون هزینه</button></div></div>';
       document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen"); refCostList();
     });
   }
+  function refNextHtml(r) {
+    var tg = refTg && refTg.ok ? refTg : null, dl = tg ? (tg.depts || []).filter(function (d) { return d.key !== r.dept; }) : [];
+    return '<div class="hb-rnext" data-hb-rnext><b>مرحلهٔ بعد</b>'
+      + '<label class="hb-usck"><input type="radio" name="hbnx" value="sender" checked> ↩️ برگشت به ' + esc(r.fromName || "فرستنده") + '</label>'
+      + '<label class="hb-usck"><input type="radio" name="hbnx" value="reception"> 🧾 برگشت به پذیرش (تسویه)</label>'
+      + (dl.length ? '<label class="hb-usck"><input type="radio" name="hbnx" value="dept"> ➡️ ارجاع به بخش دیگر</label><div class="hb-rnx2" hidden><select data-hb-nxdept>' + dl.map(function (d) { return '<option value="' + esc(d.key) + '">' + deptIcon(d.name) + " " + esc(d.name) + "</option>"; }).join("") + '</select><input type="text" maxlength="120" data-hb-nxreason placeholder="دلیل ارجاع"></div>' : "")
+      + '<label class="hb-usck"><input type="radio" name="hbnx" value="end"> ✔️ پایان (برگشت لازم نیست)</label></div>';
+  }
+  function refNextGet() { var m = document.querySelector("[data-hb-rnext]"); if (!m) return null; var c = m.querySelector("input[name=hbnx]:checked"), v = c ? c.value : "sender", o = { to: v }; if (v === "dept") { o.dept = m.querySelector("[data-hb-nxdept]").value; o.reason = m.querySelector("[data-hb-nxreason]").value.trim(); } return o; }
+  document.addEventListener("change", function (e) { var t = e.target; if (!t.matches || !t.matches("input[name=hbnx]")) return; var x2 = document.querySelector(".hb-rnx2"); if (x2) x2.hidden = t.value !== "dept"; });
   function refCostList() {
     var el = document.querySelector("[data-hb-rcl]"); if (!el) return; var qn = rcQ.toLowerCase(), on1 = [], off1 = [];
     rcRows.forEach(function (r, i) { if (r.on) on1.push(i); else if (!qn || r.name.toLowerCase().indexOf(qn) > -1) off1.push(i); });
@@ -3316,7 +3352,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function refCostClose() { var m = document.querySelector("[data-hb-rcm]"); if (m) m.remove(); document.documentElement.classList.remove("hb-mnuopen"); }
   function refCostSend(items) {
     var er = document.querySelector("[data-hb-rcerr]"), bs = document.querySelectorAll("[data-hb-rcsend],[data-hb-rcnone]"); [].forEach.call(bs, function (b) { b.disabled = true; });
-    api({ a: "refDone", t: tokGet(), id: rcId, v: { items: items } }).then(function (j) { if (!j.ok) { [].forEach.call(bs, function (b) { b.disabled = false; }); er.textContent = errMsg(j.err); er.hidden = false; return; } refCostClose(); toast("✅ " + (items.length ? "هزینه به فاکتور اضافه شد و ارجاع بسته شد." : "ارجاع بدون هزینه بسته شد.")); refEnter(); });
+    api({ a: "refDone", t: tokGet(), id: rcId, v: { items: items, next: refNextGet() } }).then(function (j) { if (!j.ok) { [].forEach.call(bs, function (b) { b.disabled = false; }); er.textContent = errMsg(j.err); er.hidden = false; return; } refCostClose(); var nx = j.next && j.next.next; toast("✅ " + (items.length ? "هزینه به فاکتور اضافه شد. " : "") + (nx ? nx.to === "reception" ? "بیمار به لیست پذیرش برگشت." : nx.to === "dept" ? "به «" + (nx.name || "") + "» ارجاع شد." : nx.to === "end" ? "کار تمام شد." : "جواب برای فرستنده رفت." : "")); refEnter(); });
   }
   document.addEventListener("input", function (e) {
     var t = e.target; if (!t.matches) return;
@@ -3372,7 +3408,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var t = e.target, b; if (!t.closest) return;
     if ((b = t.closest("[data-hb-reftab]"))) { refTab = b.getAttribute("data-hb-reftab"); refEnter(); return; }
     if ((b = t.closest("[data-hb-refdf]"))) { refDF = b.getAttribute("data-hb-refdf"); refEnter(); return; }
-    if ((b = t.closest("[data-hb-refone]"))) { refShow(b.getAttribute("data-hb-refone")); return; }
+    if ((b = t.closest("[data-hb-refone]"))) { var rid1 = b.getAttribute("data-hb-refone"), r1 = refItems.filter(function (x) { return x.id === rid1; })[0]; if (r1 && !refDept && (refTab === "wait" || refTab === "got") && can("patients") && !SECP) { refOpenFile(r1); return; } refShow(rid1); return; }
     if (t.closest("[data-hb-refback]")) { refEnter(); return; }
     if (t.closest("[data-hb-rfadd]")) { var c0 = t.closest("[data-hb-rfm]") || t.closest("[data-hb-refform]"); var ls = c0 && c0.querySelector("[data-hb-rflines]"); if (ls) ls.insertAdjacentHTML("beforeend", refLineHtml(refSvc || [])); return; }
     if ((b = t.closest("[data-hb-rfdel]"))) { var ln = b.closest(".hb-refl"), par = ln.parentNode; if (par.children.length > 1) ln.remove(); else { ln.querySelector("select").value = ""; ln.querySelector("input").value = "1"; } return; }
@@ -3392,14 +3428,14 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   });
   function meRefresh() {
     if (!isDr() || !srvOn()) return;
-    api({ a: "me", t: tokGet() }).then(function (j) {
+    Promise.all([api({ a: "me", t: tokGet() }), api({ a: "deptList", t: tokGet() })]).then(function (aa) {
+      var j = aa[0], dj = aa[1]; if (dj && dj.ok) deptSync(dj.depts || []);
       if (!j || !j.ok) return; var old = localStorage.getItem("dm_hb_me") || "";
       var nw = JSON.stringify({ name: j.name || "", roleName: j.roleName || "", perms: j.perms || [], id: j.id || "", v38: "id" in j });
       try { localStorage.setItem("dm_hb_me", nw); } catch (x) {}
-      var v = root.getAttribute("data-dview") || ""; if (old !== nw && v && VIEW_PERM[v] && !viewOK(v)) dview(firstView());
+      var v = root.getAttribute("data-dview") || ""; if (v && (VIEW_PERM[v] || /^dp_/.test(v)) && !viewOK(v)) dview(firstView()); else if (v === "refs" && !can("today") && !can("refer") && firstView() !== "refs") dview(firstView());
       if (viewOK("pharm") && (can("stock_mgr") || can("users"))) stkLoad(true);
-      api({ a: "deptList", t: tokGet() }).then(function (dj) { if (dj && dj.ok) deptSync(dj.depts || []); });
-      api({ a: "refList", t: tokGet(), scope: "inbox" }).then(function (r) { if (r && r.ok) refBadge((r.items || []).filter(function (x) { return x.status !== "done"; }).length); });
+      var me1 = j.id || ""; Promise.all([api({ a: "refList", t: tokGet(), scope: "inbox" }), api({ a: "refList", t: tokGet(), scope: "sent" })]).then(function (a) { var n = 0; if (a[0] && a[0].ok) n += a[0].items.filter(function (x) { return x.toId && x.toId === me1 && x.status !== "done"; }).length; if (a[1] && a[1].ok) n += a[1].items.filter(function (x) { return x.fromId === me1 && x.status === "done" && x.x && x.x.seen === false; }).length; refBadge(n); });
     });
   }
   try { deptSync(deptsGet()); } catch (e9) {}
@@ -3596,24 +3632,25 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     }
   });
   // ---- لینک نتیجه برای صاحب پت + پیوست‌ها ----
-  function shareBox(url, title) {
+  function shareBox(url, title, msg) {
     var m = document.createElement("div"); m.className = "hb-bnm hb-usm"; m.setAttribute("data-hb-shm", "");
-    m.innerHTML = '<div class="hb-usbox"><div class="hb-ush"><b>🔗 ' + esc(title) + '</b><button type="button" class="hb-mx" data-hb-shx aria-label="بستن">✕</button></div><div class="hb-usf"><small class="hb-mut">این لینک را برای صاحب پت بفرستید؛ بدون رمز، فقط همین نتیجه را می‌بیند.</small><input type="text" dir="ltr" readonly data-hb-shurl value="' + esc(url) + '"><div class="hb-askb"><button type="button" class="btn primary" data-hb-shcopy>📋 کپی لینک</button>' + (navigator.share ? '<button type="button" class="btn ghost" data-hb-shgo>📤 ارسال…</button>' : "") + '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(url) + '">👁 دیدن</a></div></div></div>';
+    m.innerHTML = '<div class="hb-usbox"><div class="hb-ush"><b>🔗 ' + esc(title) + '</b><button type="button" class="hb-mx" data-hb-shx aria-label="بستن">✕</button></div><div class="hb-usf"><small class="hb-mut">این لینک را برای صاحب پت بفرستید؛ بدون رمز، فقط همین نتیجه را می‌بیند.</small><textarea rows="4" readonly data-hb-shmsg>' + esc(msg || url) + '</textarea><input type="text" dir="ltr" readonly data-hb-shurl value="' + esc(url) + '" hidden><div class="hb-askb"><button type="button" class="btn primary" data-hb-shcopy>📋 کپی متن و لینک</button>' + (navigator.share ? '<button type="button" class="btn ghost" data-hb-shgo>📤 ارسال…</button>' : "") + '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(url) + '">👁 دیدن</a></div></div></div>';
     document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen");
   }
   function shareClose() { var m = document.querySelector("[data-hb-shm]"); if (m) m.remove(); document.documentElement.classList.remove("hb-mnuopen"); }
   function refExtraHtml(r) {
     if (r.status === "open") return "";
     return '<div class="hb-ptform hb-refx"><h4 class="hb-ptsec">📎 پیوست‌ها (تصویر، PDF)</h4><div class="hb-rfiles" data-hb-rffiles="' + esc(r.id) + '"><p class="hb-mut">…</p></div><label class="btn ghost small hb-upl">＋ افزودن تصویر یا PDF<input type="file" accept="image/*,application/pdf" multiple data-hb-rfup="' + esc(r.id) + '" hidden></label><p class="hb-mut" data-hb-rfupst hidden></p>'
-      + '<h4 class="hb-ptsec">👤 برای صاحب پت</h4><div class="hb-btns hb-center"><button type="button" class="btn ghost small" data-hb-rfshare="' + esc(r.id) + '">🔗 لینک نتیجه</button>' + (r.phone ? '<button type="button" class="btn ghost small" data-hb-rfsms="' + esc(r.id) + '">📩 پیامک لینک به ' + esc(r.phone) + "</button>" : "") + "</div></div>";
+      + (!r.dept || deptType(r.dept) !== "para" ? "</div>" : '<h4 class="hb-ptsec">👤 برای صاحب پت</h4><div class="hb-btns hb-center"><button type="button" class="btn ghost small" data-hb-rfshare="' + esc(r.id) + '">🔗 لینک نتیجه</button>' + (r.phone ? '<button type="button" class="btn ghost small" data-hb-rfsms="' + esc(r.id) + '">📩 پیامک لینک به ' + esc(r.phone) + "</button>" : "") + "</div></div>");
   }
   var fileCache = {};
   function fileSrc(f) { if (fileCache[f.id]) return Promise.resolve(fileCache[f.id]); return api({ a: "fileGet", t: tokGet(), id: f.id }).then(function (j) { if (!j.ok) return ""; var u = "data:" + j.mime + ";base64," + j.data; fileCache[f.id] = u; return u; }); }
-  function filesLoad(refId) {
+  function filesLoad(refId, ro) {
     var el = document.querySelector('[data-hb-rffiles="' + refId + '"]'); if (!el) return;
     api({ a: "fileList", t: tokGet(), ref: refId }).then(function (j) {
-      if (!j.ok) { el.innerHTML = '<p class="hb-mut">' + (j.err === "auth" ? "—" : "پیوست‌ها بعد از نصب اسکریپت v41 فعال می‌شود.") + "</p>"; return; }
-      el.innerHTML = j.items.length ? j.items.map(function (f) { return '<div class="hb-rfile" data-hb-fid="' + esc(f.id) + '">' + (/^image/.test(f.mime) ? '<img alt="" data-hb-fimg="' + esc(f.id) + '">' : '<span class="hb-fpdf">📄</span>') + '<small>' + esc(f.name) + '</small><button type="button" class="hb-qb" data-hb-fdel="' + esc(f.id) + '" aria-label="حذف">✕</button></div>'; }).join("") : '<p class="hb-mut">پیوستی نیست.</p>';
+      if (!j.ok) { el.innerHTML = ro ? "" : '<p class="hb-mut">' + (j.err === "auth" ? "—" : "پیوست‌ها بعد از نصب اسکریپت v41 فعال می‌شود.") + "</p>"; return; }
+      if (ro && !j.items.length) { el.innerHTML = ""; return; }
+      el.innerHTML = j.items.length ? j.items.map(function (f) { return '<div class="hb-rfile" data-hb-fid="' + esc(f.id) + '">' + (/^image/.test(f.mime) ? '<img alt="" data-hb-fimg="' + esc(f.id) + '">' : '<span class="hb-fpdf">📄</span>') + '<small>' + esc(f.name) + '</small>' + (ro ? "" : '<button type="button" class="hb-qb" data-hb-fdel="' + esc(f.id) + '" aria-label="حذف">✕</button>') + '</div>'; }).join("") : '<p class="hb-mut">پیوستی نیست.</p>';
       j.items.forEach(function (f) { if (/^image/.test(f.mime)) fileSrc(f).then(function (u) { var im = el.querySelector('[data-hb-fimg="' + f.id + '"]'); if (im && u) im.src = u; }); });
       el._files = j.items;
     });
@@ -3638,14 +3675,17 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var sm = t.closest("[data-hb-shm]");
     if (sm) {
       if (t.closest("[data-hb-shx]") || t === sm) { shareClose(); return; }
-      var inp = sm.querySelector("[data-hb-shurl]");
+      var inp = sm.querySelector("[data-hb-shmsg]") || sm.querySelector("[data-hb-shurl]");
       if (t.closest("[data-hb-shcopy]")) { var ok = function () { toast("✅ لینک کپی شد."); }; try { if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(ok, function () { inp.select(); document.execCommand("copy"); ok(); }); else { inp.focus(); inp.select(); inp.setSelectionRange(0, 999); document.execCommand("copy"); ok(); } } catch (x) { inp.select(); } return; }
-      if (t.closest("[data-hb-shgo]")) { try { navigator.share({ title: "نتیجه", url: inp.value }); } catch (x) {} return; }
+      if (t.closest("[data-hb-shgo]")) { try { navigator.share({ text: inp.value }); } catch (x) {} return; }
       return;
     }
     if ((b = t.closest("[data-hb-rfshare]")) || (b = t.closest("[data-hb-ptshare]"))) {
       var pk = b.getAttribute("data-hb-ptshare"), body = pk ? { a: "refShare", t: tokGet(), pkey: pk } : { a: "refShare", t: tokGet(), id: b.getAttribute("data-hb-rfshare") };
-      api(body).then(function (j) { if (!j.ok) { toast("⚠️ " + errMsg(j.err)); return; } shareBox(j.url, pk ? "لینک همهٔ نتایج این بیمار" : "لینک نتیجه"); }); return;
+      var rid9 = b.getAttribute("data-hb-rfshare"), rr = pk ? null : (refItems.concat(ptRefItems).filter(function (x) { return x.id === rid9; })[0] || null), g8 = pk ? ptGroup(pk) : [], nm = rr ? rr.name : (g8[0] || {}).name || "", fn = rr ? rr.fno : (ptEff(g8) || {}).fno || (g8[0] || {}).fno || "";
+      api(body).then(function (j) { if (!j.ok) { toast("⚠️ " + (j.err === "notpara" ? "لینک صاحب پت فقط برای جواب آزمایش و تصویربرداری است." : errMsg(j.err))); return; }
+        var kind = j.kind || "آزمایش و تصویربرداری", msg = (pk ? "جواب‌های " + kind + " " : "جواب " + kind + " ") + (nm || "") + (fn ? " به شمارهٔ پروندهٔ " + toolFa(fn) : "") + " آماده است.\nجهت مشاهده 👇\n" + j.url;
+        shareBox(j.url, pk ? "لینک همهٔ جواب‌ها" : "لینک جواب", msg); }); return;
     }
     if ((b = t.closest("[data-hb-rfsms]"))) { var rid = b.getAttribute("data-hb-rfsms"); hbAsk("لینک نتیجه با پیامک برای صاحب پت فرستاده شود؟", "ارسال پیامک", function () { b.disabled = true; api({ a: "refSms", t: tokGet(), id: rid }).then(function (j) { b.disabled = false; toast(j.ok ? "📩 پیامک فرستاده شد." : j.err === "rate" ? "⚠️ این پیامک چند دقیقه پیش فرستاده شده است." : j.err === "bad_phone" ? "⚠️ شمارهٔ موبایل معتبر نیست." : j.err === "sms_off" ? "⚠️ پنل پیامک تنظیم نشده است." : "⚠️ ارسال نشد."); }); }); return; }
     if ((b = t.closest("[data-hb-fimg]"))) { var src = b.src; if (src) { var w = window.open(); if (w) w.document.write('<img src="' + src + '" style="max-width:100%">'); } return; }

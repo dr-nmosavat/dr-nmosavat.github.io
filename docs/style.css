@@ -2897,3 +2897,13 @@ html body .hb-rfile .hb-qb { position: absolute; top: -8px; left: -8px; width: 2
 html.hb-dr [data-dview^="dp_"] .hb-refbox { display: block !important; }
 html.hb-dr [data-dview^="dp_"] [data-hb-searchbox], html.hb-dr [data-dview^="dp_"] [data-hb-verifybox], html.hb-dr [data-dview^="dp_"] [data-hb-petform], html.hb-dr [data-dview^="dp_"] [data-hb-main] { display: none !important; }
 html .hb-drnav [data-hb-dtab^="dp_"] { display: none !important; }
+/* v43 چرخهٔ بیمار */
+.hb-ref3 { display: flex; gap: 6px; } .hb-ref3 .btn { flex: 1 1 0; padding-left: 4px !important; padding-right: 4px !important; font-size: 12.5px; }
+.hb-refc.hb-new { border-color: #1b7a4b; background: #f2fbf5; }
+.hb-ptref.hb-focus { border: 2px solid #1f5aa6; box-shadow: 0 0 0 4px rgba(31,90,166,.12); }
+.hb-refby { margin: 2px 0 4px; font-size: 12.5px; }
+.hb-rnext { border: 1px solid #d7e0ec; border-radius: 12px; padding: 8px 10px; margin: 8px 0; background: #fbfcfe; } .hb-rnext > b { display: block; margin-bottom: 4px; }
+.hb-rnext label { display: flex; align-items: center; gap: 6px; padding: 5px 0; font-weight: 600; font-size: 14px; } .hb-rnext input[type=radio] { width: 18px; height: 18px; }
+.hb-rnx2 { display: grid; gap: 6px; margin: 2px 24px 6px 0; } .hb-rnx2 select, .hb-rnx2 input { min-height: 40px; width: 100%; box-sizing: border-box; font-size: 16px; }
+.hb-rnx2[hidden] { display: none !important; }
+html body .hb-usf textarea[data-hb-shmsg] { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; line-height: 1.8; border: 1.5px solid #9fb0c6; border-radius: 10px; padding: 8px; }
