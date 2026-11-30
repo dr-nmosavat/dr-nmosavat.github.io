@@ -217,6 +217,7 @@ function userOf_(t) {   // نام کاربر از روی توکن؛ برای ت�
 var USERS_COLS = ['id', 'name', 'role', 'extra', 'active', 'created', 'updated', 'must', 'deny'];
 var ROLE_COLS = ['key', 'name', 'base', 'perms', 'builtin'];
 var DEPT_COLS = ['key', 'name', 'active', 'created'];
+var TPL_COLS = ['id', 'dept', 'name', 'fields', 'active', 'updated'];
 var REF_COLS = ['id', 'created', 'updated', 'date', 'pkey', 'vid', 'name', 'species', 'owner', 'phone', 'fno', 'fromId', 'fromName', 'dept', 'toId', 'toName', 'reason', 'note', 'services', 'status', 'result', 'resultBy', 'resultAt', 'invoice'];
 // فهرست مجوزها (کلید، عنوان، گروه)؛ مجوزهای هر بخش (d_ = کار در بخش، dh_ = دیدن سوابق) خودکار اضافه می‌شوند
 var PERMS_DEF = [
@@ -237,9 +238,9 @@ var ACT_PERM = {
   search: 'book', get: 'book', savePet: 'book', saveRec: 'book', delRec: 'book', rotate: 'book', deletePet: 'book', verifyCode: 'book', useCode: 'book', verifyPet: 'book', petReqList: 'book', petReqSet: 'book', petRemind: 'book',
   adoptAdmin: 'adopt', adoptSet: 'adopt',
   userList: 'users', userSave: 'users', roleSave: 'users', deptSave: 'users', secUsers: 'users',
-  refSave: 'refer'
+  refSave: 'refer', tplSave: 'users'
 };
-var FREE_ACT = { refSvc: 1, me: 1, pwChange: 1, deptList: 1, refList: 1, refDone: 1, refSet: 1, refTargets: 1 };   // کنترل دقیق‌تر داخل خود تابع
+var FREE_ACT = { tplList: 1, refResult: 1, refSvc: 1, me: 1, pwChange: 1, deptList: 1, refList: 1, refDone: 1, refSet: 1, refTargets: 1 };   // کنترل دقیق‌تر داخل خود تابع
 var SEC_DEF = 'today,patients,pat_edit,appts,inv_view,inv_pay,rep_day';
 var DOC_DEF = 'today,patients,pat_edit,appts,clinical,refer,inv_view,inv_issue';
 var ROLE_SEED = [
@@ -405,6 +406,7 @@ function refOut_(r, withHist) {
   var o = { id: r.id, date: r.date, created: r.created, pkey: r.pkey, vid: r.vid, name: r.name, species: r.species, owner: r.owner, phone: r.phone, fno: r.fno, fromId: r.fromId, fromName: r.fromName, dept: r.dept, toId: r.toId, toName: r.toName, reason: r.reason, note: r.note, status: r.status, resultBy: r.resultBy, resultAt: r.resultAt, invoice: r.invoice };
   try { o.services = JSON.parse(r.services || '[]'); } catch (e) { o.services = []; }
   try { o.result = JSON.parse(r.result || '{}'); } catch (e2) { o.result = {}; }
+  if (withHist) o.refHist = readAll_(hsheet_('Refs', REF_COLS), REF_COLS).filter(function (x) { return x.pkey === r.pkey && x.id !== r.id && x.status === 'done'; }).slice(-10).map(function (x) { var rs = {}; try { rs = JSON.parse(x.result || '{}'); } catch (e3) {} return { date: x.date, toName: x.toName, reason: x.reason, result: rs }; });
   if (withHist) o.hist = readAll_(hsheet_('Patients', PT_COLS), PT_COLS).filter(function (x) { return x.pkey === r.pkey && x.deleted !== '1'; }).sort(function (x, y) { return x.date < y.date ? 1 : -1; }).slice(0, 20).map(function (x) { return { date: x.date, reason: x.reason, note: x.note }; });
   return o;
 }
@@ -425,14 +427,14 @@ function refList_(b) {
   if (scope === 'inbox') rows = rows.filter(refMine_);
   else if (scope === 'sent') rows = rows.filter(function (r) { return r.fromId === me || can_('users'); });
   else if (scope === 'pkey') { if (!can_('patients') && !can_('clinical')) return { ok: false, err: 'auth' }; rows = rows.filter(function (r) { return r.pkey === String(b.pkey || ''); }); }
-  rows.sort(function (x, y) { return (x.status === 'open') !== (y.status === 'open') ? (x.status === 'open' ? -1 : 1) : (x.created < y.created ? 1 : -1); });
+  rows.sort(function (x, y) { var ax = x.status !== 'done', ay = y.status !== 'done'; return ax !== ay ? (ax ? -1 : 1) : (x.created < y.created ? 1 : -1); });
   rows = rows.slice(0, 200);
   return { ok: true, items: rows.map(function (r) { var mine = refMine_(r); return refOut_(r, mine && b.id === r.id && (can_('dh_' + r.dept) || can_('clinical'))); }) };
 }
 function refDone_(b) {   // گیرندهٔ ارجاع: شرح + هزینه ← افزودن به فاکتور همان مراجعه
   var sh = hsheet_('Refs', REF_COLS), rows = readAll_(sh, REF_COLS), r = null, i;
   for (i = 0; i < rows.length; i++) if (rows[i].id === String(b.id || '')) { r = rows[i]; break; }
-  if (!r) return { ok: false, err: 'notfound' }; if (!refMine_(r)) return { ok: false, err: 'auth' }; if (r.status !== 'open') return { ok: false, err: 'bad' };
+  if (!r) return { ok: false, err: 'notfound' }; if (!refMine_(r)) return { ok: false, err: 'auth' }; if (r.status !== 'open' && r.status !== 'result') return { ok: false, err: 'bad' };
   var pr = {}; readAll_(svSheet_(), SV_COLS).forEach(function (q) { if (q.name) pr[q.name] = num_(q.price); });   // قیمت از تعرفه، نه از دستگاه کاربر
   var v = b.v || {}, lines = (v.items || []).slice(0, 30).map(function (x) { var n = clip_(x.name, 60); return { name: n, qty: Math.max(1, Math.min(99, num_(x.qty) || 1)), price: n in pr ? pr[n] : num_(x.price) }; }).filter(function (x) { return x.name; });
   var res = { text: clip_(v.text, 2000), fields: v.fields && typeof v.fields === 'object' ? v.fields : {} };
@@ -445,9 +447,41 @@ function refDone_(b) {   // گیرندهٔ ارجاع: شرح + هزینه ← �
     var out = invSave_({ v: { id: ex ? ex.id : '', vid: r.vid, pkey: r.pkey, name: r.name, owner: r.owner, phone: r.phone, date: ex ? ex.date : today_(), items: items, disc: ex ? num_(ex.disc) : 0, tax: ex ? (num_(ex.tax) > 0 ? 1 : 0) : 0, note: ex ? ex.note : '' } });
     CUR_ROLE_ = save; if (!out.ok) return out; r.invoice = out.item.id;
   }
-  r.result = JSON.stringify(res); r.resultBy = myName_(); r.resultAt = nowIso_(); r.status = 'done'; r.updated = nowIso_();
+  if (r.status === 'open' || res.text) { r.result = JSON.stringify(res); r.resultBy = myName_(); r.resultAt = nowIso_(); }
+  r.status = 'done'; r.updated = nowIso_();
   writeRow_(sh, REF_COLS, r, r._row);
   return { ok: true, item: refOut_(r, false) };
+}
+function refResult_(b) {   // مرحلهٔ ۱ گیرنده: ثبت نتیجه در پرونده (هزینه در مرحلهٔ بعد)
+  var sh = hsheet_('Refs', REF_COLS), rows = readAll_(sh, REF_COLS), r = null, i;
+  for (i = 0; i < rows.length; i++) if (rows[i].id === String(b.id || '')) { r = rows[i]; break; }
+  if (!r) return { ok: false, err: 'notfound' }; if (!refMine_(r)) return { ok: false, err: 'auth' }; if (r.status !== 'open' && r.status !== 'result') return { ok: false, err: 'bad' };
+  var v = b.v || {}, rowsIn = (v.rows || []).slice(0, 80).map(function (x) { return { label: clip_(x.label, 40), unit: clip_(x.unit, 15), val: clip_(x.val, 60), lo: clip_(x.lo, 12), hi: clip_(x.hi, 12), type: clip_(x.type, 8) }; }).filter(function (x) { return x.label && x.val !== ''; });
+  var res = { tpl: clip_(v.tpl, 40), text: clip_(v.text, 3000), rows: rowsIn };
+  if (!res.text && !res.rows.length) return { ok: false, err: 'bad' };
+  r.result = JSON.stringify(res); r.resultBy = myName_(); r.resultAt = nowIso_(); r.status = 'result'; r.updated = nowIso_();
+  writeRow_(sh, REF_COLS, r, r._row);
+  return { ok: true, item: refOut_(r, false) };
+}
+function tplNum_(x) { var s0 = String(x == null ? '' : x).trim(); return s0 === '' || isNaN(Number(s0)) ? '' : String(Number(s0)); }
+function tplClean_(f, i) {
+  var t = ['num', 'text', 'choice', 'date'].indexOf(f.type) > -1 ? f.type : 'num';
+  return { k: /^[a-z0-9]{1,12}$/.test(String(f.k || '')) ? f.k : 'f' + i + rnd_(3).toLowerCase().replace(/[^a-z0-9]/g, 'x'), label: clip_(f.label, 40), type: t, unit: clip_(f.unit, 15),
+    dog: [tplNum_((f.dog || [])[0]), tplNum_((f.dog || [])[1])], cat: [tplNum_((f.cat || [])[0]), tplNum_((f.cat || [])[1])], opts: t === 'choice' ? (f.opts || []).slice(0, 20).map(function (o) { return clip_(o, 30); }).filter(Boolean) : [] };
+}
+function tplList_(b) {
+  var all = b && b.all && can_('users');
+  return { ok: true, items: readAll_(hsheet_('Tpls', TPL_COLS), TPL_COLS).filter(function (r) { return r.id && (all || r.active !== '0'); }).map(function (r) { var f = []; try { f = JSON.parse(r.fields || '[]'); } catch (e) {} return { id: r.id, dept: r.dept, name: r.name, fields: f, active: r.active !== '0' }; }) };
+}
+function tplSave_(b) {
+  var v = b.v || {}, name = clip_(v.name, 40).trim(); if (!name) return { ok: false, err: 'bad' };
+  var sh = hsheet_('Tpls', TPL_COLS), rows = readAll_(sh, TPL_COLS), r = null, i;
+  if (v.id) for (i = 0; i < rows.length; i++) if (rows[i].id === v.id) { r = rows[i]; break; }
+  if (!r) r = { id: 'T' + rnd_(6).toUpperCase(), active: '1' };
+  r.dept = clip_(v.dept, 12); r.name = name; r.fields = JSON.stringify((v.fields || []).slice(0, 60).map(tplClean_).filter(function (f) { return f.label; }));
+  if (v.active === false) r.active = '0'; else if (v.active === true) r.active = '1'; r.updated = nowIso_();
+  writeRow_(sh, TPL_COLS, r, r._row || 0);
+  return tplList_({ all: 1 });
 }
 function refSet_(b) {   // لغو ارجاع: فرستنده یا مدیر
   var sh = hsheet_('Refs', REF_COLS), rows = readAll_(sh, REF_COLS), i;
@@ -509,7 +543,7 @@ function cleanRec_(b, code, dr) {
 
 // ---- کش خواندن‌ها (۲۵ ثانیه) با ابطال خودکار هر بار که چیزی نوشته می‌شود ----
 var CACHEABLE_ = { svcList: 1, invList: 1, qList: 1, patList: 1, todayList: 1, apList: 1, todayBundle: 1 };
-var NOBUMP_ = { refSvc: 1, refList: 1, refTargets: 1, deptList: 1, me: 1, userNames: 1, secNames: 1, userList: 1, search: 1, get: 1, repList: 1, lookup: 1, secUsers: 1, adoptAdmin: 1, petReqList: 1, touch: 1, verifyCode: 1, verifyPet: 1 };
+var NOBUMP_ = { tplList: 1, refSvc: 1, refList: 1, refTargets: 1, deptList: 1, me: 1, userNames: 1, secNames: 1, userList: 1, search: 1, get: 1, repList: 1, lookup: 1, secUsers: 1, adoptAdmin: 1, petReqList: 1, touch: 1, verifyCode: 1, verifyPet: 1 };
 function health_(b) {
   var a = String(b.a || ''), cache = null, key = ''; CUR_CTX_ = null; var role = (a === 'drLogin' || a === 'userNames' || a === 'secNames') ? '' : roleOf_(b.t);
   CUR_USER_ = role ? userOf_(b.t) : '';
@@ -609,6 +643,9 @@ function healthRaw_(b) {
     if (a === 'refSave') return refSave_(b);
     if (a === 'refList') return refList_(b);
     if (a === 'refDone') return refDone_(b);
+    if (a === 'refResult') return refResult_(b);
+    if (a === 'tplList') return tplList_(b);
+    if (a === 'tplSave') return tplSave_(b);
     if (a === 'refSet') return refSet_(b);
     if (a === 'qAdd') return qAdd_(b, role0);
     if (a === 'qSet') return qSet_(b);
@@ -753,7 +790,7 @@ function doGet(e) {
   }
   if (p.action === 'spin') return json_(spin_(p));
   if (p.action === 'verify') return verifyPage_(p);
-  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v38-perms' });
+  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v39-results' });
 }
 
 // ======================= چرخ هدیه =======================
