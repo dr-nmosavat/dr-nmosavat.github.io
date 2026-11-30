@@ -214,38 +214,94 @@ function userOf_(t) {   // نام کاربر از روی توکن؛ برای ت�
 // ======================= کاربران و نقش‌ها (v37) =======================
 // شیت Users: id, name, role, extra (JSON: مجوزهای اضافه با تاریخ پایان), active, created, updated, must
 // شیت Roles: key, name, base (dr|sec), perms (جداشده با کاما)؛ رمزها فقط به‌صورت هش در Script Properties (PW_<id>)
-var USERS_COLS = ['id', 'name', 'role', 'extra', 'active', 'created', 'updated', 'must'];
+var USERS_COLS = ['id', 'name', 'role', 'extra', 'active', 'created', 'updated', 'must', 'deny'];
 var ROLE_COLS = ['key', 'name', 'base', 'perms', 'builtin'];
-var PERM_LIST = { users: 'مدیریت کاربران', tariff: 'ویرایش تعرفه‌ها', 'void': 'ابطال فاکتور' };
-var PERM_ACT = { users: { userList: 1, userSave: 1, roleSave: 1 }, tariff: { svcSave: 1 }, 'void': { invVoid: 1 } };
-var ROLE_SEED = [
-  { key: 'dr', name: 'دکتر', base: 'dr', perms: 'users,tariff,void', builtin: '1' },
-  { key: 'mgr', name: 'مدیر', base: 'dr', perms: 'users,tariff,void', builtin: '1' },
-  { key: 'doc', name: 'دکتر عمومی', base: 'dr', perms: '', builtin: '' },
-  { key: 'sec', name: 'منشی', base: 'sec', perms: '', builtin: '1' }
+var DEPT_COLS = ['key', 'name', 'active', 'created'];
+var REF_COLS = ['id', 'created', 'updated', 'date', 'pkey', 'vid', 'name', 'species', 'owner', 'phone', 'fno', 'fromId', 'fromName', 'dept', 'toId', 'toName', 'reason', 'note', 'services', 'status', 'result', 'resultBy', 'resultAt', 'invoice'];
+// فهرست مجوزها (کلید، عنوان، گروه)؛ مجوزهای هر بخش (d_ = کار در بخش، dh_ = دیدن سوابق) خودکار اضافه می‌شوند
+var PERMS_DEF = [
+  ['today', 'امروز و صف پذیرش', 'مراجعین'], ['patients', 'همه بیماران (دیدن)', 'مراجعین'], ['pat_edit', 'ثبت و ویرایش بیمار', 'مراجعین'], ['pat_del', 'حذف مراجعه', 'مراجعین'], ['appts', 'نوبت‌ها', 'مراجعین'],
+  ['clinical', 'یادداشت و سوابق پزشکی', 'پرونده'], ['refer', 'ارجاع دادن', 'پرونده'],
+  ['inv_view', 'دیدن فاکتورها', 'صورتحساب'], ['inv_issue', 'صدور فاکتور', 'صورتحساب'], ['inv_pay', 'دریافت وجه و تخفیف', 'صورتحساب'], ['void', 'ابطال فاکتور', 'صورتحساب'],
+  ['rep_day', 'گزارش روز', 'مالی'], ['rep_dr', 'گزارش دکتر (سهم و هزینه)', 'مالی'], ['tariff', 'تعرفه‌ها', 'مالی'],
+  ['book', 'شناسنامه‌ها', 'شناسنامه'], ['adopt', 'واگذاری', 'شناسنامه'],
+  ['users', 'کاربران، نقش‌ها و بخش‌ها', 'مدیریت']
 ];
-function permFor_(a) { for (var p in PERM_ACT) if (PERM_ACT[p][a]) return p; return ''; }
+var PERM_LIST = {}; PERMS_DEF.forEach(function (p) { PERM_LIST[p[0]] = p[1]; });
+var ACT_PERM = {
+  todayList: 'today', todayBundle: 'today', qList: 'today', qAdd: 'today', qSet: 'today', touch: 'today',
+  patList: 'patients', lookup: 'patients', patSave: 'pat_edit', patPatient: 'pat_edit', patSms: 'pat_edit', patDel: 'pat_del',
+  apList: 'appts', apSave: 'appts', apSet: 'appts', apRemind: 'appts',
+  invList: 'inv_view', svcList: 'inv_view', invSave: 'inv_issue', invPay: 'inv_pay', invDisc: 'inv_pay', invVoid: 'void',
+  repList: 'rep_dr', svcSave: 'tariff',
+  search: 'book', get: 'book', savePet: 'book', saveRec: 'book', delRec: 'book', rotate: 'book', deletePet: 'book', verifyCode: 'book', useCode: 'book', verifyPet: 'book', petReqList: 'book', petReqSet: 'book', petRemind: 'book',
+  adoptAdmin: 'adopt', adoptSet: 'adopt',
+  userList: 'users', userSave: 'users', roleSave: 'users', deptSave: 'users', secUsers: 'users',
+  refSave: 'refer'
+};
+var FREE_ACT = { refSvc: 1, me: 1, pwChange: 1, deptList: 1, refList: 1, refDone: 1, refSet: 1, refTargets: 1 };   // کنترل دقیق‌تر داخل خود تابع
+var SEC_DEF = 'today,patients,pat_edit,appts,inv_view,inv_pay,rep_day';
+var DOC_DEF = 'today,patients,pat_edit,appts,clinical,refer,inv_view,inv_issue';
+var ROLE_SEED = [
+  { key: 'dr', name: 'دکتر', base: 'dr', perms: '*', builtin: '1' },
+  { key: 'mgr', name: 'مدیر', base: 'dr', perms: '*', builtin: '1' },
+  { key: 'doc', name: 'دکتر عمومی', base: 'dr', perms: DOC_DEF, builtin: '' },
+  { key: 'sec', name: 'منشی', base: 'sec', perms: SEC_DEF, builtin: '1' }
+];
+function deptsAll_() { return usersAll_().d; }
+function allPerms_() { var o = Object.keys(PERM_LIST); deptsAll_().forEach(function (d) { if (d.active !== '0') o.push('d_' + d.key, 'dh_' + d.key); }); return o; }
+function permDefs_() {
+  var out = PERMS_DEF.map(function (p) { return { key: p[0], label: p[1], group: p[2] }; });
+  deptsAll_().forEach(function (d) { if (d.active === '0') return; out.push({ key: 'd_' + d.key, label: 'کار در بخش (ارجاع، نتیجه، هزینه)', group: 'بخش ' + d.name }); out.push({ key: 'dh_' + d.key, label: 'دیدن سوابق بیمارانِ ارجاعی', group: 'بخش ' + d.name }); });
+  return out;
+}
+function legacyPerms_(role) {
+  if (role === 'dr' || role === 'mgr') return allPerms_();
+  if (role === 'sec') return SEC_DEF.split(',');
+  return [];
+}
 function usersAll_() {
   var cache = CacheService.getScriptCache(), hit = null;
   try { hit = cache.get('usr_all'); if (hit) return JSON.parse(hit); } catch (e) {}
   var rsh = hsheet_('Roles', ROLE_COLS), rr = readAll_(rsh, ROLE_COLS);
-  if (!rr.length) { ROLE_SEED.forEach(function (r) { writeRow_(rsh, ROLE_COLS, r, 0); }); rr = readAll_(rsh, ROLE_COLS); }
-  var out = { u: readAll_(hsheet_('Users', USERS_COLS), USERS_COLS).map(function (r) { return { id: r.id, name: r.name, role: r.role, extra: r.extra, active: r.active, must: r.must, _row: r._row }; }), r: rr.map(function (r) { return { key: r.key, name: r.name, base: r.base, perms: r.perms, builtin: r.builtin, _row: r._row }; }) };
+  if (!rr.length) { ROLE_SEED.forEach(function (r) { writeRow_(rsh, ROLE_COLS, r, 0); }); rr = readAll_(rsh, ROLE_COLS); PropertiesService.getScriptProperties().setProperty('ROLES_V38', '1'); }
+  else if (!prop_('ROLES_V38')) {   // ارتقای نقش‌های نسخهٔ v37 به مجوزهای جزئی
+    rr.forEach(function (r) {
+      var old = String(r.perms || '').split(',').filter(Boolean);
+      if (r.builtin === '1' && (r.key === 'dr' || r.key === 'mgr')) r.perms = '*';
+      else if (r.key === 'sec' && r.builtin === '1') r.perms = SEC_DEF;
+      else r.perms = (r.base === 'sec' ? SEC_DEF : DOC_DEF).split(',').concat(old).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(',');
+      writeRow_(rsh, ROLE_COLS, r, r._row);
+    });
+    PropertiesService.getScriptProperties().setProperty('ROLES_V38', '1');
+  }
+  var out = {
+    u: readAll_(hsheet_('Users', USERS_COLS), USERS_COLS).map(function (r) { return { id: r.id, name: r.name, role: r.role, extra: r.extra, deny: r.deny, active: r.active, must: r.must }; }),
+    r: rr.map(function (r) { return { key: r.key, name: r.name, base: r.base, perms: r.perms, builtin: r.builtin }; }),
+    d: readAll_(hsheet_('Depts', DEPT_COLS), DEPT_COLS).map(function (r) { return { key: r.key, name: r.name, active: r.active }; })
+  };
   try { cache.put('usr_all', JSON.stringify(out), 120); } catch (e2) {}
   return out;
 }
 function usersDrop_() { try { CacheService.getScriptCache().remove('usr_all'); } catch (e) {} }
+function rolePerms_(role) { var p = String(role.perms || ''); return p === '*' ? allPerms_() : p.split(',').filter(Boolean); }
 function userCtx_(uid) {
   var all = usersAll_(), u = null, i;
   for (i = 0; i < all.u.length; i++) if (String(all.u[i].id) === String(uid)) { u = all.u[i]; break; }
   if (!u || u.active === '0') return null;
   var role = null; for (i = 0; i < all.r.length; i++) if (all.r[i].key === u.role) { role = all.r[i]; break; }
   if (!role) return null;
-  var perms = {}; String(role.perms || '').split(',').forEach(function (p) { if (PERM_LIST[p]) perms[p] = 1; });
+  var known = {}; allPerms_().forEach(function (p) { known[p] = 1; });
+  var perms = {}; rolePerms_(role).forEach(function (p) { if (known[p]) perms[p] = 1; });
   var ex = {}; try { ex = JSON.parse(u.extra || '{}') || {}; } catch (e) {}
-  var td = today_(); for (var p in ex) if (PERM_LIST[p] && (!ex[p] || String(ex[p]) >= td)) perms[p] = 1;
+  var td = today_(); for (var p in ex) if (known[p] && (!ex[p] || String(ex[p]) >= td)) perms[p] = 1;
+  String(u.deny || '').split(',').forEach(function (p) { delete perms[p]; });
   return { id: u.id, name: u.name, role: role.key, roleName: role.name, base: role.base === 'sec' ? 'sec' : 'dr', perms: perms, must: u.must === '1' };
 }
+function myPerms_() { if (CUR_CTX_) return CUR_CTX_.perms; var o = {}; legacyPerms_(CUR_ROLE_).forEach(function (p) { o[p] = 1; }); return o; }
+function can_(p) { return !!myPerms_()[p]; }
+function myId_() { return CUR_CTX_ ? String(CUR_CTX_.id) : (CUR_ROLE_ === 'dr' ? 'dr' : CUR_ROLE_ === 'mgr' ? 'mgr' : ''); }
+function myName_() { return CUR_CTX_ ? CUR_CTX_.name : (CUR_USER_ || (CUR_ROLE_ === 'dr' ? 'دکتر' : CUR_ROLE_ === 'mgr' ? 'مدیر' : 'منشی')); }
 function mkUserToken_(days, uid) { var exp = Date.now() + (days || H.tokenDays) * 86400000; return exp + '.' + sig16_('usr|' + exp + '|' + uid) + 'u' + uid; }
 function pwHash_(salt, pass) {
   var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + pass + '|' + (prop_('SECRET') || ''));
@@ -261,34 +317,37 @@ function userNames_(b) {
   return { ok: true, names: names };
 }
 function meOut_() {
-  var c = CUR_CTX_; if (!c) return { ok: true, name: CUR_ROLE_ === 'sec' ? (CUR_USER_ || '') : '', roleName: CUR_ROLE_ === 'sec' ? 'منشی' : 'دکتر', perms: CUR_ROLE_ === 'dr' ? Object.keys(PERM_LIST) : [], must: false };
-  return { ok: true, name: c.name, roleName: c.roleName, perms: Object.keys(c.perms), must: c.must };
+  var c = CUR_CTX_, perms = Object.keys(myPerms_());
+  if (!c) return { ok: true, name: CUR_ROLE_ === 'sec' ? (CUR_USER_ || '') : '', roleName: CUR_ROLE_ === 'sec' ? 'منشی' : CUR_ROLE_ === 'mgr' ? 'مدیر' : 'دکتر', perms: perms, must: false, id: myId_() };
+  return { ok: true, name: c.name, roleName: c.roleName, perms: perms, must: c.must, id: String(c.id) };
 }
 function userListOut_() {
   var all = usersAll_(), cache = CacheService.getScriptCache(), now = Date.now(), nameOf = {};
   all.r.forEach(function (r) { nameOf[r.key] = r.name; });
-  return { ok: true, perms: PERM_LIST, roles: all.r.map(function (r) { return { key: r.key, name: r.name, base: r.base, perms: String(r.perms || '').split(',').filter(Boolean), builtin: r.builtin === '1' }; }),
-    items: all.u.map(function (u) { var ex = {}; try { ex = JSON.parse(u.extra || '{}') || {}; } catch (e) {} var t = Number(cache.get('seen_' + hashId_(u.name)) || 0); return { id: u.id, name: u.name, role: u.role, roleName: nameOf[u.role] || u.role, active: u.active !== '0', must: u.must === '1', extra: ex, ago: t ? Math.max(0, Math.round((now - t) / 1000)) : -1 }; }) };
+  return { ok: true, perms: PERM_LIST, defs: permDefs_(), depts: all.d.map(function (d) { return { key: d.key, name: d.name, active: d.active !== '0' }; }),
+    roles: all.r.map(function (r) { return { key: r.key, name: r.name, base: r.base, all: r.perms === '*', perms: rolePerms_(r), builtin: r.builtin === '1' }; }),
+    items: all.u.map(function (u) { var ex = {}; try { ex = JSON.parse(u.extra || '{}') || {}; } catch (e) {} var cx = userCtx_(u.id); var t = Number(cache.get('seen_' + hashId_(u.name)) || 0); return { id: u.id, name: u.name, role: u.role, roleName: nameOf[u.role] || u.role, active: u.active !== '0', must: u.must === '1', extra: ex, deny: String(u.deny || '').split(',').filter(Boolean), perms: cx ? Object.keys(cx.perms) : [], ago: t ? Math.max(0, Math.round((now - t) / 1000)) : -1 }; }) };
 }
 function userSave_(b) {
   var v = b.v || {}, name = clip_(v.name, 40).trim(); if (!name) return { ok: false, err: 'bad' };
   var sh = hsheet_('Users', USERS_COLS), rows = readAll_(sh, USERS_COLS), all = usersAll_(), r = null, i;
   if (v.id) for (i = 0; i < rows.length; i++) if (String(rows[i].id) === String(v.id)) { r = rows[i]; break; }
   for (i = 0; i < rows.length; i++) if (rows[i] !== r && norm_(rows[i].name) === norm_(name)) return { ok: false, err: 'dup' };
-  if (!all.r.some(function (x) { return x.key === v.role; })) return { ok: false, err: 'bad' };
+  var role = all.r.filter(function (x) { return x.key === v.role; })[0]; if (!role) return { ok: false, err: 'bad' };
   var pass = String(v.pass || '');
-  if (!r) { if (pass.length < 4) return { ok: false, err: 'weakpass' }; r = { id: String(Date.now()).slice(-7) + rnd_(2).replace(/\D/g, '0').slice(0, 1), created: nowIso_(), active: '1' }; }
+  if (!r) { if (pass.length < 4) return { ok: false, err: 'weakpass' }; r = { id: String(Date.now()).slice(-7) + String(Math.floor(Math.random() * 10)), created: nowIso_(), active: '1' }; }
   if (CUR_CTX_ && String(CUR_CTX_.id) === String(r.id) && v.active === false) return { ok: false, err: 'self' };
   r.name = name; r.role = v.role; r.updated = nowIso_(); if (v.active === false) r.active = '0'; else if (v.active === true) r.active = '1';
-  var ex = {}; try { ex = JSON.parse(r.extra || '{}') || {}; } catch (e) {}
-  var inp = v.extra || {}, td = today_();
-  for (var p in PERM_LIST) if (p in inp) {
-    var d = inp[p];
-    if (d === null || d === false || d === '' || d === undefined) delete ex[p];
-    else if (Number(d) > 0) ex[p] = addDays_(td, Math.min(365, Math.round(Number(d))));
-    else if (Number(d) === 0) ex[p] = '';
+  if (v.perms) {   // تیک‌های همین فرد: تفاوت با نقش → مجوز اضافه (با مهلت) یا حذف‌شده
+    var known = {}; allPerms_().forEach(function (p) { known[p] = 1; });
+    var want = {}; (v.perms || []).forEach(function (p) { if (known[p]) want[p] = 1; });
+    var base = {}; rolePerms_(role).forEach(function (p) { base[p] = 1; });
+    var oldEx = {}; try { oldEx = JSON.parse(r.extra || '{}') || {}; } catch (e) {}
+    var ex = {}, deny = [], days = v.days || {}, td = today_();
+    Object.keys(want).forEach(function (p) { if (base[p]) return; var d = Number(days[p]); ex[p] = d > 0 ? addDays_(td, Math.min(365, Math.round(d))) : (p in oldEx && !(p in days) ? oldEx[p] : ''); });
+    Object.keys(base).forEach(function (p) { if (!want[p]) deny.push(p); });
+    r.extra = JSON.stringify(ex); r.deny = deny.join(',');
   }
-  r.extra = JSON.stringify(ex);
   if (pass) { if (pass.length < 4) return { ok: false, err: 'weakpass' }; pwSet_(r.id, pass); r.must = '1'; }
   writeRow_(sh, USERS_COLS, r, r._row || 0); usersDrop_();
   return userListOut_();
@@ -297,10 +356,21 @@ function roleSave_(b) {
   var v = b.v || {}, name = clip_(v.name, 40).trim(); if (!name) return { ok: false, err: 'bad' };
   var sh = hsheet_('Roles', ROLE_COLS); usersAll_(); var rows = readAll_(sh, ROLE_COLS), r = null, i;
   if (v.key) for (i = 0; i < rows.length; i++) if (rows[i].key === v.key) { r = rows[i]; break; }
-  if (r && r.builtin === '1') return { ok: false, err: 'builtin' };
+  if (r && r.builtin === '1' && (r.key === 'dr' || r.key === 'mgr')) return { ok: false, err: 'builtin' };
   if (!r) r = { key: 'r' + rnd_(5), builtin: '' };
-  r.name = name; r.base = v.base === 'sec' ? 'sec' : 'dr'; r.perms = (v.perms || []).filter(function (p) { return PERM_LIST[p]; }).join(',');
+  var known = {}; allPerms_().forEach(function (p) { known[p] = 1; });
+  r.name = r.builtin === '1' ? r.name : name; r.base = r.builtin === '1' ? r.base : (v.base === 'sec' ? 'sec' : 'dr'); r.perms = (v.perms || []).filter(function (p) { return known[p]; }).join(',');
   writeRow_(sh, ROLE_COLS, r, r._row || 0); usersDrop_();
+  return userListOut_();
+}
+function deptSave_(b) {
+  var v = b.v || {}, name = clip_(v.name, 40).trim(); if (!name) return { ok: false, err: 'bad' };
+  var sh = hsheet_('Depts', DEPT_COLS), rows = readAll_(sh, DEPT_COLS), r = null, i;
+  if (v.key) for (i = 0; i < rows.length; i++) if (rows[i].key === v.key) { r = rows[i]; break; }
+  for (i = 0; i < rows.length; i++) if (rows[i] !== r && norm_(rows[i].name) === norm_(name)) return { ok: false, err: 'dup' };
+  if (!r) r = { key: 'k' + rnd_(5).toLowerCase().replace(/[^a-z0-9]/g, 'x'), created: nowIso_(), active: '1' };
+  r.name = name; if (v.active === false) r.active = '0'; else if (v.active === true) r.active = '1';
+  writeRow_(sh, DEPT_COLS, r, r._row || 0); usersDrop_();
   return userListOut_();
 }
 function pwChange_(b) {
@@ -312,13 +382,80 @@ function pwChange_(b) {
   for (i = 0; i < rows.length; i++) if (String(rows[i].id) === String(c.id)) { rows[i].must = ''; rows[i].updated = nowIso_(); writeRow_(sh, USERS_COLS, rows[i], rows[i]._row); break; }
   usersDrop_(); return { ok: true };
 }
+function permFor_(a) { return ACT_PERM[a] || ''; }
 function authOk_(a, role0) {
-  var pa = permFor_(a), c = CUR_CTX_;
   if (!role0) return false;
-  if (a === 'me' || a === 'pwChange') return true;
-  if (!c) { if (pa === 'users') return role0 === 'dr'; return !((role0 === 'sec' && !SEC_OK[a]) || (role0 === 'mgr' && MGR_NO[a])); }
-  if (pa) return !!c.perms[pa];
-  return role0 === 'dr' || (role0 === 'sec' && !!SEC_OK[a]);
+  if (FREE_ACT[a]) return true;
+  if (!CUR_CTX_ && role0 === 'mgr' && MGR_NO[a]) return false;
+  var pa = ACT_PERM[a]; if (!pa) return !CUR_CTX_ ? role0 === 'dr' : CUR_CTX_.role === 'dr' || CUR_CTX_.role === 'mgr';
+  var pm = CUR_CTX_ ? CUR_CTX_.perms : null;
+  if (pm) return !!pm[pa];
+  var save = CUR_ROLE_; CUR_ROLE_ = role0; var ok = can_(pa); CUR_ROLE_ = save; return ok;
+}
+// ======================= ارجاع به بخش یا فرد (v38) =======================
+function refTargets_() {
+  var all = usersAll_(), baseOf = {}; all.r.forEach(function (r) { baseOf[r.key] = r.base; });
+  return { ok: true, depts: all.d.filter(function (d) { return d.active !== '0'; }).map(function (d) { return { key: d.key, name: d.name }; }), people: all.u.filter(function (u) { return u.active !== '0'; }).map(function (u) { return { id: String(u.id), name: u.name }; }) };
+}
+function refMine_(r) {   // آیا این ارجاع در صندوق من است؟
+  if (r.toId && String(r.toId) === myId_()) return true;
+  return !!(r.dept && can_('d_' + r.dept));
+}
+function refOut_(r, withHist) {
+  var o = { id: r.id, date: r.date, created: r.created, pkey: r.pkey, vid: r.vid, name: r.name, species: r.species, owner: r.owner, phone: r.phone, fno: r.fno, fromId: r.fromId, fromName: r.fromName, dept: r.dept, toId: r.toId, toName: r.toName, reason: r.reason, note: r.note, status: r.status, resultBy: r.resultBy, resultAt: r.resultAt, invoice: r.invoice };
+  try { o.services = JSON.parse(r.services || '[]'); } catch (e) { o.services = []; }
+  try { o.result = JSON.parse(r.result || '{}'); } catch (e2) { o.result = {}; }
+  if (withHist) o.hist = readAll_(hsheet_('Patients', PT_COLS), PT_COLS).filter(function (x) { return x.pkey === r.pkey && x.deleted !== '1'; }).sort(function (x, y) { return x.date < y.date ? 1 : -1; }).slice(0, 20).map(function (x) { return { date: x.date, reason: x.reason, note: x.note }; });
+  return o;
+}
+function refSave_(b) {
+  var v = b.v || {}, all = usersAll_();
+  var dept = v.dept ? all.d.filter(function (d) { return d.key === v.dept && d.active !== '0'; })[0] : null;
+  var to = v.toId ? all.u.filter(function (u) { return String(u.id) === String(v.toId) && u.active !== '0'; })[0] : null;
+  if (!dept && !to) return { ok: false, err: 'bad' };
+  if (!/^PT-[A-Z0-9]{5,10}$/.test(String(v.pkey || ''))) return { ok: false, err: 'bad' };
+  var services = (v.services || []).slice(0, 30).map(function (x) { return { name: clip_(x.name, 60), qty: Math.max(1, Math.min(99, num_(x.qty) || 1)) }; }).filter(function (x) { return x.name; });
+  var r = { id: 'R' + rnd_(7).toUpperCase(), created: nowIso_(), updated: nowIso_(), date: today_(), pkey: v.pkey, vid: clip_(v.vid, 20), name: clip_(v.name, 40), species: clip_(v.species, 20), owner: clip_(v.owner, 40), phone: String(v.phone || '').replace(/[^0-9+]/g, '').slice(0, 16), fno: clip_(v.fno, 20),
+    fromId: myId_(), fromName: myName_(), dept: dept ? dept.key : '', toId: to ? String(to.id) : '', toName: to ? to.name : (dept ? dept.name : ''), reason: clip_(v.reason, 120), note: clip_(v.note, 600), services: JSON.stringify(services), status: 'open', result: '', resultBy: '', resultAt: '', invoice: '' };
+  writeRow_(hsheet_('Refs', REF_COLS), REF_COLS, r, 0);
+  return { ok: true, item: refOut_(r, false) };
+}
+function refList_(b) {
+  var rows = readAll_(hsheet_('Refs', REF_COLS), REF_COLS).filter(function (r) { return r.status !== 'cancel'; }), scope = b.scope || 'inbox', me = myId_();
+  if (scope === 'inbox') rows = rows.filter(refMine_);
+  else if (scope === 'sent') rows = rows.filter(function (r) { return r.fromId === me || can_('users'); });
+  else if (scope === 'pkey') { if (!can_('patients') && !can_('clinical')) return { ok: false, err: 'auth' }; rows = rows.filter(function (r) { return r.pkey === String(b.pkey || ''); }); }
+  rows.sort(function (x, y) { return (x.status === 'open') !== (y.status === 'open') ? (x.status === 'open' ? -1 : 1) : (x.created < y.created ? 1 : -1); });
+  rows = rows.slice(0, 200);
+  return { ok: true, items: rows.map(function (r) { var mine = refMine_(r); return refOut_(r, mine && b.id === r.id && (can_('dh_' + r.dept) || can_('clinical'))); }) };
+}
+function refDone_(b) {   // گیرندهٔ ارجاع: شرح + هزینه ← افزودن به فاکتور همان مراجعه
+  var sh = hsheet_('Refs', REF_COLS), rows = readAll_(sh, REF_COLS), r = null, i;
+  for (i = 0; i < rows.length; i++) if (rows[i].id === String(b.id || '')) { r = rows[i]; break; }
+  if (!r) return { ok: false, err: 'notfound' }; if (!refMine_(r)) return { ok: false, err: 'auth' }; if (r.status !== 'open') return { ok: false, err: 'bad' };
+  var pr = {}; readAll_(svSheet_(), SV_COLS).forEach(function (q) { if (q.name) pr[q.name] = num_(q.price); });   // قیمت از تعرفه، نه از دستگاه کاربر
+  var v = b.v || {}, lines = (v.items || []).slice(0, 30).map(function (x) { var n = clip_(x.name, 60); return { name: n, qty: Math.max(1, Math.min(99, num_(x.qty) || 1)), price: n in pr ? pr[n] : num_(x.price) }; }).filter(function (x) { return x.name; });
+  var res = { text: clip_(v.text, 2000), fields: v.fields && typeof v.fields === 'object' ? v.fields : {} };
+  if (lines.length) {
+    var ish = hsheet_('Invoices', INV_COLS), invs = readAll_(ish, INV_COLS), ex = null;
+    if (r.vid) for (i = 0; i < invs.length; i++) if (invs[i].vid === r.vid && invs[i].status !== 'void') { ex = invs[i]; break; }
+    var items = []; try { items = ex ? JSON.parse(ex.items || '[]') : []; } catch (e) {}
+    lines.forEach(function (l) { var hit = items.filter(function (x) { return x.name === l.name && x.price === l.price; })[0]; if (hit) hit.qty += l.qty; else items.push(l); });
+    var save = CUR_ROLE_; CUR_ROLE_ = 'dr';
+    var out = invSave_({ v: { id: ex ? ex.id : '', vid: r.vid, pkey: r.pkey, name: r.name, owner: r.owner, phone: r.phone, date: ex ? ex.date : today_(), items: items, disc: ex ? num_(ex.disc) : 0, tax: ex ? (num_(ex.tax) > 0 ? 1 : 0) : 0, note: ex ? ex.note : '' } });
+    CUR_ROLE_ = save; if (!out.ok) return out; r.invoice = out.item.id;
+  }
+  r.result = JSON.stringify(res); r.resultBy = myName_(); r.resultAt = nowIso_(); r.status = 'done'; r.updated = nowIso_();
+  writeRow_(sh, REF_COLS, r, r._row);
+  return { ok: true, item: refOut_(r, false) };
+}
+function refSet_(b) {   // لغو ارجاع: فرستنده یا مدیر
+  var sh = hsheet_('Refs', REF_COLS), rows = readAll_(sh, REF_COLS), i;
+  for (i = 0; i < rows.length; i++) if (rows[i].id === String(b.id || '')) {
+    var r = rows[i]; if (r.fromId !== myId_() && !can_('users')) return { ok: false, err: 'auth' }; if (r.status !== 'open') return { ok: false, err: 'bad' };
+    r.status = 'cancel'; r.updated = nowIso_(); writeRow_(sh, REF_COLS, r, r._row); return { ok: true };
+  }
+  return { ok: false, err: 'notfound' };
 }
 
 // نقش از روی توکن: 'dr' (دکتر) | 'sec' (منشی) | ''
@@ -372,13 +509,13 @@ function cleanRec_(b, code, dr) {
 
 // ---- کش خواندن‌ها (۲۵ ثانیه) با ابطال خودکار هر بار که چیزی نوشته می‌شود ----
 var CACHEABLE_ = { svcList: 1, invList: 1, qList: 1, patList: 1, todayList: 1, apList: 1, todayBundle: 1 };
-var NOBUMP_ = { me: 1, userNames: 1, secNames: 1, userList: 1, search: 1, get: 1, repList: 1, lookup: 1, secUsers: 1, adoptAdmin: 1, petReqList: 1, touch: 1, verifyCode: 1, verifyPet: 1 };
+var NOBUMP_ = { refSvc: 1, refList: 1, refTargets: 1, deptList: 1, me: 1, userNames: 1, secNames: 1, userList: 1, search: 1, get: 1, repList: 1, lookup: 1, secUsers: 1, adoptAdmin: 1, petReqList: 1, touch: 1, verifyCode: 1, verifyPet: 1 };
 function health_(b) {
   var a = String(b.a || ''), cache = null, key = ''; CUR_CTX_ = null; var role = (a === 'drLogin' || a === 'userNames' || a === 'secNames') ? '' : roleOf_(b.t);
   CUR_USER_ = role ? userOf_(b.t) : '';
   if (role) { try { cache = CacheService.getScriptCache(); if (CUR_USER_) cache.put('seen_' + hashId_(CUR_USER_), String(Date.now()), 21600); } catch (e0) { cache = null; } }
   if (cache && CACHEABLE_[a] && authOk_(a, role)) {
-    try { key = 'c|' + (cache.get('ver') || '0') + '|' + a + '|' + role + '|' + String(b.pkey || '') + '|' + String(b.from || ''); var hit = cache.get(key); if (hit) return JSON.parse(hit); } catch (e1) { key = ''; }
+    try { key = 'c|' + (cache.get('ver') || '0') + '|' + a + '|' + role + '|' + (CUR_CTX_ ? 'u' + CUR_CTX_.id : '') + '|' + String(b.pkey || '') + '|' + String(b.from || ''); var hit = cache.get(key); if (hit) return JSON.parse(hit); } catch (e1) { key = ''; }
   }
   var out = healthRaw_(b);
   try {
@@ -396,7 +533,7 @@ function secUsersOut_() {
 }
 function todayBundle_(b, role) {
   var out = { ok: true, tl: todayList_(), ap: apList_(), q: qList_(), inv: invList_({}) };
-  if (role === 'dr' || role === 'mgr') out.pt = patList_();
+  if (can_('patients')) { out.pt = patList_(); if (!can_('clinical')) out.pt.items.forEach(function (x) { x.note = ''; }); }
   return out;
 }
 function healthRaw_(b) {
@@ -417,11 +554,11 @@ function healthRaw_(b) {
   if (a === 'verifyPublic') return verifyPublic_(b);
   // ---- دکتر ----
   CUR_CTX_ = null; var role0 = roleOf_(b.t); if (!authOk_(a, role0)) return { ok: false, err: 'auth' };
-  if (role0 === 'sec' && a === 'patSave' && b.v) { b.v.note = ''; b.v.follow = ''; }   // منشی یادداشت درمان و پیگیری ثبت نمی‌کند
   b.role = role0; CUR_ROLE_ = role0;
+  if (!can_('clinical') && a === 'patSave' && b.v) { b.v.note = ''; b.v.follow = ''; }   // منشی یادداشت درمان و پیگیری ثبت نمی‌کند
   var lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
-    if (role0 === 'sec' && a === 'patList') { var pl = patList_(); pl.items.forEach(function (x) { x.note = ''; }); return pl; }
+    if (!can_('clinical') && a === 'patList') { var pl = patList_(); pl.items.forEach(function (x) { x.note = ''; }); return pl; }
     if (a === 'search') return search_(b);
     if (a === 'get') { var q = findPet_(b.code); if (!q || q.deleted) return { ok: false, err: 'notfound' }; return { ok: true, pet: petOut_(q, true), recs: recsOf_(q.code).map(recOut_) }; }
     if (a === 'savePet') return savePet_(b);
@@ -465,6 +602,14 @@ function healthRaw_(b) {
     if (a === 'userList') return userListOut_();
     if (a === 'userSave') return userSave_(b);
     if (a === 'roleSave') return roleSave_(b);
+    if (a === 'deptSave') return deptSave_(b);
+    if (a === 'deptList') return { ok: true, depts: deptsAll_().filter(function (d) { return d.active !== '0'; }) };
+    if (a === 'refTargets') return refTargets_();
+    if (a === 'refSvc') return { ok: true, items: readAll_(svSheet_(), SV_COLS).filter(function (r) { return r.name && r.active !== '0'; }).map(function (r) { return { name: r.name, price: num_(r.price) }; }) };
+    if (a === 'refSave') return refSave_(b);
+    if (a === 'refList') return refList_(b);
+    if (a === 'refDone') return refDone_(b);
+    if (a === 'refSet') return refSet_(b);
     if (a === 'qAdd') return qAdd_(b, role0);
     if (a === 'qSet') return qSet_(b);
   } finally { lock.releaseLock(); }
@@ -485,7 +630,7 @@ function drLogin_(b) {
   cache.remove('drfails');
   try { writeRow_(hsheet_('Activity', ACT_COLS), ACT_COLS, { day: today_(), time: Utilities.formatDate(new Date(), CFG.tz, 'HH:mm'), kind: 'login', ref: uname || role, name: uname || role }, 0); } catch (e) {}
   if (login) return { ok: true, role: role, user: uname, roleName: login.ctx.roleName, perms: Object.keys(login.ctx.perms), must: login.ctx.must, t: mkUserToken_(b.rem ? 30 : 0, login.ctx.id) };
-  return { ok: true, role: role, user: uname, roleName: role === 'dr' ? 'دکتر' : role === 'sec' ? 'منشی' : 'مدیر', perms: role === 'dr' ? Object.keys(PERM_LIST) : [], must: false, t: mkToken_(b.rem ? 30 : 0, role, uid) };   // «مرا به خاطر بسپار» = ۳۰ روز
+  return { ok: true, role: role, user: uname, roleName: role === 'dr' ? 'دکتر' : role === 'sec' ? 'منشی' : 'مدیر', perms: legacyPerms_(role), must: false, t: mkToken_(b.rem ? 30 : 0, role, uid) };   // «مرا به خاطر بسپار» = ۳۰ روز
 }
 
 function search_(b) {
@@ -608,7 +753,7 @@ function doGet(e) {
   }
   if (p.action === 'spin') return json_(spin_(p));
   if (p.action === 'verify') return verifyPage_(p);
-  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v37-users' });
+  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v38-perms' });
 }
 
 // ======================= چرخ هدیه =======================
@@ -1016,7 +1161,7 @@ function num_(v) { return Number(String(v === undefined || v === null ? '' : v).
 function svcList_() {
   var rows = readAll_(svSheet_(), SV_COLS).filter(function (r) { return r.name; });
   rows.sort(function (x, y) { return num_(x.sort) - num_(y.sort); });
-  return { ok: true, items: rows.map(function (r) { var o = { id: r.id, name: r.name, price: num_(r.price), active: r.active !== '0' ? 1 : 0, sort: num_(r.sort) }; if (CUR_ROLE_ !== 'sec') { o.cost = num_(r.cost); o.pct = r.pct === '' || r.pct == null ? '' : num_(r.pct); } return o; }), defPct: CUR_ROLE_ === 'sec' ? undefined : defPct_() };
+  return { ok: true, items: rows.map(function (r) { var o = { id: r.id, name: r.name, price: num_(r.price), active: r.active !== '0' ? 1 : 0, sort: num_(r.sort) }; if (can_('rep_dr') || can_('tariff')) { o.cost = num_(r.cost); o.pct = r.pct === '' || r.pct == null ? '' : num_(r.pct); } return o; }), defPct: (can_('rep_dr') || can_('tariff')) ? defPct_() : undefined };
 }
 function svcSave_(b) {   // فقط دکتر: کل فهرست تعرفه‌ها
   if (b.defPct != null && b.defPct !== '') PropertiesService.getScriptProperties().setProperty('DR_PCT', String(Math.max(0, Math.min(100, num_(b.defPct)))));
@@ -1032,7 +1177,7 @@ function svcSave_(b) {   // فقط دکتر: کل فهرست تعرفه‌ها
   rows.forEach(function (r) { if (!seen[r.id] && r.active !== '0') { r.active = '0'; r.updated = nowIso_(); writeRow_(sh, SV_COLS, r, r._row); } });   // حذف = غیرفعال
   return svcList_();
 }
-function invOut_(r) { var items = []; try { items = JSON.parse(r.items || '[]'); } catch (e) {} if (CUR_ROLE_ === 'sec') items = items.map(function (x) { var o = {}; for (var k in x) if (k !== 'cost' && k !== 'pct') o[k] = x[k]; return o; });
+function invOut_(r) { var items = []; try { items = JSON.parse(r.items || '[]'); } catch (e) {} if (!can_('rep_dr')) items = items.map(function (x) { var o = {}; for (var k in x) if (k !== 'cost' && k !== 'pct') o[k] = x[k]; return o; });
   return { id: r.id, date: r.date, pkey: r.pkey, vid: r.vid, name: r.name, owner: r.owner, phone: r.phone, items: items, sub: num_(r.sub), disc: num_(r.disc), total: num_(r.total), status: r.status, paid: num_(r.paid), method: r.method, paidAt: r.paidAt, note: r.note, tax: num_(r.tax), payBy: r.payBy || '' }; }
 function invSave_(b) {   // فقط دکتر: صدور/ویرایش فاکتور یک مراجعه
   var sh = hsheet_('Invoices', INV_COLS), rows = readAll_(sh, INV_COLS), v = b.v || {}, r = null, i;

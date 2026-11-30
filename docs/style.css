@@ -2669,7 +2669,7 @@ html.hb-mnuopen body { overflow: hidden; }
 .hb-mis { min-height: 40px; font-size: 14px; font-weight: 600; background: #fff; } .hb-mi.on { background: #1f5aa6; color: #fff; border-color: #1f5aa6; } .hb-mg .hb-arw { font-size: 13px; }
 /* صفحهٔ اول: فقط مراجعین؛ بقیهٔ بخش‌ها از منوی ☰ */
 html .hb-drnav [data-hb-grp="book"], html .hb-drnav [data-hb-grp="more"],
-html .hb-drnav [data-hb-dtab="list"], html .hb-drnav [data-hb-dtab="req"], html .hb-drnav [data-hb-dtab="code"], html .hb-drnav [data-hb-dtab="adopt"], html .hb-drnav [data-hb-dtab="svc"], html .hb-drnav [data-hb-dtab="rep"], html .hb-drnav [data-hb-dtab="new"] { display: none !important; }
+html .hb-drnav [data-hb-dtab="list"], html .hb-drnav [data-hb-dtab="req"], html .hb-drnav [data-hb-dtab="code"], html .hb-drnav [data-hb-dtab="adopt"], html .hb-drnav [data-hb-dtab="svc"], html .hb-drnav [data-hb-dtab="rep"], html .hb-drnav [data-hb-dtab="new"], html .hb-drnav [data-hb-dtab="refs"] { display: none !important; }
 /* دکمه‌های امروز/همه بیماران/نوبت‌ها فقط داخل بخش مراجعین */
 [data-dview]:not([data-dview="today"]):not([data-dview="pt"]):not([data-dview="appt"]) .hb-navpanel { display: none !important; }
 /* منو: لمس بیرون روی iOS و وسط‌چین‌بودن ✕ */
@@ -2811,3 +2811,19 @@ select[data-hb-user] { display: block; width: 100%; min-height: 58px; padding: 0
 .hb-usex { display: grid; gap: 6px; background: #f3f8ff; border-radius: 10px; padding: 10px; } .hb-usex small { color: #5b6b80; font-weight: 400; } .hb-usxr { display: flex; align-items: center; gap: 8px; } .hb-usxr label { flex: 1; display: flex !important; align-items: center; gap: 6px; } .hb-usxr input[type="text"] { width: 70px; flex: none; min-height: 38px; } .hb-usxr input[type="checkbox"] { width: 20px; height: 20px; }
 .hb-askb { display: flex; gap: 10px; } .hb-askb .btn { flex: 1; min-height: 46px; margin: 0; }
 [data-hb-npm] .hb-bnbox input { margin: 4px 0; }
+/* v38 ارجاع‌ها */
+html.hb-dr [data-dview="refs"] .hb-refbox { display: block; }
+html.hb-dr [data-dview]:not([data-dview="refs"]) .hb-refbox, .hb-refbox:empty { display: none !important; }
+html.hb-dr [data-dview="refs"] [data-hb-searchbox], html.hb-dr [data-dview="refs"] [data-hb-verifybox], html.hb-dr [data-dview="refs"] [data-hb-petform], html.hb-dr [data-dview="refs"] [data-hb-main] { display: none !important; }
+.hb-refc span { display: flex; flex-direction: column; text-align: right; } .hb-refc small, .hb-refc em small { color: #667; font-size: 12px; font-style: normal; display: block; }
+.hb-refc em { text-align: left; }
+.hb-refkv > div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px dashed #e1e6ee; } .hb-refkv span { color: #667; }
+.hb-refnote { white-space: pre-wrap; background: #f6f8fb; border: 1px solid #e1e6ee; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+.hb-refh { border-right: 3px solid #cfd8e6; padding: 4px 8px; margin: 6px 0; } .hb-refh p { margin: 4px 0 0; white-space: pre-wrap; color: #445; }
+.hb-refl { display: flex; gap: 6px; align-items: center; margin: 6px 0; } .hb-refl select { flex: 1 1 auto; min-width: 0; min-height: 42px; } .hb-refl input { width: 56px; min-height: 42px; text-align: center; }
+.hb-refform textarea, .hb-usf textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.hb-refbw { margin: 10px 0 4px; }
+.hb-refn { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #d32f2f; color: #fff; font-size: 11px; line-height: 18px; text-align: center; margin-right: 4px; }
+.hb-refn[hidden] { display: none !important; }
+.hb-usgrp { margin: 8px 0 4px; font-weight: 700; color: #345; font-size: 13px; }
+.hb-usxr small.hb-usrole { color: #2e7d32; }
