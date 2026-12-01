@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>نتیجهٔ آزمایش | دکتر نیلوفر مساوات</title>
-<link rel="stylesheet" href="style.css?v=20261201084324">
+<link rel="stylesheet" href="style.css?v=20261201091714">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -51,7 +51,7 @@
     window[name] = fin; sc.onerror = function () { fin({ ok: false, err: "net" }); };
     sc.src = API + "?cb=" + name + "&d=" + encodeURIComponent(JSON.stringify(body)); document.body.appendChild(sc);
   }
-  function outOf(v, lo, hi) { var x = Number(String(v).replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; })); if (isNaN(x) || v === "") return 0; if (lo !== "" && lo != null && x < Number(lo)) return -1; if (hi !== "" && hi != null && x > Number(hi)) return 1; return 0; }
+  function outOf(v, lo, hi) { var mb = /\(\s*([\d.]+)\s*\)/.exec(String(v)); if (mb) v = mb[1]; var x = Number(String(v).replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; })); if (isNaN(x) || v === "") return 0; if (lo !== "" && lo != null && x < Number(lo)) return -1; if (hi !== "" && hi != null && x > Number(hi)) return 1; return 0; }
   var key = q.r ? { r: q.r, k: q.k } : { p: q.p, k: q.k };
   if (!q.k || (!q.r && !q.p)) { out.innerHTML = '<p class="rs-msg">لینک کامل نیست. لطفاً همان لینکی را که کلینیک فرستاده باز کنید.</p>'; return; }
   call({ a: "resultPublic", r: q.r, p: q.p, k: q.k }, function (j) {

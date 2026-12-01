@@ -2939,8 +2939,7 @@ html .hb-drnav [data-hb-dtab="msgs"] { display: none !important; }
 .hb-mcnew { display: flex; gap: 6px; margin: 10px 0; } .hb-mcnew select { flex: 1 1 auto; min-width: 0; min-height: 44px; }
 .hb-aud { border-bottom: 1px dashed #d7e0ec; padding: 6px 2px; font-size: 13.5px; }
 
-.hb-rfr { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.hb-rfr input[type=text] { width: 56px; text-align: center; padding: 6px; }
+.hb-rfq { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
 
 .hb-fold { margin: 10px 0; border: 1px solid var(--line, #d7dfea); border-radius: 12px; padding: 0 12px; }
 .hb-fold > summary { cursor: pointer; font-weight: 700; padding: 12px 0; list-style: none; }
@@ -2948,3 +2947,11 @@ html .hb-drnav [data-hb-dtab="msgs"] { display: none !important; }
 .hb-fold > summary::after { content: " ▾"; }
 .hb-fold[open] > summary::after { content: " ▴"; }
 .hb-fold[open] { padding-bottom: 8px; }
+
+.hb-rftabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.hb-rfab { min-width: 52px; color: #1f5fbf; font-weight: 700; direction: ltr; }
+.hb-rfm { display: block; margin: 10px 0; }
+.hb-rfm textarea { width: 100%; }
+.hb-scrl { max-height: 170px; overflow-y: auto; padding-bottom: 6px; }
+.hb-more .hb-refkv { margin-top: 4px; }
+.hb-rsec td { background: #eaf1fb; font-weight: 800; text-align: center; }
