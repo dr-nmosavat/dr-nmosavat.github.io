@@ -2938,3 +2938,6 @@ html .hb-drnav [data-hb-dtab="msgs"] { display: none !important; }
 .hb-mc1 { display: flex; gap: 8px; align-items: center; } .hb-mc1 input[type=text] { flex: 1 1 auto; min-width: 0; } .hb-mc2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
 .hb-mcnew { display: flex; gap: 6px; margin: 10px 0; } .hb-mcnew select { flex: 1 1 auto; min-width: 0; min-height: 44px; }
 .hb-aud { border-bottom: 1px dashed #d7e0ec; padding: 6px 2px; font-size: 13.5px; }
+
+.hb-rfr { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hb-rfr input[type=text] { width: 56px; text-align: center; padding: 6px; }

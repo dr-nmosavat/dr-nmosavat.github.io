@@ -3474,8 +3474,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     m.innerHTML = '<div class="hb-usbox"><div class="hb-ush"><b>📤 ارجاع ' + esc(r.name) + '</b><button type="button" class="hb-mx" data-hb-rfx aria-label="بستن">✕</button></div><div class="hb-usf" data-hb-rfbody><p class="hb-qmsg">در حال بارگذاری…</p></div></div>';
     document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen");
     m._r = r; m._vid = vid;
-    Promise.all([refTg ? Promise.resolve(refTg) : api({ a: "refTargets", t: tokGet() }), api({ a: "cfgGet", t: tokGet() })]).then(function (a) {
-      var b = m.querySelector("[data-hb-rfbody]"); if (!b) return; var tg = a[0];
+    Promise.all([refTg ? Promise.resolve(refTg) : api({ a: "refTargets", t: tokGet() }), api({ a: "cfgGet", t: tokGet() }), refSvcGet()]).then(function (a) {
+      var b = m.querySelector("[data-hb-rfbody]"); if (!b) return; var tg = a[0]; m._sv = a[2] || [];
       if (!tg.ok) { b.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(tg.err)) + "</p>"; return; } refTg = tg;
       m._rs = (a[1] && a[1].ok && a[1].cfg && a[1].cfg.ref_reasons) || {};
       var opts = tg.depts.map(function (d) { return '<option value="d:' + esc(d.key) + '">' + esc((deptIcon(d.name)) + " " + d.name) + "</option>"; }).join("");
@@ -3485,8 +3485,9 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     });
   }
   function rfReasons(m) {
-    var bx = m.querySelector("[data-hb-rfrs]"), v = m.querySelector("[data-hb-rfto]").value.slice(2), l = (m._rs && m._rs[v]) || [];
-    bx.innerHTML = l.length ? '<b class="hb-mut">دلیل ارجاع (می‌توانید چند مورد انتخاب کنید)</b><div class="hb-rfck">' + l.map(function (x, i) { return '<label class="hb-usck"><input type="checkbox" data-hb-rfrk="' + i + '" value="' + esc(x) + '"> ' + esc(x) + "</label>"; }).join("") + "</div>" : "";
+    var bx = m.querySelector("[data-hb-rfrs]"), v = m.querySelector("[data-hb-rfto]").value.slice(2), l = (m._rs && m._rs[v]) || [], sv = (m._sv || []).filter(function (x) { return x.grp === v; });
+    bx.innerHTML = (sv.length ? '<b class="hb-mut">کار درخواستی از این بخش (از تعرفه؛ هر کدام را تیک بزنید و تعداد بنویسید)</b><div class="hb-rfck">' + sv.map(function (x, i) { return '<div class="hb-rfr"><label class="hb-usck"><input type="checkbox" data-hb-rfrk="s' + i + '" data-sv="1" value="' + esc(x.name) + '" data-p="' + (x.price || 0) + '"> ' + esc(x.name) + '</label><input type="text" inputmode="numeric" dir="ltr" maxlength="2" value="1" data-hb-rfq2="s' + i + '" aria-label="تعداد"></div>'; }).join("") + "</div>" : "")
+      + (l.length ? '<b class="hb-mut">موارد دیگر</b><div class="hb-rfck">' + l.map(function (x, i) { return '<label class="hb-usck"><input type="checkbox" data-hb-rfrk="' + i + '" value="' + esc(x) + '"> ' + esc(x) + "</label>"; }).join("") + "</div>" : "");
   }
   function refLines(c) { var o = []; [].forEach.call(c.querySelectorAll(".hb-refl"), function (l) { var s = l.querySelector("[data-hb-rfsv]"); if (!s.value) return; var op = s.options[s.selectedIndex]; o.push({ name: s.value, qty: Number(faDigits(l.querySelector("[data-hb-rfq]").value).replace(/\D/g, "")) || 1, price: Number(op.getAttribute("data-p")) || 0 }); }); return o; }
   function refClose() { var m = document.querySelector("[data-hb-rfm]"); if (m) m.remove(); document.documentElement.classList.remove("hb-mnuopen"); }
@@ -3503,10 +3504,10 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var m = t.closest("[data-hb-rfm]");
     if (m && (t.closest("[data-hb-rfx]") || t === m)) { refClose(); return; }
     if (m && t.closest("[data-hb-rfsave]")) {
-      var er = m.querySelector("[data-hb-rferr]"), to = m.querySelector("[data-hb-rfto]").value, r = m._r, picked = [].map.call(m.querySelectorAll("[data-hb-rfrk]:checked"), function (c) { return c.value; }), nt = m.querySelector("[data-hb-rfnote]").value.trim(), rs = picked.join("، ");
+      var er = m.querySelector("[data-hb-rferr]"), to = m.querySelector("[data-hb-rfto]").value, r = m._r, svs = [], picked = [].map.call(m.querySelectorAll("[data-hb-rfrk]:checked"), function (c) { var q2 = 1; if (c.getAttribute("data-sv")) { var qi = m.querySelector('[data-hb-rfq2="' + c.getAttribute("data-hb-rfrk") + '"]'); q2 = Math.max(1, Math.min(99, Number(faDigits(qi.value).replace(/\D/g, "")) || 1)); svs.push({ name: c.value, qty: q2, price: Number(c.getAttribute("data-p")) || 0 }); } return c.value + (q2 > 1 ? " ×" + toolFa(q2) : ""); }), nt = m.querySelector("[data-hb-rfnote]").value.trim(), rs = picked.join("، ");
       if (!to) { er.textContent = "بخش را انتخاب کنید."; er.hidden = false; return; } if (!rs && !nt) { er.textContent = "یک دلیل انتخاب کنید یا شرح بنویسید."; er.hidden = false; return; }
       var nfull = nt; if (rs.length > 120) { nfull = rs + (nt ? "\n" + nt : ""); rs = picked[0] + " و ..."; } if (!rs) rs = nt.slice(0, 100);
-      var v = { pkey: r.pkey, vid: m._vid, name: r.name, species: r.species, owner: ((r.otitle || "") + " " + (r.owner || "")).trim(), phone: r.phone, fno: r.fno, reason: rs, note: nfull, services: [] };
+      var v = { pkey: r.pkey, vid: m._vid, name: r.name, species: r.species, owner: ((r.otitle || "") + " " + (r.owner || "")).trim(), phone: r.phone, fno: r.fno, reason: rs, note: nfull, services: svs };
       if (to.charAt(0) === "d") v.dept = to.slice(2); else v.toId = to.slice(2);
       t.closest("[data-hb-rfsave]").disabled = true;
       api({ a: "refSave", t: tokGet(), v: v }).then(function (j) { if (!j.ok) { t.closest("[data-hb-rfsave]").disabled = false; er.textContent = errMsg(j.err); er.hidden = false; return; } refClose(); toast("✅ ارجاع به " + j.item.toName + " فرستاده شد."); });
