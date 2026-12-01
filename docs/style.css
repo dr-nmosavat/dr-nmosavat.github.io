@@ -3057,3 +3057,7 @@ body.hb-hdrhidden .hb-drbar.hb-titlebar { top: 0; }
 .hb-usbtns { flex-wrap: wrap; } .hb-usbtns .btn { flex: 1 1 42%; }
 .hb-svfl { direction: rtl; margin: 6px 0 10px; } .hb-svfl .btn { min-width: 0; }
 .hb-svc2[hidden] { display: none !important; }
+@media (min-width: 640px) {
+  .hb-rftabs:not(.hb-svfl) { flex-wrap: nowrap; overflow-x: auto; gap: 8px; }
+  .hb-rftabs:not(.hb-svfl) .btn { flex: 1 1 0; min-width: 0; padding: 10px 8px; font-size: 14px; white-space: nowrap; }
+}
