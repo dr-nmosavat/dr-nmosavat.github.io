@@ -3002,3 +3002,10 @@ html .hb-drnav [data-hb-dtab="msgs"] { display: none !important; }
 .hb-tdyb { background: #fff3c4; color: #7a5a00; border-radius: 999px; padding: 2px 9px; font-size: 12.5px; font-weight: 700; }
 .hb-tdyel { background: #fff9e0 !important; border-color: #e8c95a !important; }
 .hb-tdrdn { color: #2e7d32; font-size: 12px; }
+
+html.hb-dr [data-dview="mine"] .hb-minebox { display: block; }
+html.hb-dr [data-dview]:not([data-dview="mine"]) .hb-minebox, .hb-minebox:empty { display: none !important; }
+html.hb-dr [data-dview="mine"] [data-hb-searchbox], html.hb-dr [data-dview="mine"] [data-hb-verifybox], html.hb-dr [data-dview="mine"] [data-hb-petform], html.hb-dr [data-dview="mine"] [data-hb-main] { display: none !important; }
+html .hb-drnav [data-hb-dtab="mine"] { display: none !important; }
+.hb-mnit { margin: 6px 0; } .hb-mnd { padding: 6px 10px 10px; border: 1px solid #e1e6ee; border-top: 0; border-radius: 0 0 10px 10px; background: #fff; }
+[data-hb-mnq] { width: 100%; box-sizing: border-box; min-height: 42px; margin: 6px 0; }
