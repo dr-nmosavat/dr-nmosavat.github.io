@@ -1530,6 +1530,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     function closeM() { var m = document.querySelector("[data-hb-mnu]"); if (m) m.remove(); document.documentElement.classList.remove("hb-mnuopen"); }
     // ---- پنل مدیریت کاربران ----
     var US = null;
+    function usFix(j) { if (j && Array.isArray(j.roles)) { var seen = {}; j.roles = j.roles.filter(function (r) { var k = r.key || r.name; if (seen[k]) return false; seen[k] = 1; return true; }); } return j; }
     function usBody() { return document.querySelector("[data-hb-usbody]"); }
     function usersPanel() {
       var m = document.createElement("div"); m.className = "hb-bnm hb-usm"; m.setAttribute("data-hb-usm", "");
@@ -1537,7 +1538,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen"); usLoad();
     }
     function usClose() { var m = document.querySelector("[data-hb-usm]"); if (m) m.remove(); document.documentElement.classList.remove("hb-mnuopen"); }
-    function usLoad() { api({ a: "userList", t: tokGet() }).then(function (j) { var b = usBody(); if (!b) return; if (!j.ok) { b.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"; return; } US = j; usList(); if (!usSynced) { usSynced = true; usPermSync(function (ch) { if (ch) usLoad(); }); } }); }
+    function usLoad() { api({ a: "userList", t: tokGet() }).then(function (j) { var b = usBody(); if (!b) return; if (!j.ok) { b.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"; return; } US = usFix(j); usList(); if (!usSynced) { usSynced = true; usPermSync(function (ch) { if (ch) usLoad(); }); } }); }
     function usAgo(u) { return u.ago < 0 ? "هنوز وارد نشده" : u.ago <= 300 ? "🟢 آنلاین" : u.ago < 3600 ? toolFa(Math.round(u.ago / 60)) + " دقیقه پیش" : u.ago < 86400 ? toolFa(Math.round(u.ago / 3600)) + " ساعت پیش" : toolFa(Math.round(u.ago / 86400)) + " روز پیش"; }
     function usLegacy() {
       var el = document.querySelector("[data-hb-uslegacy]"); if (!el) return;
@@ -1697,7 +1698,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         var f3 = t.closest("[data-hb-dpk]"), er3 = f3.querySelector("[data-hb-userr]"), dv = { key: f3.getAttribute("data-hb-dpk"), name: f3.querySelector("[data-hb-dpname]").value.trim() }, da = f3.querySelector("[data-hb-dpact]"), tp = f3.querySelector("[data-hb-dptype]").value, lk = f3.querySelector("[data-hb-dplink]").value;
         if (!dv.name) { er3.textContent = "نام بخش را بنویسید."; er3.hidden = false; return; } if (da) dv.active = da.checked;
         dv.type = tp === "care" ? "care" : "para"; dv.kind = tp === "auto" ? "" : tp; dv.link = lk === "1" ? true : lk === "0" ? false : ""; dv.icon = f3.querySelector("[data-hb-dpicon]").value.trim(); dv.sort = faDigits(f3.querySelector("[data-hb-dpsort]").value) || 0;
-        api({ a: "deptSave", t: tokGet(), v: dv }).then(function (j) { if (!j.ok) { er3.textContent = US_ERR[j.err] || errMsg(j.err); er3.hidden = false; return; } US = j; var dk = ((j.depts || []).filter(function (d) { return norm1(d.name) === norm1(dv.name); })[0] || {}).key || dv.key, ta = f3.querySelector("[data-hb-dprs]"); if (ta && dk) { var lst = ta.value.split(/\n/).map(function (x) { return x.trim().slice(0, 60); }).filter(Boolean).slice(0, 40); api({ a: "cfgGet", t: tokGet() }).then(function (g) { var rr = Object.assign({}, (g.cfg && g.cfg.ref_reasons) || {}); if (lst.length) rr[dk] = lst; else delete rr[dk]; return api({ a: "cfgSet", t: tokGet(), key: "ref_reasons", val: rr }); }).then(function (k) { if (k && k.ok) US.refRs = (k.cfg || {}).ref_reasons || {}; }); } usSynced = false; usList(); usPermSync(function (ch) { if (ch) usLoad(); }); try { deptSync(j.depts || []); } catch (x) {} toast(dv.key ? "✅ بخش با موفقیت ذخیره شد." : "✅ بخش با موفقیت ساخته شد."); });
+        api({ a: "deptSave", t: tokGet(), v: dv }).then(function (j) { if (!j.ok) { er3.textContent = US_ERR[j.err] || errMsg(j.err); er3.hidden = false; return; } US = usFix(j); var dk = ((j.depts || []).filter(function (d) { return norm1(d.name) === norm1(dv.name); })[0] || {}).key || dv.key, ta = f3.querySelector("[data-hb-dprs]"); if (ta && dk) { var lst = ta.value.split(/\n/).map(function (x) { return x.trim().slice(0, 60); }).filter(Boolean).slice(0, 40); api({ a: "cfgGet", t: tokGet() }).then(function (g) { var rr = Object.assign({}, (g.cfg && g.cfg.ref_reasons) || {}); if (lst.length) rr[dk] = lst; else delete rr[dk]; return api({ a: "cfgSet", t: tokGet(), key: "ref_reasons", val: rr }); }).then(function (k) { if (k && k.ok) US.refRs = (k.cfg || {}).ref_reasons || {}; }); } usSynced = false; usList(); usPermSync(function (ch) { if (ch) usLoad(); }); try { deptSync(j.depts || []); } catch (x) {} toast(dv.key ? "✅ بخش با موفقیت ذخیره شد." : "✅ بخش با موفقیت ساخته شد."); });
         return;
       }
       if (t.closest("[data-hb-usback]")) { usList(); return; }
@@ -1708,7 +1709,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         if (!v.name) { er.textContent = "نام را بنویسید."; er.hidden = false; return; } if (pw) v.pass = pw; if (ac) v.active = ac.checked;
         v.perms = []; v.days = {}; delete v.extra; var sgf = f.querySelector("[data-hb-ussig]"), sgFile = sgf && sgf.files && sgf.files[0];
         [].forEach.call(f.querySelectorAll("[data-hb-usxp]"), function (c) { if (!c.checked) return; var p = c.getAttribute("data-hb-usxp"), di = f.querySelector('[data-hb-usxd="' + p + '"]'), d = di && !di.hidden ? faDigits(di.value).replace(/\D/g, "") : ""; v.perms.push(p); if (d) v.days[p] = Number(d); });
-        api({ a: "userSave", t: tokGet(), v: v }).then(function (j) { if (!j.ok) { er.textContent = US_ERR[j.err] || errMsg(j.err); er.hidden = false; return; } US = j; usList(); toast(v.id ? "✅ کاربر با موفقیت ذخیره شد." : "✅ کاربر با موفقیت ساخته شد.");
+        api({ a: "userSave", t: tokGet(), v: v }).then(function (j) { if (!j.ok) { er.textContent = US_ERR[j.err] || errMsg(j.err); er.hidden = false; return; } US = usFix(j); usList(); toast(v.id ? "✅ کاربر با موفقیت ذخیره شد." : "✅ کاربر با موفقیت ساخته شد.");
           if (sgFile && v.id) fileAsData(sgFile).then(function (d) { return api({ a: "fileUp", t: tokGet(), ent: "sig", uid: v.id, name: "sig", mime: d.mime, data: d.data }); }).then(function (k) { toast(k && k.ok ? "✅ امضا ذخیره شد." : "⚠️ امضا ذخیره نشد."); }); });
         return;
       }
@@ -1716,7 +1717,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         var f2 = t.closest("[data-hb-usrk]"), er2 = f2.querySelector("[data-hb-userr]"), rv = { key: f2.getAttribute("data-hb-usrk"), name: f2.querySelector("[data-hb-rname]").value.trim(), base: f2.querySelector("[data-hb-rbase]").value, perms: [] };
         if (!rv.name) { er2.textContent = "نام نقش را بنویسید."; er2.hidden = false; return; }
         [].forEach.call(f2.querySelectorAll("[data-hb-rperm]"), function (c) { if (c.checked) rv.perms.push(c.getAttribute("data-hb-rperm")); });
-        api({ a: "roleSave", t: tokGet(), v: rv }).then(function (j) { if (!j.ok) { er2.textContent = US_ERR[j.err] || errMsg(j.err); er2.hidden = false; return; } US = j; usList(); toast(rv.key ? "✅ نقش با موفقیت ذخیره شد." : "✅ نقش با موفقیت ساخته شد."); });
+        api({ a: "roleSave", t: tokGet(), v: rv }).then(function (j) { if (!j.ok) { er2.textContent = US_ERR[j.err] || errMsg(j.err); er2.hidden = false; return; } US = usFix(j); usList(); toast(rv.key ? "✅ نقش با موفقیت ذخیره شد." : "✅ نقش با موفقیت ساخته شد."); });
       }
     });
     function openM(again) {
