@@ -2963,3 +2963,19 @@ html .hb-drnav [data-hb-dtab="msgs"] { display: none !important; }
 .hb-refd .hb-fold { margin: 6px 0; padding: 0 10px; border-radius: 10px; }
 .hb-refd .hb-fold > summary { padding: 7px 0; font-size: 14px; }
 .hb-refd .hb-scrl { max-height: 110px; }
+/* فرم نتیجه مثل برگهٔ آزمایش: از چپ، نام، کادر عدد، محدوده؛ دو ستون و باریک */
+.hb-rff { direction: ltr; }
+.hb-rff .hb-rfr { direction: ltr; gap: 6px; padding: 4px 2px; justify-content: flex-start; }
+.hb-rff .hb-rfl { flex: 0 0 104px; text-align: left; font-size: 13.5px; }
+.hb-rff .hb-rfr input, .hb-rff .hb-rfr select { width: 78px; min-height: 36px; font-size: 15px; text-align: center; }
+.hb-rff .hb-rfr input[type=text]:not([inputmode]) { width: 110px; text-align: left; }
+.hb-rff .hb-rfg { width: auto; min-width: 70px; text-align: left; font-size: 11.5px; }
+.hb-rff .hb-rfab { min-width: 40px; }
+.hb-rff .hb-rfm { direction: rtl; }
+@media (min-width: 640px) {
+  .hb-rff { column-count: 2; column-gap: 24px; }
+  .hb-rff .hb-rfr { break-inside: avoid; }
+  .hb-rff .hb-rfm, .hb-rff > p { column-span: all; }
+}
+@media (max-width: 639px) { .hb-rff .hb-rfl { flex: 0 0 92px; } .hb-rff .hb-rfr input, .hb-rff .hb-rfr select { width: 70px; } }
+.hb-rff .hb-rfab:empty { display: none; }
