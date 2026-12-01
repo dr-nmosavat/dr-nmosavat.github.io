@@ -3388,16 +3388,17 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       refTab = "in"; var dn = deptName(refDept);
       if (refSub === "a") { bx.innerHTML = '<div class="hb-ptform"><h4 class="hb-pth2">👥 همه بیماران · ' + esc(dn) + '</h4><div data-hb-refout data-hb-mnbox><p class="hb-qmsg">در حال بارگذاری…</p></div></div>'; mnEmbed = refDept; mineEnter(); return; }
       if (refSub === "r") { mnEmbed = ""; refRecv(bx); return; }
-      if (refDF === "mine") refDF = "act";
-      bx.innerHTML = '<div class="hb-ptform"><div class="seg hb-repmode"><button type="button" class="btn small ' + (refDF === "act" ? "primary" : "ghost") + '" data-hb-refdf="act">⏳ در جریان</button><button type="button" class="btn small ' + (refDF === "done" ? "primary" : "ghost") + '" data-hb-refdf="done">✅ انجام‌شده</button></div><div data-hb-refout><p class="hb-qmsg">در حال بارگذاری…</p></div></div>';
       mnEmbed = "";
+      bx.innerHTML = '<div class="hb-ptform"><div data-hb-refout><p class="hb-qmsg">در حال بارگذاری…</p></div></div>';
       api({ a: "refList", t: tokGet(), scope: "inbox" }).then(function (j) {
         var out = bx.querySelector("[data-hb-refout]"); if (!out) return;
         if (!j.ok) { out.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"; return; }
-        var all = (j.items || []).filter(function (r) { return r.dept === refDept; }), na = all.filter(function (r) { return r.status !== "done"; }).length;
-        refItems = all.filter(function (r) { return refDF === "done" ? r.status === "done" : r.status !== "done"; });
-        var sb = bx.querySelector('[data-hb-refdf="act"]'); if (sb) sb.textContent = "⏳ در جریان" + (na ? " (" + toolFa(na) + ")" : "");
-        out.innerHTML = refItems.length ? refItems.map(function (r) { return '<button type="button" class="hb-usr hb-refc' + (r.status !== "done" ? "" : " off") + '" data-hb-refone="' + esc(r.id) + '"><span><b>' + esc(r.name) + "</b> · " + esc(r.species || "") + (r.fno ? " · پروندهٔ " + esc(r.fno) : "") + "<small>از " + esc(r.fromName) + " · " + esc(r.reason || "") + (r.resultBy ? " · نتیجه: " + esc(r.resultBy) : "") + "</small></span><em>" + (REF_ST[r.status] || "") + "<small>" + esc(jLabel(r.date)) + "</small></em></button>"; }).join("") : '<p class="hb-qmsg">' + (refDF === "done" ? "هنوز کاری در این بخش انجام نشده است." : "ارجاع در جریانی برای این بخش نیست.") + "</p>";
+        var td = isoNow(), all = (j.items || []).filter(function (r) { return r.dept === refDept; }), nw = function (x, y) { return String(y.created || y.date) < String(x.created || x.date) ? -1 : 1; };
+        var act = all.filter(function (r) { return r.status !== "done"; }).sort(nw), dn = all.filter(function (r) { return r.status === "done" && String(r.resultAt || r.updated || r.date).slice(0, 10) === td; }).sort(nw);
+        refItems = act.concat(dn);
+        var row = function (r, done) { return '<button type="button" class="hb-usr hb-refc' + (done ? " hb-rfdone" : "") + '" data-hb-refone="' + esc(r.id) + '"><span><b>' + esc(r.name) + "</b> · " + esc(r.species || "") + (r.fno ? " · پروندهٔ " + esc(r.fno) : "") + "<small>از " + esc(r.fromName) + " · " + esc(r.reason || "") + (r.resultBy ? " · نتیجه: " + esc(r.resultBy) : "") + "</small></span><em>" + (REF_ST[r.status] || "") + "<small>" + esc(jLabel(r.date)) + "</small></em></button>"; };
+        out.innerHTML = '<h4 class="hb-tdsec hb-tdsecw">⏳ در جریان (' + toolFa(act.length) + ")</h4>" + (act.length ? act.map(function (r) { return row(r, false); }).join("") : '<p class="hb-qmsg">ارجاع در جریانی برای این بخش نیست.</p>')
+          + '<hr class="hb-rfline"><h4 class="hb-tdsec">✅ انجام‌شده امروز (' + toolFa(dn.length) + ")</h4>" + (dn.length ? dn.map(function (r) { return row(r, true); }).join("") : '<p class="hb-qmsg">هنوز کاری امروز تمام نشده است.</p>');
       });
       return;
     }
