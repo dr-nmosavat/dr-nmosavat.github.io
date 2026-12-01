@@ -3065,3 +3065,9 @@ body.hb-hdrhidden .hb-drbar.hb-titlebar { top: 0; }
 .hb-rff .hb-rfr:nth-child(even) { background: #eef1f6; }
 .hb-rff .hb-rfr:nth-child(even) .hb-rfl { background: #e2e8f1; }
 .hb-rff .hb-rfr.bad, .hb-rff .hb-rfr.bad:nth-child(even) { background: #fff0f0; }
+/* ردیف‌های باریک‌تر */
+.hb-rff .hb-rfr { min-height: 30px; }
+.hb-rff .hb-rfl { padding: 2px 8px; font-size: 13px; }
+.hb-rff .hb-rfr input, .hb-rff .hb-rfr select, .hb-rff .hb-rfr input[type=text]:not([inputmode]) { min-height: 28px; height: 30px; font-size: 14px; padding-top: 0; padding-bottom: 0; }
+.hb-rff .hb-rfg { font-size: 11.5px; line-height: 1.2; }
+@media (max-width: 639px) { .hb-rff .hb-rfr { min-height: 28px; } .hb-rff .hb-rfl { font-size: 12px; padding: 2px 5px; } .hb-rff .hb-rfg { font-size: 10px; } }
