@@ -2941,3 +2941,10 @@ html .hb-drnav [data-hb-dtab="msgs"] { display: none !important; }
 
 .hb-rfr { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .hb-rfr input[type=text] { width: 56px; text-align: center; padding: 6px; }
+
+.hb-fold { margin: 10px 0; border: 1px solid var(--line, #d7dfea); border-radius: 12px; padding: 0 12px; }
+.hb-fold > summary { cursor: pointer; font-weight: 700; padding: 12px 0; list-style: none; }
+.hb-fold > summary::-webkit-details-marker { display: none; }
+.hb-fold > summary::after { content: " ▾"; }
+.hb-fold[open] > summary::after { content: " ▴"; }
+.hb-fold[open] { padding-bottom: 8px; }
