@@ -3061,3 +3061,4 @@ body.hb-hdrhidden .hb-drbar.hb-titlebar { top: 0; }
   .hb-rftabs:not(.hb-svfl) { flex-wrap: nowrap; overflow-x: auto; gap: 8px; }
   .hb-rftabs:not(.hb-svfl) .btn { flex: 1 1 0; min-width: 0; padding: 10px 8px; font-size: 14px; white-space: nowrap; }
 }
+.hb-msgpick { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; padding: 10px; border: 1px solid #cfe0f5; border-radius: 12px; background: #f2f8ff; } .hb-msgpick select { min-height: 44px; font-size: 15px; } .hb-msgpick .btn { align-self: flex-start; }
