@@ -3446,7 +3446,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var out = bx.querySelector("[data-hb-refout]"), inbox = refTab === "in" || refTab === "me";
     var info = function (h, rh) {
       var ag = r.x && r.x.birth && typeof ageText === "function" ? ageText(r.x.birth) : "";
-      return '<button type="button" class="btn small ghost hb-ptbk" data-hb-refback>→ برگشت</button><div class="hb-ptfile hb-refd"><div class="hb-rfhd"><b class="hb-ptn1">' + esc(r.name) + "</b>" + (r.owner ? "<span>" + esc(r.owner) + "</span>" : "") + "<span>" + esc((r.species || "") + (r.x && r.x.breed ? " · " + r.x.breed : "")) + "</span>" + (ag ? "<span>" + esc(ag) + "</span>" : "") + (r.fno ? '<span class="hb-fno">پروندهٔ ' + esc(r.fno) + "</span>" : "") + '<span class="hb-mut">از ' + esc(r.fromName || "—") + " · " + esc(jLabel(r.date)) + "</span></div>"
+      return '<button type="button" class="btn small ghost hb-ptbk" data-hb-refback>→ برگشت</button><div class="hb-ptfile hb-refd">' + (inbox && r.status !== "done" && deptType(r.dept) !== "care" ? "" : '<div class="hb-rfhd"><b class="hb-ptn1">' + esc(r.name) + "</b>" + (r.owner ? "<span>" + esc(r.owner) + "</span>" : "") + "<span>" + esc((r.species || "") + (r.x && r.x.breed ? " · " + r.x.breed : "")) + "</span>" + (ag ? "<span>" + esc(ag) + "</span>" : "") + (r.fno ? '<span class="hb-fno">پروندهٔ ' + esc(r.fno) + "</span>" : "") + '<span class="hb-mut">از ' + esc(r.fromName || "—") + " · " + esc(jLabel(r.date)) + "</span></div>")
         + '<div class="hb-rfwhy"><span>دلیل ارجاع:</span> <b>' + esc(r.reason || "—") + "</b></div>" + (r.note ? '<p class="hb-refnote">' + esc(r.note) + "</p>" : "")
         + (h && h.length ? '<details class="hb-fold"><summary>📂 سوابق بیمار (' + toolFa(h.length) + ')</summary><div class="hb-scrl">' + h.map(function (x) { return '<div class="hb-refh"><b>' + esc(jLabel(x.date)) + "</b> " + esc(x.reason || "") + (x.note ? "<p>" + esc(x.note) + "</p>" : "") + "</div>"; }).join("") + "</div></details>" : "")
         + (rh && rh.length ? '<details class="hb-fold"><summary>🧪 نتایج ارجاع‌های قبلی (' + toolFa(rh.length) + ')</summary><div class="hb-scrl">' + rh.map(function (x) { return '<div class="hb-refh"><b>' + esc(jLabel(x.date)) + "</b> " + esc(x.toName) + " · " + esc(x.reason || "") + refResHtml(x.result, r.species) + "</div>"; }).join("") + "</div></details>" : "")
@@ -4102,7 +4102,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     if (!DRPAGE) return; var last = window.scrollY || 0;
     window.addEventListener("scroll", function () {
       var hd = document.querySelector(".hb-staffhdr"); if (!hd) return;
-      if (window.innerWidth > 760) { hd.classList.remove("hb-hide"); document.body.classList.remove("hb-hdrhidden"); return; }
+      if (window.innerWidth > 760 && window.innerHeight > 600) { hd.classList.remove("hb-hide"); document.body.classList.remove("hb-hdrhidden"); return; }
       var y = window.scrollY || 0, hide = hd.classList.contains("hb-hide");
       if (!hide && y > 90 && y > last + 8) { hd.classList.add("hb-hide"); document.body.classList.add("hb-hdrhidden"); }
       else if (hide && (y < last - 8 || y < 40)) { hd.classList.remove("hb-hide"); document.body.classList.remove("hb-hdrhidden"); }
