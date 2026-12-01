@@ -2955,3 +2955,11 @@ html .hb-drnav [data-hb-dtab="msgs"] { display: none !important; }
 .hb-scrl { max-height: 170px; overflow-y: auto; padding-bottom: 6px; }
 .hb-more .hb-refkv { margin-top: 4px; }
 .hb-rsec td { background: #eaf1fb; font-weight: 800; text-align: center; }
+
+.hb-refd { background: #fff; padding: 10px 12px; }
+.hb-rfhd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-bottom: 6px; border-bottom: 1px solid #e1e6ee; font-size: 15px; }
+.hb-rfhd .hb-ptn1 { font-size: 18px; }
+.hb-rfwhy { margin: 8px 0 4px; font-size: 15px; }
+.hb-refd .hb-fold { margin: 6px 0; padding: 0 10px; border-radius: 10px; }
+.hb-refd .hb-fold > summary { padding: 7px 0; font-size: 14px; }
+.hb-refd .hb-scrl { max-height: 110px; }
