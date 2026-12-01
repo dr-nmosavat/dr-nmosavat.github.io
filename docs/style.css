@@ -3054,3 +3054,6 @@ body.hb-drpage .hb-staffhdr { transition: transform .25s ease; }
 body.hb-drpage .hb-staffhdr.hb-hide { transform: translateY(-115%); }
 body.hb-hdrhidden .hb-drbar.hb-titlebar { top: 0; }
 @media (max-width: 639px) { .hb-rsh3 { grid-template-columns: repeat(3, 1fr); } .hb-rsh3 > div { padding: 3px 6px; font-size: 12px; } .hb-rsh3 span { font-size: 10.5px; } }
+.hb-usbtns { flex-wrap: wrap; } .hb-usbtns .btn { flex: 1 1 42%; }
+.hb-svfl { direction: rtl; margin: 6px 0 10px; } .hb-svfl .btn { min-width: 0; }
+.hb-svc2[hidden] { display: none !important; }
