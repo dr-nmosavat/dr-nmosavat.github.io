@@ -2992,3 +2992,13 @@ html .hb-drnav [data-hb-dtab="msgs"] { display: none !important; }
 .hb-rff .hb-rfl { flex: 0 0 122px; }
 .hb-rff .hb-rfab { display: inline; flex: none; border: 0; padding: 0; margin-inline-start: 8px; color: #1f5fbf; font-size: 13px; }
 .hb-rff .hb-rfg { flex: 1 1 auto; font-size: 12.5px; }
+
+.hb-rsh { border: 1px solid #8a97a8; border-radius: 10px; margin: 0 0 12px; overflow: hidden; background: #fff; }
+.hb-rsh1 { text-align: center; font-weight: 800; padding: 8px 10px 2px; }
+.hb-rsh2 { text-align: center; font-weight: 800; font-size: 17px; padding: 0 10px 8px; direction: ltr; }
+.hb-rsh3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border-top: 1px solid #8a97a8; }
+.hb-rsh3 > div { display: flex; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #dde4ee; font-size: 13.5px; } .hb-rsh3 span { color: #667; } .hb-rsh3 b { font-weight: 700; }
+.hb-rftabs { justify-content: center; direction: ltr; }
+.hb-tdyb { background: #fff3c4; color: #7a5a00; border-radius: 999px; padding: 2px 9px; font-size: 12.5px; font-weight: 700; }
+.hb-tdyel { background: #fff9e0 !important; border-color: #e8c95a !important; }
+.hb-tdrdn { color: #2e7d32; font-size: 12px; }
