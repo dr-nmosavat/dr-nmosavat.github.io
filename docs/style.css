@@ -3009,3 +3009,7 @@ html.hb-dr [data-dview="mine"] [data-hb-searchbox], html.hb-dr [data-dview="mine
 html .hb-drnav [data-hb-dtab="mine"] { display: none !important; }
 .hb-mnit { margin: 6px 0; } .hb-mnd { padding: 6px 10px 10px; border: 1px solid #e1e6ee; border-top: 0; border-radius: 0 0 10px 10px; background: #fff; }
 [data-hb-mnq] { width: 100%; box-sizing: border-box; min-height: 42px; margin: 6px 0; }
+
+.hb-msub2 { margin-inline-start: 14px; border-inline-start: 2px solid #d4dded; }
+.hb-mis2 { font-size: 14px; }
+.hb-uspks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; } .hb-uspk { font-weight: 700; }
