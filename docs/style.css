@@ -2981,3 +2981,12 @@ html .hb-drnav [data-hb-dtab="msgs"] { display: none !important; }
 .hb-rff .hb-rfab { flex: 0 0 74px; min-width: 0; font-size: 12px; text-align: left; }
 .hb-rff .hb-rfg { flex: 0 0 150px; min-width: 0; }
 @media (max-width: 639px) { .hb-rff .hb-rfab { flex-basis: 62px; } .hb-rff .hb-rfg { flex: 1 1 auto; } }
+/* شکل جدولی مثل برگهٔ آزمایشگاه: خانه‌های هم‌اندازه با خط */
+.hb-rff .hb-rfr { gap: 0; padding: 0; border: 1px solid #8a97a8; margin-top: -1px; background: #fff; align-items: stretch; min-height: 38px; }
+.hb-rff .hb-rfl { display: flex; align-items: center; background: #eef2f7; padding: 4px 8px; border-right: 1px solid #8a97a8; }
+.hb-rff .hb-rfr input, .hb-rff .hb-rfr select, .hb-rff .hb-rfr input[type=text]:not([inputmode]) { width: 88px; flex: 0 0 88px; min-height: 36px; border: 0; border-right: 1px solid #8a97a8; border-radius: 0; text-align: center; background: transparent; }
+.hb-rff .hb-rfab { display: flex; align-items: center; padding: 0 6px; border-right: 1px solid #8a97a8; }
+.hb-rff .hb-rfg { display: flex; align-items: center; padding: 0 8px; }
+.hb-rff .hb-rfr.bad { background: #fff5f5; }
+@media (max-width: 639px) { .hb-rff .hb-rfr input, .hb-rff .hb-rfr select, .hb-rff .hb-rfr input[type=text]:not([inputmode]) { width: 74px; flex-basis: 74px; } }
+.hb-rff .hb-rfl { flex: 0 0 122px; }
