@@ -2978,4 +2978,6 @@ html .hb-drnav [data-hb-dtab="msgs"] { display: none !important; }
   .hb-rff .hb-rfm, .hb-rff > p { column-span: all; }
 }
 @media (max-width: 639px) { .hb-rff .hb-rfl { flex: 0 0 92px; } .hb-rff .hb-rfr input, .hb-rff .hb-rfr select { width: 70px; } }
-.hb-rff .hb-rfab:empty { display: none; }
+.hb-rff .hb-rfab { flex: 0 0 74px; min-width: 0; font-size: 12px; text-align: left; }
+.hb-rff .hb-rfg { flex: 0 0 150px; min-width: 0; }
+@media (max-width: 639px) { .hb-rff .hb-rfab { flex-basis: 62px; } .hb-rff .hb-rfg { flex: 1 1 auto; } }

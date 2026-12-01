@@ -3432,7 +3432,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var w = pn.querySelector('[data-lab="wbc"]'), wv = w ? Number(faDigits2(w.value)) : 0;
     [].forEach.call(pn.querySelectorAll("[data-diff]"), function (inp) {
       var pc = Number(faDigits2(inp.value)), ab = pn.querySelector('[data-hb-rfab="' + inp.getAttribute("data-hb-rfv") + '"]'), row = inp.closest(".hb-rfr"), has = inp.value.trim() !== "" && !isNaN(pc) && wv > 0, av = has ? Math.round(wv * 1000 * pc / 100) : "";
-      inp.setAttribute("data-abs", av); if (ab) ab.textContent = has ? "= " + toolFa(av) : "";
+      inp.setAttribute("data-abs", av); if (ab) ab.textContent = has ? "٪ = " + toolFa(av) : "٪";
       if (row) row.classList.toggle("bad", has && !!refOut(String(av), inp.getAttribute("data-lo"), inp.getAttribute("data-hi")));
     });
   }
@@ -3447,8 +3447,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       else if (f.type === "text") inp = '<input type="text" data-hb-rfv="' + i + '" value="' + esc(v) + '">';
       else if (f.type === "date") inp = '<input type="text" dir="ltr" data-hb-rfv="' + i + '" value="' + esc(v) + '" placeholder="۱۴۰۵/۰۹/۱۰">';
       else inp = '<input type="text" inputmode="decimal" dir="ltr" data-hb-rfv="' + i + '" data-lab="' + esc(String(f.label).toLowerCase()) + '"' + (df ? " data-diff=\"1\"" : "") + ' data-lo="' + esc(rg ? rg[0] : "") + '" data-hi="' + esc(rg ? rg[1] : "") + '" value="' + esc(v) + '">';
-      if (df) ab = '<small class="hb-rfab" data-hb-rfab="' + i + '"></small>';
-      return '<div class="hb-rfr' + (!df && f.type === "num" && refOut(v, rg && rg[0], rg && rg[1]) ? " bad" : "") + '"><span class="hb-rfl">' + esc(f.label) + (f.unit ? " <small>(" + esc(df ? "%" : f.unit) + ")</small>" : "") + "</span>" + inp + ab + '<small class="hb-rfg" dir="ltr">' + (rg ? esc((rg[0] || "…") + " – " + (rg[1] || "…")) : "") + "</small></div>";
+      ab = '<small class="hb-rfab" data-hb-rfab="' + i + '">' + (df ? "٪" : "") + "</small>";
+      return '<div class="hb-rfr' + (!df && f.type === "num" && refOut(v, rg && rg[0], rg && rg[1]) ? " bad" : "") + '"><span class="hb-rfl">' + esc(f.label) + "</span>" + inp + ab + '<small class="hb-rfg" dir="ltr">' + (rg ? esc((rg[0] || "…") + " – " + (rg[1] || "…")) : "") + (f.unit && !df ? " " + esc(f.unit) : "") + "</small></div>";
     }).join("") + "</div>";
   }
   // پنجرهٔ هزینه (مثل فاکتور)
