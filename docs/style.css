@@ -45,7 +45,7 @@ h1 span { color: var(--blue); }
 .role { display: inline-block; font-size: 14px; font-weight: 500; color: var(--blue-deep); background: var(--blue-soft); padding: 4px 14px; border-radius: 999px; }
 .lead { color: var(--muted); max-width: 52ch; margin: 0 0 24px; font-size: 17px; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 12px; font-weight: 700; font-size: 16px; text-decoration: none; border: 2px solid var(--blue); cursor: pointer; font-family: inherit; }
+.btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 12px 22px; border-radius: 12px; font-weight: 700; font-size: 16px; text-decoration: none; border: 2px solid var(--blue); cursor: pointer; font-family: inherit; }
 .btn.primary { background: var(--blue); color: var(--on-blue); }
 .btn.ghost { background: transparent; color: var(--blue-deep); }
 .btn:hover { filter: brightness(1.06); }
