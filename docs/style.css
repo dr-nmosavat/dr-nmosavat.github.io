@@ -3030,3 +3030,4 @@ html .hb-drnav [data-hb-dtab="mine"] { display: none !important; }
 .hb-tdchip { display: inline-block; margin: 2px 4px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; background: #fff3c4; color: #7a5a00; }
 .hb-tdchip-done { background: #e3f4e6; color: #1b6b2f; } .hb-tdchip-result { background: #e1ecfb; color: #1f4f95; }
 .hb-qsend { margin-inline-start: 6px; }
+.hb-repmode { flex-wrap: wrap; }
