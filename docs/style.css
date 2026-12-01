@@ -2920,3 +2920,21 @@ html body .hb-usf textarea[data-hb-shmsg] { width: 100%; box-sizing: border-box;
 .hb-catm { position: absolute; z-index: 60; background: #fff; border: 1px solid #b9c8dc; border-radius: 14px; box-shadow: 0 8px 24px rgba(31,59,99,.22); padding: 6px; max-height: 60vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .hb-catmi { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 12px; margin: 2px 0; border: 0; border-radius: 10px; background: #fff; color: #1f3b63; font: inherit; font-size: 15px; font-weight: 600; text-align: right; cursor: pointer; }
 .hb-catmi.on { background: #e8f0fb; } .hb-catmi em { font-style: normal; font-size: 12.5px; color: #667; background: #eef2f7; border-radius: 10px; padding: 1px 8px; }
+/* v45 پیام‌ها، سابقهٔ تغییرات */
+html.hb-dr [data-dview="msgs"] .hb-msgbox { display: block; }
+html.hb-dr [data-dview]:not([data-dview="msgs"]) .hb-msgbox, .hb-msgbox:empty { display: none !important; }
+html.hb-dr [data-dview="msgs"] [data-hb-searchbox], html.hb-dr [data-dview="msgs"] [data-hb-verifybox], html.hb-dr [data-dview="msgs"] [data-hb-petform], html.hb-dr [data-dview="msgs"] [data-hb-main] { display: none !important; }
+html .hb-drnav [data-hb-dtab="msgs"] { display: none !important; }
+.hb-ftabs.four { grid-template-columns: repeat(4, 1fr); gap: 5px; } .hb-ftabs.four .btn { font-size: 12.5px; padding: 6px 2px; }
+.hb-msgall { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 10px; padding: 8px 10px; border: 1px solid #d7e0ec; border-radius: 12px; background: #f6f9fd; font-weight: 700; } .hb-msgall .seg { display: flex; gap: 4px; }
+.hb-msgr { border: 1px solid #d7e0ec; border-radius: 12px; padding: 8px 10px; margin: 8px 0; background: #fff; } .hb-msgr.off { opacity: .55; }
+.hb-msgn b { display: block; } .hb-msgn small { color: #667; font-size: 12px; }
+.hb-msgm { display: flex; gap: 4px; margin: 6px 0; } .hb-msgm .btn { flex: 1 1 0; padding: 0 4px; min-height: 38px; }
+.hb-msga { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; } .hb-msgrs { border: 0; background: none; color: #1f5aa6; font: inherit; font-size: 12.5px; cursor: pointer; padding: 4px 0; }
+.hb-msgfree { margin-top: 12px; display: grid; gap: 6px; } .hb-msgfree textarea { width: 100%; box-sizing: border-box; font: inherit; border: 1.5px solid #9fb0c6; border-radius: 10px; padding: 8px; }
+.hb-msgd { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid #d7e0ec; border-radius: 12px; padding: 8px 10px; margin: 6px 0; background: #fff; } .hb-msgd > div { min-width: 0; flex: 1 1 auto; }
+.hb-msgt { color: #445; font-size: 12.5px; margin-top: 3px; white-space: pre-wrap; }
+.hb-mcc { border: 1px solid #d7e0ec; border-radius: 12px; padding: 8px; margin: 8px 0; background: #fbfcfe; } .hb-mcc.off { opacity: .6; }
+.hb-mc1 { display: flex; gap: 8px; align-items: center; } .hb-mc1 input[type=text] { flex: 1 1 auto; min-width: 0; } .hb-mc2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+.hb-mcnew { display: flex; gap: 6px; margin: 10px 0; } .hb-mcnew select { flex: 1 1 auto; min-width: 0; min-height: 44px; }
+.hb-aud { border-bottom: 1px dashed #d7e0ec; padding: 6px 2px; font-size: 13.5px; }
