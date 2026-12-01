@@ -3492,8 +3492,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     { name: "آزمایش ادرار", fields: [sf("Color", "", null, null, "text"), sf("Appearance", "", null, null, "text"), sf("SG", "", null, null, "text"), sf("pH", "", null, null, "text"), sf("Protein", "", null, null, "text"), sf("Glucose", "", null, null, "text"), sf("Ketone", "", null, null, "text"), sf("Bilirubin", "", null, null, "text"), sf("Blood", "", null, null, "text"), sf("Sediment", "", null, null, "text")] },
     { name: "آزمایش مدفوع", fields: [sf("Consistency", "", null, null, "text"), sf("Direct smear", "", null, null, "text"), sf("Flotation", "", null, null, "text"), sf("Parasite / Eggs", "", null, null, "text"), sf("Occult blood", "", null, null, "text")] },
     { name: "لام مستقیم", fields: [sm("نتیجه (Result)"), sm("توضیحات (Comment)")] },
-    { name: "سیتولوژی", fields: [sm("محل نمونه (Site)"), sm("یافته‌ها (Finding)"), sm("تفسیر (Interpretation)")] },
-    { name: "آزمایش پوست", fields: [sf("Skin scraping", "", null, null, "text"), sf("Cytology", "", null, null, "text"), sf("Wood's lamp", "", null, null, "text"), sf("Fungal culture", "", null, null, "text")] }
+    { name: "سیتولوژی", fields: [sm("محل نمونه (Site)"), sm("یافته‌ها (Finding)"), sm("تفسیر (Interpretation)")] }
   ];
   var STD_IMG = ["سونوگرافی", "رادیولوژی", "اکوکاردیوگرافی"].map(function (n) { return { name: n, fields: [sm("روش کار (Techniques)"), sm("یافته‌ها (Finding)"), sm("تشخیص (Interpretation)"), sm("توضیحات (Comment)")] }; });
   function tplStdRun(dk, done) {
