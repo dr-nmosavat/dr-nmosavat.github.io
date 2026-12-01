@@ -3045,3 +3045,12 @@ html .hb-drnav [data-hb-dtab="mine"] { display: none !important; }
   .hb-rff .hb-rfg { padding: 0 5px; font-size: 10.5px; line-height: 1.25; }
   .hb-rff .hb-rfr { min-height: 34px; }
 }
+
+html.hb-dr [data-dview="cash"] .hb-cashbox { display: block; }
+html.hb-dr [data-dview]:not([data-dview="cash"]) .hb-cashbox, .hb-cashbox:empty { display: none !important; }
+html.hb-dr [data-dview="cash"] [data-hb-searchbox], html.hb-dr [data-dview="cash"] [data-hb-verifybox], html.hb-dr [data-dview="cash"] [data-hb-petform], html.hb-dr [data-dview="cash"] [data-hb-main] { display: none !important; }
+html .hb-drnav [data-hb-dtab="cash"] { display: none !important; }
+body.hb-drpage .hb-staffhdr { transition: transform .25s ease; }
+body.hb-drpage .hb-staffhdr.hb-hide { transform: translateY(-115%); }
+body.hb-hdrhidden .hb-drbar.hb-titlebar { top: 0; }
+@media (max-width: 639px) { .hb-rsh3 { grid-template-columns: repeat(3, 1fr); } .hb-rsh3 > div { padding: 3px 6px; font-size: 12px; } .hb-rsh3 span { font-size: 10.5px; } }
