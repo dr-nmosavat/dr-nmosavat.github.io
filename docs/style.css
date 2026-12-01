@@ -3032,3 +3032,16 @@ html .hb-drnav [data-hb-dtab="mine"] { display: none !important; }
 .hb-qsend { margin-inline-start: 6px; }
 .hb-repmode { flex-wrap: wrap; }
 .hb-rfline { border: 0; border-top: 2px solid #c9d6e8; margin: 14px 0 8px; } .hb-rfdone { background: #eef8f0; border-color: #b9dfc8; }
+/* گوشی: سربرگ فشرده، تب‌های هم‌اندازه، جدول باریک */
+.hb-rftabs .btn { min-width: 112px; justify-content: center; }
+@media (max-width: 639px) {
+  .hb-rftabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; direction: ltr; }
+  .hb-rftabs .btn { min-width: 0; width: 100%; padding: 8px 2px; font-size: 12.5px; min-height: 40px; white-space: normal; line-height: 1.2; }
+  .hb-rsh1 { font-size: 13px; padding: 5px 8px 0; } .hb-rsh2 { font-size: 15px; padding: 0 8px 5px; }
+  .hb-rsh3 { grid-template-columns: repeat(2, 1fr); }
+  .hb-rsh3 > div { flex-direction: column; gap: 0; padding: 3px 8px; font-size: 12.5px; } .hb-rsh3 span { font-size: 11px; }
+  .hb-rff .hb-rfl { flex: 0 0 62px; font-size: 12px; padding: 3px 5px; }
+  .hb-rff .hb-rfr input, .hb-rff .hb-rfr select, .hb-rff .hb-rfr input[type=text]:not([inputmode]) { width: 58px; flex: 0 0 58px; font-size: 14px; }
+  .hb-rff .hb-rfg { padding: 0 5px; font-size: 10.5px; line-height: 1.25; }
+  .hb-rff .hb-rfr { min-height: 34px; }
+}
