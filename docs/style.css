@@ -2856,13 +2856,13 @@ html body .hb-usf > *, html body .hb-usf [data-hb-tprows], html body .hb-tpr { m
 html body .hb-usf .hb-tpr1 input[type="text"] { flex: 1 1 0; width: 0; }
 html body .hb-usf .hb-tpr2 { justify-content: flex-start; }
 /* v40 داروخانه، انبار، تجهیزات */
-html.hb-dr [data-dview="pharm"] .hb-stkbox, html.hb-dr [data-dview="store"] .hb-stkbox, html.hb-dr [data-dview="equip"] .hb-stkbox, html.hb-dr [data-dview="buy"] .hb-stkbox { display: block; }
-html.hb-dr [data-dview]:not([data-dview="pharm"]):not([data-dview="store"]):not([data-dview="equip"]):not([data-dview="buy"]) .hb-stkbox, .hb-stkbox:empty { display: none !important; }
+html.hb-dr [data-dview="pharm"] .hb-stkbox, html.hb-dr [data-dview="store"] .hb-stkbox, html.hb-dr [data-dview="equip"] .hb-stkbox, html.hb-dr [data-dview="buy"] .hb-stkbox, html.hb-dr [data-dview="buyc"] .hb-stkbox { display: block; }
+html.hb-dr [data-dview]:not([data-dview="pharm"]):not([data-dview="store"]):not([data-dview="equip"]):not([data-dview="buy"]):not([data-dview="buyc"]) .hb-stkbox, .hb-stkbox:empty { display: none !important; }
 html.hb-dr [data-dview="pharm"] [data-hb-searchbox], html.hb-dr [data-dview="pharm"] [data-hb-verifybox], html.hb-dr [data-dview="pharm"] [data-hb-petform], html.hb-dr [data-dview="pharm"] [data-hb-main],
 html.hb-dr [data-dview="store"] [data-hb-searchbox], html.hb-dr [data-dview="store"] [data-hb-verifybox], html.hb-dr [data-dview="store"] [data-hb-petform], html.hb-dr [data-dview="store"] [data-hb-main],
 html.hb-dr [data-dview="equip"] [data-hb-searchbox], html.hb-dr [data-dview="equip"] [data-hb-verifybox], html.hb-dr [data-dview="equip"] [data-hb-petform], html.hb-dr [data-dview="equip"] [data-hb-main],
-html.hb-dr [data-dview="buy"] [data-hb-searchbox], html.hb-dr [data-dview="buy"] [data-hb-verifybox], html.hb-dr [data-dview="buy"] [data-hb-petform], html.hb-dr [data-dview="buy"] [data-hb-main] { display: none !important; }
-html .hb-drnav [data-hb-dtab="pharm"], html .hb-drnav [data-hb-dtab="store"], html .hb-drnav [data-hb-dtab="equip"], html .hb-drnav [data-hb-dtab="buy"] { display: none !important; }
+html.hb-dr [data-dview="buyc"] [data-hb-searchbox], html.hb-dr [data-dview="buyc"] [data-hb-verifybox], html.hb-dr [data-dview="buyc"] [data-hb-petform], html.hb-dr [data-dview="buyc"] [data-hb-main], html.hb-dr [data-dview="buy"] [data-hb-searchbox], html.hb-dr [data-dview="buy"] [data-hb-verifybox], html.hb-dr [data-dview="buy"] [data-hb-petform], html.hb-dr [data-dview="buy"] [data-hb-main] { display: none !important; }
+html .hb-drnav [data-hb-dtab="pharm"], html .hb-drnav [data-hb-dtab="store"], html .hb-drnav [data-hb-dtab="equip"], html .hb-drnav [data-hb-dtab="buy"], html .hb-drnav [data-hb-dtab="buyc"] { display: none !important; }
 .hb-stc span { display: flex; flex-direction: column; text-align: right; min-width: 0; } .hb-stc small { color: #667; font-size: 12px; font-style: normal; display: block; }
 .hb-stc em { text-align: left; display: flex; flex-direction: column; align-items: flex-end; }
 .hb-stq { color: #1b7a4b; font-size: 14px; } .hb-stq.bad, .hb-red { color: #c62828 !important; }
