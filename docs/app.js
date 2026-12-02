@@ -1743,7 +1743,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
           var openG = !!curK; items += hdr(String(gi), g[0] + " " + g[1], openG) + '<div class="hb-msub" data-hb-msub="' + gi + '"' + (openG ? "" : " hidden") + ">" + sub + "</div>"; return;
         }
         var av = g[2].filter(okv); if (g[1] === "مراجعین") { var recep = can("today") || can("appts"); av = av.filter(function (k) { return k === "pt" ? (recep || !internal) : k === "refs" ? (!internal && can("patients")) : true; }); } if (!av.length) return;
-        if (av.length === 1) { items += leaf(av[0], ""); return; }
+        if (av.length === 1 && g[1] === "مالی") { items += leaf(av[0], ""); return; }
         var open2 = av.indexOf(cur) > -1, sn = av.indexOf("pharm") > -1 || av.indexOf("buy") > -1 ? stn : 0;
         items += hdr(String(gi), g[0] + " " + g[1], open2, sn) + '<div class="hb-msub" data-hb-msub="' + gi + '"' + (open2 ? "" : " hidden") + ">" + av.map(function (k) { return leaf(k, "hb-mis"); }).join("") + "</div>";
       });
