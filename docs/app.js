@@ -1303,6 +1303,13 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function srvOn() { return !!INFO.sheetApi && !!window.fetch; }
   // خواندنی‌ها: اگر ارتباط با گوگل لحظه‌ای قطع بود، یک بار دیگر خودکار امتحان می‌شود
   var API_RETRY = { todayBundle: 1, patList: 1, apList: 1, todayList: 1, qList: 1, invList: 1, svcList: 1, lookup: 1, search: 1, get: 1, petReqList: 1, adoptAdmin: 1, drLogin: 1 };
+  var CV = "v1";
+  function cUser() { try { var t = tokGet(); return t ? "t" + String(t).slice(0, 24) : ""; } catch (e) { return ""; } }
+  function cGet(k) { try { var u = cUser(); if (!u) return null; var o = JSON.parse(localStorage.getItem("dm_hb_c_" + k) || "null"); return o && o.u === u && o.v === CV && Date.now() - o.t < 3 * 86400000 ? o.j : null; } catch (e) { return null; } }
+  function cPut(k, j) { try { var u = cUser(); if (!u) return; var sg = JSON.stringify({ t: Date.now(), u: u, v: CV, j: j }); if (sg.length < 1500000) localStorage.setItem("dm_hb_c_" + k, sg); } catch (e) {} }
+  function cClear() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("dm_hb_c_") === 0) localStorage.removeItem(k); }); } catch (e) {} }
+  var offNote = 0;
+  function offlineNote(j) { if (j && j.ok === false && j.err === "net" && Date.now() - offNote > 30000) { offNote = Date.now(); toast("⚠️ اینترنت قطع یا ضعیف است؛ آخرین داده‌های ذخیره‌شده نشان داده می‌شود و ثبت‌ها انجام نمی‌شود.", 6000); } }
   function api(body) { return api1(body).then(function (j) { return j && j.ok === false && j.err === "net" && API_RETRY[body.a] ? new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return api1(body); }) : j; }); }
   function api1(body) {
     // آیپد/آیفون قدیمی (iOS ≤ ۱۴): اول روش «اسکریپت» (JSONP) که مثل باز کردن صفحه است؛ اگر نشد، روش معمول
@@ -1371,7 +1378,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function firstView() { var dv = deptViews().filter(viewOK); if (dv.length && !can("today")) return dv[0]; return ["today", "refs", "pharm", "pt", "appt", "rep", "svc", "list", "adopt"].filter(viewOK)[0] || "today"; }
   function secPages(v) { var g = SECMAP.filter(function (a) { return a.indexOf(v) > -1; })[0] || []; return g.filter(function (k) { return root.querySelector('[data-hb-dtab="' + k + '"]') && viewOK(k); }); }
   function dview(v) { try { mkAct(""); } catch (e0) {} if (SECP && ["list", "new", "req", "code", "adopt", "pet"].indexOf(v) > -1) v = "today"; if (isDr() && (VIEW_PERM[v] || /^dp_/.test(v)) && !viewOK(v)) v = firstView(); if (v !== "pet") lastView = v; if (v !== "pt" && v !== "pet") refVisit = null; root.removeAttribute("data-dcollapsed"); root.setAttribute("data-dview", v); try { syncBillMode(); } catch (e9) {} var _g = grpOf(v); if (_g) { root.setAttribute("data-grp", _g); [].forEach.call(root.querySelectorAll("[data-hb-grp]"), function (gb) { gb.classList.toggle("on", gb.getAttribute("data-hb-grp") === _g); }); } try { var TT = { cash: "💰 صندوق · امروز", mine: "📂 بیماران من", msgs: "📩 پیام‌ها", pharm: "💊 داروخانه", store: "📦 انبار", equip: "🩺 تجهیزات", buy: "🧾 فاکتورهای خرید", refs: "📥 ارجاع‌های من", today: "📅 مراجعین امروز", pt: "👥 همه بیماران", appt: "🗓 نوبت‌ها", rep: "📊 گزارشات", svc: "💰 تعرفه‌ها", adopt: "🏡 واگذاری", list: "📒 شناسنامه‌ها", req: "📒 شناسنامه‌ها", code: "📒 شناسنامه‌ها", new: "📒 شناسنامه‌ها", pet: "📒 شناسنامه‌ها" }, g0 = root.querySelector('[data-hb-grp="clients"]'); if (/^dp_/.test(v)) TT[v] = deptIcon(deptName(dvKey(v))) + " " + deptName(dvKey(v)) + " · " + DSUBL[dvSub(v)]; if (g0 && TT[v]) { g0.textContent = TT[v]; g0.classList.add("on"); g0.setAttribute("data-multi", secPages(v).length > 1 ? "1" : ""); var sm0 = document.querySelector("[data-hb-secm]"); if (sm0) sm0.hidden = true; } } catch (e8) {} if (v === "today" && isDr() && srvOn() && todayBox()) todayLoad(); if (v === "appt" && isDr() && srvOn() && apBox()) apEnter(); if (v === "svc" && isDr() && srvOn()) svcEnter(); if (v === "rep" && isDr() && srvOn()) repEnter(); if (v === "refs" && isDr() && srvOn()) { refDept = ""; refEnter(); } if (v === "msgs" && isDr() && srvOn()) msgsEnter(); if (v === "mine" && isDr() && srvOn()) { mnEmbed = ""; mineEnter(); } if (v === "cash" && isDr() && srvOn()) cashEnter(); if (/^dp_/.test(v) && isDr() && srvOn()) { refDept = dvKey(v); refSub = dvSub(v); refEnter(); } if (["pharm", "store", "equip", "buy"].indexOf(v) > -1) { stkQ = ""; if (isDr() && srvOn()) stkEnter(v); } [].forEach.call(root.querySelectorAll("[data-hb-dtab]"), function (b) { b.classList.toggle("on", b.getAttribute("data-hb-dtab") === v); }); if (v === "list" && isDr() && srvOn() && drListRun) drListRun(); if (v === "adopt" && isDr() && srvOn()) adLoad(); if (v === "req" && isDr() && srvOn()) rqLoad(); if (v === "pt" && isDr() && srvOn() && ptBox() && !ptBox().hasAttribute("data-on")) { ptBox().setAttribute("data-on", "1"); ptEnter(); } if (v !== "pt" && ptBox()) ptBox().removeAttribute("data-on"); if (v === "list") tabCounts(); if (v !== "new" && v !== "pet") pendingReq = ""; }
-  function purgeDrCache() { db.pets = db.pets.filter(function (p) { return !srvOf(p); }); db.recs = db.recs.filter(function (r) { return db.pets.some(function (p) { return p.id === r.pet; }); }); db.cur = db.pets[0] ? db.pets[0].id : null; save(); }
+  function purgeDrCache() { cClear(); db.pets = db.pets.filter(function (p) { return !srvOf(p); }); db.recs = db.recs.filter(function (r) { return db.pets.some(function (p) { return p.id === r.pet; }); }); db.cur = db.pets[0] ? db.pets[0].id : null; save(); }
   function drDrop(msg) { try { localStorage.removeItem("dm_hb_dr"); } catch (e) {} purgeDrCache(); tokSet(""); setTimeout(function () { applyRole(); render(); toast(msg); }, 0); }
   function hbAsk(msg, okText, cb) {
     var m = document.createElement("div"); m.className = "hb-bnm"; m.setAttribute("data-hb-ask", "");
@@ -2465,7 +2472,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function ptGroups() { var map = {}, order = []; ptItems.forEach(function (r) { if (!map[r.pkey]) { map[r.pkey] = []; order.push(r.pkey); } map[r.pkey].push(r); }); return order.map(function (k) { return map[k]; }); }
   function ptLoad() {
     if (ptBox() && ptMode === "list" && !ptLoaded) ptBox().innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>';
-    api({ a: "patList", t: tokGet() }).then(function (j) { if (!j.ok) { ptBox().innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"; return; } ptItems = j.items || []; ptLoaded = true; if (ptPending) { ptCur = ptPending; ptPending = ""; if (ptGroup(ptCur).length) { ptMode = "file"; ptEditV = null; } } if (ptMode === "new") return; ptShow(); });
+    var pc = !ptLoaded ? cGet("pat") : null; if (pc && pc.items) { ptItems = pc.items; ptLoaded = true; if (ptMode === "list") ptShow(); }
+    api({ a: "patList", t: tokGet() }).then(function (j) { if (!j.ok) { if (pc) { offlineNote(j); return; } ptBox().innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"; return; } if (pc && JSON.stringify(pc.items) === JSON.stringify(j.items || [])) return; cPut("pat", { items: j.items || [] }); ptItems = j.items || []; ptLoaded = true; if (ptPending) { ptCur = ptPending; ptPending = ""; if (ptGroup(ptCur).length) { ptMode = "file"; ptEditV = null; } } if (ptMode === "new") return; ptShow(); });
   }
   function ptEnter() { ptMode = "list"; ptEditV = null; if (ptLoaded) ptShow(); else ptLoad(); }
   var FU_REASONS = ["ویزیت مجدد"].concat(PT_REASONS);
@@ -2786,7 +2794,11 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function allQ() { var leg = apItems.filter(isQueue); if (!QSHEET) return leg; var nq = qItems.map(function (r) { return { id: r.id, date: r.date, time: r.time, pkey: r.pkey, name: r.name, species: r.species, breed: r.breed, owner: r.owner, phone: r.phone, status: r.status === "done" ? "done" : "booked", note: QM, qnote: r.note || "", _q: 1 }; }); return nq.concat(leg.filter(function (x) { return !(x.pkey && nq.some(function (y) { return y.pkey === x.pkey && y.date === x.date; })); })); }   // صف جدید + ردیف‌های قدیمی «[صف]» (روز تعویض اسکریپت)
   function qLoad(cb) { api({ a: "qList", t: tokGet() }).then(function (j) { if (j.ok) { QSHEET = true; qItems = j.items || []; } if (cb) cb(); }); }
   function invLoad(cb) { api({ a: "invList", t: tokGet() }).then(function (j) { if (j.ok) invItems = j.items || []; if (cb) cb(); }); }
-  function svcLoad(cb) { if (svcLoaded) { if (cb) cb(); return; } api({ a: "svcList", t: tokGet() }).then(function (j) { if (j.ok) { svcItems = j.items || []; svcLoaded = true; if (j.defPct != null) svcDef = j.defPct; } if (cb) cb(j.ok); }); }
+  function svcLoad(cb) {
+    if (svcLoaded) { if (cb) cb(); return; } var sc = cGet("svc");
+    if (sc && sc.items) { svcItems = sc.items; svcLoaded = true; if (sc.defPct != null) svcDef = sc.defPct; if (cb) cb(true); api({ a: "svcList", t: tokGet() }).then(function (j) { if (j.ok) { svcItems = j.items || []; if (j.defPct != null) svcDef = j.defPct; cPut("svc", { items: svcItems, defPct: j.defPct }); } else offlineNote(j); }); return; }
+    api({ a: "svcList", t: tokGet() }).then(function (j) { if (j.ok) { svcItems = j.items || []; svcLoaded = true; if (j.defPct != null) svcDef = j.defPct; cPut("svc", { items: svcItems, defPct: j.defPct }); } if (cb) cb(j.ok); });
+  }
   function isQueue(r) { return /^(\[صف\]|ارسال از پذیرش)/.test(String(r && r.note || "")) || /ارسال از پذیرش/.test(String(r && r.note || "")) || (String(r && r.reason || "") === "در انتظار ویزیت" && !r.smsAt); }
   function ptInToday(k) { var td = apToday || isoNow(); return !!k && apItems.filter(function (x) { return !isQueue(x); }).concat(allQ()).some(function (x) { return x.pkey === k && x.date === td && x.status === "booked"; }); }
   // منشی: افزودن بیمار به «نوبت‌های امروز» دکتر (یک نوبتِ امروز با ساعت همین الان)
@@ -2982,13 +2994,18 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   var todayItems = [];
   function todayBox() { return q("[data-hb-todaybox]"); }
   function todayLoad() {
-    var box = todayBox(); if (!box) return; box.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>';
-    api({ a: "todayBundle", t: tokGet() }).then(function (j) {
-      if (!j || !j.ok || !j.tl) return todayLoadLegacy();
+    var box = todayBox(); if (!box) return; var c = cGet("today_" + (SECP ? "s" : "d"));
+    var apply = function (j, first) {
+      if (!j || !j.ok || !j.tl) return false;
       todayItems = j.tl.items || []; if (j.ap) { apItems = j.ap.items || []; apToday = j.ap.today || isoNow(); }
       if (j.q) { QSHEET = true; qItems = j.q.items || []; } if (j.inv) invItems = j.inv.items || [];
       if (j.pt && !SECP) { ptItems = j.pt.items || []; ptLoaded = true; }
-      todayRender(); setTabCount("today", 0); setTabCount("appt", apCountAll()); apRemind();
+      todayRender(); setTabCount("today", 0); setTabCount("appt", apCountAll()); if (!first) apRemind(); return true;
+    };
+    var shown = !!(c && apply(c, true)); if (!shown) box.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>';
+    api({ a: "todayBundle", t: tokGet() }).then(function (j) {
+      if (!j || !j.ok || !j.tl) { if (!shown) return todayLoadLegacy(); offlineNote(j); return; }
+      var sg = JSON.stringify(j); cPut("today_" + (SECP ? "s" : "d"), j); if (shown && JSON.stringify(c) === sg) { apRemind(); return; } apply(j, false);
     });
   }
   function todayLoadLegacy() {
@@ -3695,13 +3712,15 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     });
   }
   try { deptSync(deptsGet()); } catch (e9) {}
+  setTimeout(function () { if (!isDr() || !srvOn()) return; try { svcLoad(); if (viewOK("pharm") || viewOK("store")) stkLoad(); if (!ptLoaded && can("patients") && !SECP) api({ a: "patList", t: tokGet() }).then(function (j) { if (j && j.ok && !ptLoaded) { ptItems = j.items || []; ptLoaded = true; cPut("pat", { items: ptItems }); } }); } catch (e) {} }, 2500);
   setTimeout(meRefresh, 1200); setInterval(function () { if (!document.hidden) meRefresh(); }, 300000);
   // ---- داروخانه، انبار، تجهیزات، خرید (v40) ----
   var STK = null, stkAt = 0, stkV = "", stkQ = "", stkJd = {}, stkAfter = "";
   var STK_KIND = { pharm: "drug", store: "cons", equip: "equip" }, STK_ST = { ok: "✅ سالم", repair: "🔧 در تعمیر", broken: "⛔ خراب", retired: "🗄 کنار گذاشته" };
   var STK_UNITS = ["عدد", "ویال", "آمپول", "قرص", "بسته", "جعبه", "شیشه", "سی‌سی", "میلی‌لیتر", "گرم", "رول", "جفت"];
   function stkBox() { return q("[data-hb-stkbox]"); }
-  function stkLoad(force) { if (STK && !force && Date.now() - stkAt < 20000) return Promise.resolve(STK); return api({ a: "stkList", t: tokGet() }).then(function (j) { if (j.ok && j.items) { j.alerts = j.alerts || []; j.can = j.can || {}; STK = j; stkAt = Date.now(); stkBadge(j.alerts.length); } else if (j.ok) j = { ok: false, err: "old" }; return j; }); }
+  function stkLoad(force) { if (!STK && !force) { var kc = cGet("stk"); if (kc && kc.items) { STK = kc; stkAt = 0; api({ a: "stkList", t: tokGet() }).then(function (j) { if (j.ok && j.items) { j.alerts = j.alerts || []; j.can = j.can || {}; var chg = JSON.stringify(kc) !== JSON.stringify(j); STK = j; stkAt = Date.now(); cPut("stk", j); stkBadge(j.alerts.length); if (chg && stkBox() && STK_KIND[stkV]) stkRender(); } else offlineNote(j); }); return Promise.resolve(kc); } }
+    if (STK && !force && Date.now() - stkAt < 20000) return Promise.resolve(STK); return api({ a: "stkList", t: tokGet() }).then(function (j) { if (j.ok && j.items) { j.alerts = j.alerts || []; j.can = j.can || {}; STK = j; stkAt = Date.now(); cPut("stk", j); stkBadge(j.alerts.length); } else if (j.ok) j = { ok: false, err: "old" }; return j; }); }
   function stkBadge(n) { try { localStorage.setItem("dm_hb_stkn", String(n || 0)); } catch (x) {} [].forEach.call(document.querySelectorAll("[data-hb-stkn]"), function (e) { e.textContent = n ? toolFa(n) : ""; e.hidden = !n; }); }
   function stkMsg(h) { var bx = stkBox(); if (bx) bx.innerHTML = '<div class="hb-ptform">' + h + "</div>"; }
   function expLbl(iso) { if (!iso) return ""; var p = iso.split("-"); return toolFa(p[1] + "/" + p[0]); }
