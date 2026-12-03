@@ -3109,3 +3109,11 @@ html body .hb-tdswtop button.hb-fxplus { flex: 0 0 52px !important; width: 52px 
 .hb-busybox.hb-busyrd { background: transparent; pointer-events: none; align-items: flex-start; padding-top: 38vh; } .hb-busyrd .hb-busyin { padding: 12px 20px !important; } .hb-busyrd .hb-busyin b { font-size: 16px; } .hb-busyrd .hb-busysp { width: 24px !important; height: 24px !important; border-width: 4px !important; } .hb-busyrd small { display: none !important; }
 .hb-refyel { line-height: 1.8; } .hb-refyel span { display: inline-block; margin-top: 2px; }
 .hb-todayreason[hidden] { display: none !important; }
+/* سازگاری با مرورگر تبلت‌های قدیمی: بدون inset و gap */
+.hb-busybox { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; background: rgba(255,255,255,.55); }
+.hb-busybox[hidden] { display: none !important; }
+.hb-busyin { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; background: #fff; }
+.hb-busyin > .hb-busysp { margin-left: 16px; }
+.hb-busysp { -webkit-animation: hbspin .8s linear infinite; animation: hbspin .8s linear infinite; }
+@-webkit-keyframes hbspin { to { -webkit-transform: rotate(360deg); transform: rotate(360deg); } }
+.hb-busybox.hb-busyrd { -webkit-align-items: flex-start; align-items: flex-start; }
