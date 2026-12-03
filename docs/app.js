@@ -3545,6 +3545,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   // قالب‌های استاندارد (محدوده‌ها از برگه‌های آزمایشگاه کلینیک؛ قابل ویرایش در همین صفحه)
   function sf(l, u, d, c, ty) { return { label: l, type: ty || "num", unit: u || "", dog: d || ["", ""], cat: c || ["", ""], opts: [] }; }
   function sm(l) { return sf(l, "multi", null, null, "text"); }
+  function s1(l) { return sf(l, "multi1", null, null, "text"); }
+  function sL(l) { return sf(l, "multiL", null, null, "text"); }
   var STD_LAB = [
     { name: "CBC", fields: [sf("WBC", "10^3/µl", ["5.0", "17.0"], ["5.5", "19.5"]), sf("Lym", "%→مطلق", ["1000", "4800"], ["1500", "7000"]), sf("Mono", "%→مطلق", ["150", "1350"], ["0", "850"]), sf("Neut", "%→مطلق", ["3000", "11500"], ["2500", "12500"]), sf("Eos", "%→مطلق", ["100", "1250"], ["0", "1500"]), sf("Seg", "%→مطلق", ["3000", "11500"], ["2500", "12500"]), sf("Band", "%→مطلق", ["0", "300"], ["0", "300"]), sf("Baso", "", null, null, "text"), sf("HCT", "%", ["37", "55"], ["24", "45"]), sf("RBC", "10^6/µl", ["5.5", "8.5"], ["5", "10"]), sf("Hb", "g/dl", ["12.0", "18.0"], ["8.0", "15.0"]), sf("MCV", "fl", ["60", "77"], ["39", "55"]), sf("MCH", "pg", ["19.5", "26"], ["12.5", "17.5"]), sf("MCHC", "g/dl", ["31", "36"], ["31", "35"]), sf("RDW", "%", ["12", "15"], ["13.5", "18.5"]), sf("NRBC", "", null, null, "text"), sf("PLT", "10^3/µl", ["150", "500"], ["150", "800"]), sf("Blood Parasite", "", null, null, "text"), sf("Other Cells", "", null, null, "text")] },
     { name: "Biochemistry", fields: [sf("Albumin", "g/dl", ["2.5", "4.4"], ["2.4", "4.1"]), sf("Globulin", "g/dl", ["1.8", "4.4"], ["2.3", "5.3"]), sf("Total Protein", "g/dl", ["5.2", "7.8"], ["5.2", "8.5"]), sf("AST/GOT", "IU/L", ["5", "60"], ["5", "60"]), sf("ALT/GPT", "IU/L", ["10", "120"], ["20", "80"]), sf("ALP", "IU/L", ["10", "150"], ["6", "100"]), sf("Glucose", "mg/dl", ["65", "125"], ["65", "150"]), sf("Triglycerides", "mg/dl", ["20", "150"], ["20", "120"]), sf("Cholesterol", "mg/dl", ["112", "328"], ["70", "270"]), sf("Total Bilirubin", "mg/dl", ["0", "0.5"], ["0", "0.5"]), sf("Direct Bilirubin", "mg/dl", ["0.06", "0.12"], ["0", "0.1"]), sf("CK", "IU/L", ["10", "440"], ["60", "440"]), sf("Ca", "mg/dl", ["8", "11.5"], ["7.5", "10.8"]), sf("Mg", "mg/dl", ["1.7", "2.4"], ["1", "2.5"]), sf("Na", "mEq/L"), sf("Cl", "mEq/L"), sf("K", "mEq/L"), sf("P", "mg/dl", ["2.1", "6.3"], ["2.9", "7.6"]), sf("Fe", "mcg/dl", ["33", "147"], ["33", "134"]), sf("Lipase", "IU/L", ["30", "560"], ["10", "224"]), sf("Amylase", "IU/L", ["200", "1250"], ["220", "1500"]), sf("Uric Acid", "mg/dl"), sf("Urea", "mg/dl", ["17", "60"], ["32", "73"]), sf("BUN", "mg/dl", ["8", "28"], ["15", "34"]), sf("Scr", "mg/dl", ["0.5", "1.8"], ["0.7", "2.3"]), sf("Fibrinogen", "mg/dl", ["200", "400"], ["50", "300"]), sf("TIBC", "mcg/dl"), sf("GGT", "IU/L", ["0", "12"], ["1", "9"]), sf("LDH", "IU/L", ["50", "380"], ["46", "350"]), sf("Lactate", "mmol/L")] },
@@ -3553,9 +3555,9 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     { name: "لام مستقیم", fields: [sm("نتیجه (Result)"), sm("توضیحات (Comment)")] },
     { name: "سیتولوژی", fields: [sm("محل نمونه (Site)"), sm("یافته‌ها (Finding)"), sm("تفسیر (Interpretation)")] }
   ];
-  var STD_IMG = ["سونوگرافی", "رادیولوژی", "اکوکاردیوگرافی"].map(function (n) { return { name: n, fields: [sm("روش کار (Techniques)"), sm("یافته‌ها (Finding)"), sm("تشخیص (Interpretation)"), sm("توضیحات (Comment)")] }; });
+  var STD_IMG = ["رادیولوژی", "سونوگرافی", "اکوکاردیوگرافی"].map(function (n) { return { name: n, fields: [s1("Method"), sL("Findings"), sL("Diagnosis"), s1("Note")] }; });
   function tplStdRun(dk, done) {
-    var d = deptOne(dk) || (US.depts || []).filter(function (x) { return x.key === dk; })[0] || { name: "", kind: "" }, img = d.kind === "img" || (!d.kind && /رادیو|تصویر|سونو/.test(d.name)), set = img ? STD_IMG : STD_LAB;
+    var d = deptOne(dk) || (US.depts || []).filter(function (x) { return x.key === dk; })[0] || { name: "", kind: "" }, img = d.kind === "img" || /رادیو|تصویر|سونو|اکو/.test(d.name), set = img ? STD_IMG : STD_LAB;
     api({ a: "tplList", t: tokGet(), all: 1 }).then(function (j) {
       var have = (j.items || []).filter(function (t) { return t.dept === dk; }).map(function (t) { return t.name; }), todo = set.filter(function (t) { return have.indexOf(t.name) < 0; }), n = 0;
       var next = function () { var t = todo.shift(); if (!t) { toast(n ? "✅ " + toolFa(n) + " قالب استاندارد اضافه شد." : "همهٔ قالب‌های استاندارد از قبل هست."); done(); return; } api({ a: "tplSave", t: tokGet(), v: { dept: dk, name: t.name, fields: t.fields } }).then(function (k) { if (k.ok) n++; next(); }); };
@@ -3563,7 +3565,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     });
   }
   function refTabKey(n) { return normFa(String(n || "")).toLowerCase().replace(/\s+/g, ""); }
-  function refMine(r, tpls) { var m = tpls.filter(function (t) { return !r.dept || t.dept === r.dept; }); return m.length ? m : tpls; }
+  function refMine(r, tpls) { var m = tpls.filter(function (t) { return !r.dept || t.dept === r.dept; }); return m.length || r.dept ? m : tpls; }
   function refPrevFor(t, prev, only) {
     var rows = (prev && prev.rows) || [], pre = t.name.slice(0, 14) + " · ", o = [];
     rows.forEach(function (x) { var lb = String(x.label || ""); if (lb.indexOf(pre) === 0) o.push({ label: lb.slice(pre.length), val: x.val }); else if (lb.indexOf(" · ") < 0 && (only || (prev.tpl || "") === t.name)) o.push({ label: lb, val: x.val }); });
@@ -3598,6 +3600,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var k = spKind(sp);
     return '<div class="hb-rff">' + (k || !t.fields.some(function (f) { return f.type === "num"; }) ? "" : '<p class="hb-mut">گونه سگ یا گربه نیست؛ محدودهٔ سگ نمایش داده می‌شود.</p>') + t.fields.map(function (f, i) {
       var v = pv[f.label] || "", rg = refRange(f, sp), inp, df = rfIsDiff(t, f), ab = "";
+      if (f.type === "text" && f.unit === "multi1") return '<label class="fld hb-rfm">' + esc(f.label) + '<input type="text" maxlength="200" data-hb-rfv="' + i + '" data-multi="1"></label>';
+      if (f.type === "text" && f.unit === "multiL") return '<label class="fld hb-rfm">' + esc(f.label) + '<textarea rows="9" data-hb-rfv="' + i + '" data-multi="1"></textarea></label>';
       if (f.type === "text" && f.unit === "multi") return '<label class="fld hb-rfm">' + esc(f.label) + '<textarea rows="3" data-hb-rfv="' + i + '" data-multi="1"></textarea></label>';
       if (df) { var mm = /^([\d.]+)\s*%/.exec(faDigits2(v)); v = mm ? mm[1] : v; }
       if (f.type === "choice") inp = '<select data-hb-rfv="' + i + '"><option value=""></option>' + (f.opts || []).map(function (o) { return "<option" + (o === v ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select>";
