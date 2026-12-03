@@ -1746,7 +1746,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var internal = can("clinical"), para = deptViews("para").filter(okv), care = deptViews("care").filter(okv);
       MG.forEach(function (g, gi) {
         if (g[2] === "depts") {
-          var SX = ["", "__a", "__r"], ds = deptsGet().filter(function (d) { return SX.some(function (x) { return okv("dp_" + d.key + x); }); }); if (!ds.length) return;
+          var SX = ["", "__a", "__r"], ds = deptsGet().filter(function (d) { return SX.some(function (x) { return okv("dp_" + d.key + x); }); }).map(function (d, i) { return { d: d, i: i }; }).sort(function (a, b) { var ia = a.d.name === "داخلی" ? 0 : 1, ib = b.d.name === "داخلی" ? 0 : 1; return ia - ib || a.i - b.i; }).map(function (o) { return o.d; }); if (!ds.length) return;
           var curK = /^dp_/.test(cur) ? dvKey(cur) : "", sub = "", paraDone = false, di = 0;
           var dgroup = function (id, d) { var o = curK === d.key; return hdr(id, deptIcon(d.name) + " " + esc(d.name), o) + '<div class="hb-msub hb-msub2" data-hb-msub="' + id + '"' + (o ? "" : " hidden") + ">" + SX.filter(function (x) { return okv("dp_" + d.key + x); }).map(function (x) { return leaf("dp_" + d.key + x, "hb-mis hb-mis2"); }).join("") + "</div>"; };
           ds.forEach(function (d) {
