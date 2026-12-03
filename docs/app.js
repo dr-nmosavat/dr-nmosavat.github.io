@@ -1386,6 +1386,13 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     m.addEventListener("click", function (e) { var t = e.target; if (t.closest("[data-hb-askok]")) { m.remove(); cb(); } else if (t.closest("[data-hb-askno]") || t === m) m.remove(); });
     document.body.appendChild(m);
   }
+  function hbChoice(msg, btns, noText) {
+    var m = document.createElement("div"); m.className = "hb-bnm"; m.setAttribute("data-hb-ask", "");
+    m.innerHTML = '<div class="hb-bnbox"><label>' + esc(msg) + '</label><div class="hb-askb hb-askc">' + btns.map(function (b, i) { return '<button type="button" class="btn ' + (b.cls || "ghost") + '" data-hb-chi="' + i + '">' + esc(b.t) + "</button>"; }).join("") + (noText ? '<button type="button" class="btn ghost" data-hb-askno>' + esc(noText) + "</button>" : "") + "</div></div>";
+    m.addEventListener("click", function (e) { var t = e.target, c = t.closest && t.closest("[data-hb-chi]"); if (c) { m.remove(); btns[+c.getAttribute("data-hb-chi")].cb(); } else if ((t.closest && t.closest("[data-hb-askno]")) || t === m) m.remove(); });
+    document.body.appendChild(m);
+  }
+  function ptRefAsk(pkey) { var pg = ptGroup(pkey), g0 = pg[0]; if (!g0 || !can("refer")) return; refForm(Object.assign({}, g0, ptEff(pg)), ""); }
   function askNewPass(oldPw) {
     var m = document.createElement("div"); m.className = "hb-bnm"; m.setAttribute("data-hb-npm", "");
     m.innerHTML = '<div class="hb-bnbox"><label>رمز شما موقت است؛ یک رمز تازه برای خودتان بگذارید</label><input type="password" dir="ltr" data-hb-np1 placeholder="رمز تازه (حداقل ۴ حرف)" autocomplete="new-password"><input type="password" dir="ltr" data-hb-np2 placeholder="تکرار رمز تازه" autocomplete="new-password"><p class="hb-err" data-hb-nperr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-npok>ذخیرهٔ رمز</button><button type="button" class="btn ghost" data-hb-npno>بعداً</button></div></div>';
@@ -2905,6 +2912,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         if (fa) { api({ a: "apSet", t: tokGet(), id: fa, status: "done" }); apItems.forEach(function (x) { if (x.id === fa) x.status = "done"; }); }
         if (SECP || mode === "today") { if (!fa) ptToday(j.item, null, ""); ptMode = "list"; if (SECP) ptShow(); else dview("today"); } else { ptMode = "file"; ptShow(); }
         if (wantSms) ptSendSms(j.item.pkey);
+        if ((SECP || mode === "today") && can("refer")) { var pk0 = j.item.pkey; hbChoice("پرونده ثبت شد. می‌خواهید به بخشی ارجاع بدهید؟", [{ t: "📤 بله، ارجاع به بخش", cls: "primary", cb: function () { ptRefAsk(pk0); } }, { t: "نه، فقط لیست امروز", cls: "ghost", cb: function () {} }]); }
       });
       return;
     }
@@ -2971,7 +2979,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-hb-lkpick]"); if (!b) return;
     var ctx = b.getAttribute("data-hb-lkpick"), it = (lkRes[ctx] || [])[+b.getAttribute("data-i")]; if (!it) return;
-    if (ctx === "pt" && it.kind === "patient" && it.pkey && SECP) { if (confirm("«" + it.name + "» قبلاً پرونده دارد. به لیست امروز دکتر اضافه شود؟")) { ptToday(it); ptMode = "list"; ptShow(); } return; }
+    if (ctx === "pt" && it.kind === "patient" && it.pkey && SECP) { var bt0 = [{ t: "📅 بردن به لیست امروز", cls: "primary", cb: function () { ptToday(it); ptMode = "list"; ptShow(); } }]; if (can("refer")) bt0.push({ t: "📤 ارجاع به بخش", cls: "primary", cb: function () { ptMode = "list"; ptShow(); ptRefAsk(it.pkey); } }); hbChoice("«" + it.name + "» قبلاً پرونده دارد. چه کار کنیم؟", bt0, "انصراف"); return; }
     if (ctx === "pt" && it.kind === "patient" && it.pkey) { if (confirm("«" + it.name + "» قبلاً پرونده دارد. پرونده‌اش باز شود؟ (برای مراجعهٔ جدید از داخل پرونده ثبت کنید)")) { ptPre = null; ptJump(it.pkey); } return; }
     var F = ctx === "ap" ? apF : ptF;
     ["name", "owner", "breed"].forEach(function (k) { var x = F(k); if (x && it[k]) x.value = it[k]; }); if (it.phone) F("phone").value = it.phone;
