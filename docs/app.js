@@ -4234,14 +4234,15 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   }
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hb-cashopen]"); if (!b) return; invOpenId = b.getAttribute("data-hb-cashopen"); dview("today"); });
   (function () {
-    if (!DRPAGE) return; var last = window.scrollY || 0;
+    if (!DRPAGE) return; var last = window.scrollY || 0, acc = 0;
     window.addEventListener("scroll", function () {
       var hd = document.querySelector(".hb-staffhdr"); if (!hd) return;
-      if (window.innerWidth > 760 && window.innerHeight > 600) { hd.classList.remove("hb-hide"); document.body.classList.remove("hb-hdrhidden"); return; }
-      var y = window.scrollY || 0, hide = hd.classList.contains("hb-hide");
-      if (!hide && y > 90 && y > last + 8) { hd.classList.add("hb-hide"); document.body.classList.add("hb-hdrhidden"); }
-      else if (hide && (y < last - 8 || y < 40)) { hd.classList.remove("hb-hide"); document.body.classList.remove("hb-hdrhidden"); }
-      last = y;
+      var touch = false; try { touch = window.matchMedia("(pointer: coarse)").matches; } catch (e8) {}
+      if (!touch && window.innerWidth > 760 && window.innerHeight > 600) { hd.classList.remove("hb-hide"); document.body.classList.remove("hb-hdrhidden"); return; }
+      var y = window.scrollY || 0, hide = hd.classList.contains("hb-hide"), dy = y - last; last = y;
+      if (dy === 0) return; acc = (dy > 0) === (acc > 0) ? acc + dy : dy;   // جمع حرکت پیوسته؛ اسکرول نرم با گام‌های کوچک هم حساب می‌شود
+      if (!hide && y > 90 && acc > 24) { hd.classList.add("hb-hide"); document.body.classList.add("hb-hdrhidden"); acc = 0; }
+      else if (hide && (acc < -24 || y < 40)) { hd.classList.remove("hb-hide"); document.body.classList.remove("hb-hdrhidden"); acc = 0; }
     }, { passive: true });
   })();
   function repBox() { return q("[data-hb-repbox]"); }
