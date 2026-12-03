@@ -3139,3 +3139,6 @@ html body .hb-tdswtop button.hb-fxplus { flex: 0 0 52px !important; width: 52px 
 .hb-rcag { display: flex; gap: 6px; flex-wrap: wrap; } .hb-rcag .btn { min-height: 44px; margin: 0; background: #fff; }
 .hb-rcmut { display: block; margin-top: 8px; color: #c9dbf3; font-size: 12px; }
 .hb-rcag .btn, html body .hb-rcbar .hb-rcag .btn { color: #1f3b63 !important; background: #fff !important; font-weight: 700; padding: 0 12px; }
+
+html body .hb-rff .hb-rfm, html body .hb-rfm { direction: ltr; text-align: left; font-weight: 700; color: #1f3b63; font-size: 14px; }
+.hb-rfm input, .hb-rfm textarea { unicode-bidi: plaintext; text-align: start; font-weight: 400; margin-top: 4px; width: 100%; box-sizing: border-box; }
