@@ -1310,7 +1310,28 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function cClear() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("dm_hb_c_") === 0) localStorage.removeItem(k); }); } catch (e) {} }
   var offNote = 0;
   function offlineNote(j) { if (j && j.ok === false && j.err === "net" && Date.now() - offNote > 30000) { offNote = Date.now(); toast("⚠️ اینترنت قطع یا ضعیف است؛ آخرین داده‌های ذخیره‌شده نشان داده می‌شود و ثبت‌ها انجام نمی‌شود.", 6000); } }
-  function api(body) { return api1(body).then(function (j) { return j && j.ok === false && j.err === "net" && API_RETRY[body.a] ? new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return api1(body); }) : j; }); }
+  // نشان‌دادن «در حال انجام»: نوار باریک بالای صفحه برای همهٔ درخواست‌ها، و کادر «لطفاً منتظر بمانید» وسط صفحه برای کارهای ثبت و ارسال
+  var BUSY = { n: 0, h: 0, tb: 0, th: 0, tm: 0, tg: 0, bar: null, box: null, iv: 0, w: 0 };
+  var HEAVY = /^(drLogin|patSave|patSms|patDel|apSave|apSet|qAdd|qSet|refSave|refDone|refResult|refSet|refSms|refShare|refSvc|invSave|invPay|invVoid|invDisc|msgSend|msgFileSet|msgFree|msgCfgSet|userSave|roleSave|deptSave|itemSave|buySave|buySet|svcSave|stkUse|stkAdj|savePet|saveRec|delRec|deletePet|cfgSet|tplSave|pwChange|petRemind|apRemind|fileUp|eqLogSave)$/;
+  function busyEl() {
+    if (BUSY.bar || !document.body) return;
+    var b = document.createElement("div"); b.className = "hb-busybar"; b.hidden = true; b.innerHTML = "<i></i>"; document.body.appendChild(b); BUSY.bar = b;
+    var x = document.createElement("div"); x.className = "hb-busybox"; x.hidden = true; x.setAttribute("role", "status"); x.innerHTML = '<div class="hb-busyin"><span class="hb-busysp"></span><b>لطفاً منتظر بمانید…</b></div>'; document.body.appendChild(x); BUSY.box = x;
+  }
+  function busyGo(heavy) {
+    BUSY.n++; if (heavy) BUSY.h++;
+    if (BUSY.n === 1) { clearTimeout(BUSY.tb); BUSY.tb = setTimeout(function () { busyEl(); if (!BUSY.bar || BUSY.n < 1) return; var i = BUSY.bar.firstChild; BUSY.w = 8; i.style.width = "8%"; BUSY.bar.hidden = false; clearInterval(BUSY.iv); BUSY.iv = setInterval(function () { BUSY.w += (90 - BUSY.w) * 0.12; i.style.width = BUSY.w + "%"; }, 200); }, 250); }
+    if (heavy && BUSY.h === 1) { clearTimeout(BUSY.th); clearTimeout(BUSY.tm); clearTimeout(BUSY.tg); BUSY.th = setTimeout(function () { busyEl(); if (!BUSY.box || BUSY.h < 1) return; BUSY.box.querySelector("b").textContent = "لطفاً منتظر بمانید…"; BUSY.box.hidden = false; }, 450); BUSY.tm = setTimeout(function () { if (BUSY.box && !BUSY.box.hidden) BUSY.box.querySelector("b").textContent = "کمی طول کشید؛ لطفاً منتظر بمانید…"; }, 8000); BUSY.tg = setTimeout(function () { BUSY.h = 0; if (BUSY.box) BUSY.box.hidden = true; }, 45000); }
+  }
+  function busyEnd(heavy) {
+    BUSY.n = Math.max(0, BUSY.n - 1); if (heavy) BUSY.h = Math.max(0, BUSY.h - 1);
+    if (BUSY.h === 0) { clearTimeout(BUSY.th); clearTimeout(BUSY.tm); clearTimeout(BUSY.tg); if (BUSY.box) BUSY.box.hidden = true; }
+    if (BUSY.n === 0) { clearTimeout(BUSY.tb); clearInterval(BUSY.iv); if (BUSY.bar && !BUSY.bar.hidden) { BUSY.bar.firstChild.style.width = "100%"; var bb = BUSY.bar; setTimeout(function () { if (BUSY.n === 0) { bb.hidden = true; bb.firstChild.style.width = "0"; } }, 260); } }
+  }
+  function api(body) {
+    var hv = HEAVY.test(body && body.a || ""); busyGo(hv);
+    return api1(body).then(function (j) { return j && j.ok === false && j.err === "net" && API_RETRY[body.a] ? new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return api1(body); }) : j; }).then(function (j) { busyEnd(hv); return j; }, function (er) { busyEnd(hv); throw er; });
+  }
   function api1(body) {
     // آیپد/آیفون قدیمی (iOS ≤ ۱۴): اول روش «اسکریپت» (JSONP) که مثل باز کردن صفحه است؛ اگر نشد، روش معمول
     var enc = JSON.stringify(body);
@@ -3067,15 +3088,15 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   var tdRefs = {}, tdRefsAt = 0, tdRefsSig = "";
   function tdRefsLoad() {
     if (!srvOn() || !isDr() || !(can("patients") || can("clinical")) || Date.now() - tdRefsAt < 15000) return;
-    var seen = {}, pks = todayEntries().done.map(function (e) { return e.pkey; }).filter(function (k) { if (!k || seen[k]) return false; seen[k] = 1; return true; }).slice(0, 20); if (!pks.length) return; tdRefsAt = Date.now();
-    Promise.all(pks.map(function (pk) { return api({ a: "refList", t: tokGet(), scope: "pkey", pkey: pk }).then(function (j) { return [pk, j && j.ok ? (j.items || []).filter(function (x) { return x.date === isoNow(); }).map(function (x) { return { d: x.toName, s: x.status }; }) : []]; }); })).then(function (a) { var m = {}; a.forEach(function (x) { if (x[1].length) m[x[0]] = x[1]; }); var sig = JSON.stringify(m); tdRefs = m; if (sig !== tdRefsSig) { tdRefsSig = sig; todayRender(); } });
+    var seen = {}, te0 = todayEntries(), pks = te0.done.concat(te0.wait).map(function (e) { return e.pkey; }).filter(function (k) { if (!k || seen[k]) return false; seen[k] = 1; return true; }).slice(0, 20); if (!pks.length) return; tdRefsAt = Date.now();
+    Promise.all(pks.map(function (pk) { return api({ a: "refList", t: tokGet(), scope: "pkey", pkey: pk }).then(function (j) { return [pk, j && j.ok ? (j.items || []).filter(function (x) { return x.date === isoNow(); }).map(function (x) { return { d: x.toName, s: x.status, c: String(x.created || "") }; }) : []]; }); })).then(function (a) { var m = {}; a.forEach(function (x) { if (x[1].length) m[x[0]] = x[1]; }); var sig = JSON.stringify(m); tdRefs = m; if (sig !== tdRefsSig) { tdRefsSig = sig; todayRender(); } });
   }
   function qCard(e, done) {
     var open = e.pkey ? 'data-hb-tdpt="' + esc(e.pkey) + '"' : (e.ap ? 'data-hb-apvisit="' + esc(e.k) + '"' : "data-hb-apgo");
     var tag = e.ap ? ' <span class="hb-tdtag">🗓 نوبت' + (done ? " داشت" : "") + (e.ap.time ? " " + toolFa(e.ap.time) : "") + "</span>" : "";
-    var st = done ? ' <span class="hb-tdvb">ویزیت شد</span>' : ' <span class="hb-tdwb">⏳ در انتظار</span>', iv = done && e.pkey ? invOf(e.pkey) : null, rf = done && e.pkey ? tdRefs[e.pkey] : null, rfo = rf ? rf.filter(function (x) { return x.s !== "done"; }) : [];
-    if (rfo.length) { var rfn = []; rfo.forEach(function (x) { if (rfn.indexOf(x.d) < 0) rfn.push(x.d); }); st = rfo.some(function (x) { return x.s === "open"; }) ? ' <span class="hb-tdyb">⏳ در جریان · ارجاع به ' + esc(rfn.join(" و ")) + "</span>" : ' <span class="hb-tdyb">🧪 نتیجه آماده · در انتظار هزینه (' + esc(rfn.join(" و ")) + ")</span>"; }
-    else if (rf && rf.length) st += ' <span class="hb-tdrdn">ارجاع تمام شد</span>';
+    var st = done ? ' <span class="hb-tdvb">ویزیت شد</span>' : ' <span class="hb-tdwb">⏳ در انتظار</span>', iv = done && e.pkey ? invOf(e.pkey) : null, rf = e.pkey ? tdRefs[e.pkey] : null, rfo = rf ? rf.filter(function (x) { return x.s !== "done"; }) : [];
+    if (rfo.length) { rfo = rfo.slice().sort(function (a, b) { return a.c < b.c ? 1 : a.c > b.c ? -1 : 0; }); var rfn = []; rfo.forEach(function (x) { if (rfn.indexOf(x.d) < 0) rfn.push(x.d); }); var rl = esc(rfn[0]) + (rfn.length > 1 ? " (و " + toolFa(rfn.length - 1) + " بخش دیگر)" : ""); st = rfo.some(function (x) { return x.s === "open"; }) ? ' <span class="hb-tdyb">⏳ ' + (done ? "در جریان" : "در انتظار") + " · ارجاع به " + rl + "</span>" : ' <span class="hb-tdyb">🧪 نتیجه آماده · در انتظار هزینه (' + esc(rfn[0]) + ")</span>"; }
+    else if (rf && rf.length && done) st += ' <span class="hb-tdrdn">ارجاع تمام شد</span>';
     if (iv) { st += iv.status === "paid" ? ' <span class="hb-ivb hb-ivok">✅ تسویه · ' + money(iv.total) + "</span>" : iv.status === "free" ? ' <span class="hb-ivb">تخفیف کامل</span>' : ' <span class="hb-ivb hb-ivpend">💳 ' + money(iv.total - iv.paid) + "</span>"; if (SECP || iv.status === "pending" || iv.status === "partial") open = 'data-hb-invopen="' + esc(iv.id) + '"'; }
     tdEnt[e.k] = e; var del = (!done && can("refer") && e.pkey ? '<button type="button" class="btn small ghost hb-qsend" data-hb-tdsendq="' + esc(e.k) + '">📤 بخش</button>' : "") + (!done ? '<button type="button" class="hb-qdel" data-hb-qdel="' + esc(e.k) + '" aria-label="حذف از امروز" title="حذف از امروز">✕</button>' : "");
     return '<div class="hb-qrw hb-tdc' + (done ? " hb-tdv" : " hb-tdw") + (rfo.length ? " hb-tdyel" : "") + (iv && (iv.status === "pending" || iv.status === "partial") ? " hb-tdpay" : "") + '"><button type="button" class="hb-qr1" ' + open + "><b>" + (done ? "✅ " : "") + esc(e.name || "—") + st + tag + "</b><small>" + esc(e.species || "") + (e.owner ? " · " + esc(e.owner) : "") + (!e.ap && e.q && e.q.time && !done ? " · ورود " + toolFa(e.q.time) : "") + "</small>" + (!done && todayReason(e) ? '<small class="hb-tdrs">🗣 شکایت: ' + esc(todayReason(e)) + "</small>" : "") + "</button>" + (e.phone ? '<a class="hb-call hb-callq" dir="ltr" href="tel:' + esc(e.phone) + '">📞 ' + esc(e.phone) + "</a>" : "") + del + "</div>";
@@ -3706,7 +3727,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var v = { pkey: r.pkey, vid: m._vid, name: r.name, species: r.species, owner: ((r.otitle || "") + " " + (r.owner || "")).trim(), phone: r.phone, fno: r.fno, reason: rs, note: nfull, services: svs, x: { birth: r.birth || "", breed: r.breed || "" } };
       if (to.charAt(0) === "d") v.dept = to.slice(2); else v.toId = to.slice(2);
       t.closest("[data-hb-rfsave]").disabled = true;
-      api({ a: "refSave", t: tokGet(), v: v }).then(function (j) { if (!j.ok) { t.closest("[data-hb-rfsave]").disabled = false; er.textContent = errMsg(j.err); er.hidden = false; return; } refClose(); toast("✅ ارجاع به " + j.item.toName + " فرستاده شد."); });
+      api({ a: "refSave", t: tokGet(), v: v }).then(function (j) { if (!j.ok) { t.closest("[data-hb-rfsave]").disabled = false; er.textContent = errMsg(j.err); er.hidden = false; return; } refClose(); toast("✅ ارجاع به " + j.item.toName + " فرستاده شد."); tdRefsAt = 0; try { if (todayBox()) { todayRender(); tdRefsLoad(); } } catch (e5) {} });
       return;
     }
   });
