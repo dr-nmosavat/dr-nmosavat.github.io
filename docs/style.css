@@ -3092,3 +3092,4 @@ html body .hb-tdswtop { align-self: stretch; } html body .hb-tdswtop .btn { heig
 .hb-swmode [data-hb-grp="clients"] { display: none !important; }
 html body .hb-tdswtop { flex: 1 1 auto; gap: 8px; } html body .hb-tdswtop .btn { flex: 1; width: auto; font-size: 15px; }
 .hb-swmode [data-hb-plus] { display: none !important; }
+.hb-secadd { color: #0b7a3b !important; font-weight: 800; }
