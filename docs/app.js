@@ -2708,7 +2708,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     return (SECP ? [] : [{ k: "int", name: "داخلی", icon: "🩺", n: ptGroup(ptCur).length + merged }]).concat(cats);
   }
   function ptRefYel() {
-    var sl = q("[data-hb-refyel]"); if (!sl) return; var td = isoNow(), pk = sl.getAttribute("data-pk"), ev = emptyTodayVisit(pk), cm = ev && ev.reason ? ev.reason : "";
+    var sl = q("[data-hb-refyel]"); if (!sl) return; var td = isoNow(), pk = sl.getAttribute("data-pk"), cm = sl.getAttribute("data-cm") || "";
     var notes = []; (ptRefPk === pk ? ptRefItems || [] : []).filter(function (x) { return x.date === td && x.note; }).sort(function (a, b) { return String(a.created || "") < String(b.created || "") ? 1 : -1; }).forEach(function (x) { if (notes.indexOf(x.note) < 0) notes.push(x.note); });
     sl.hidden = !cm && !notes.length; sl.innerHTML = (cm ? "🗣 شکایت پذیرش: <b>" + esc(cm) + "</b>" : "") + (notes.length ? (cm ? " &nbsp;·&nbsp; " : "") + "📝 شرح ارجاع: <b>" + notes.map(esc).join(" ، ") + "</b>" : "");
   }
@@ -2804,7 +2804,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var dbt = invItems.filter(function (x) { return x.pkey === r.pkey && (x.status === "pending" || x.status === "partial"); }).reduce(function (t0, x) { return t0 + x.total - x.paid; }, 0), tot0 = invItems.filter(function (x) { return x.pkey === r.pkey && x.status !== "void"; }), sm = tot0.reduce(function (t0, x) { return t0 + x.total; }, 0);
       box.innerHTML = '<button type="button" class="btn small ghost hb-ptbk" data-hb-ptback>→ برگشت</button>' + (billDraft && billDraft.pkey === ptCur ? '<button type="button" class="btn small primary hb-ptbk hb-resume" data-hb-billresume>↩ برگشت به فاکتور (خدمات انتخاب‌شده حفظ شده)</button>' : "")
         + '<div class="hb-ptfile" data-hb-ptfile><h4 class="hb-ptsec">اطلاعات پت و سرپرست</h4><div class="hb-ptinfo"><b class="hb-ptn1">' + esc(r.name) + "</b>" + (r.fno ? '<span class="hb-fno">پروندهٔ ' + esc(r.fno) + "</span>" : "") + "<span>" + esc(r.species) + (r.breed ? " · " + esc(r.breed) : "") + (r.owner ? " · سرپرست: " + esc(r.owner) : "") + "</span>" + ((r.sex || r.neut || r.birth) ? '<span class="hb-ptmeta">' + [r.sex, r.neut, r.birth ? "سن: " + ptAge(r.birth) + " (تولد " + (function () { var j = g2j(r.birth); return MON[j[1] - 1] + " " + toolFa(j[0]); })() + ")" : ""].filter(Boolean).map(esc).join(" · ") + "</span>" : "") + (r.phone ? '<a class="hb-call" dir="ltr" href="tel:' + esc(r.phone) + '">📞 ' + esc(r.phone) + "</a>" : "<small>شمارهٔ تماس ثبت نشده</small>") + "</div>"
-        + (SECP ? "" : '<p class="hb-todayreason" data-hb-refyel data-pk="' + esc(r.pkey) + '" hidden></p>')
+        + (SECP ? "" : (function () { var tv0 = emptyTodayVisit(r.pkey), c0 = tv0 && tv0.reason ? tv0.reason : ""; return '<p class="hb-todayreason" data-hb-refyel data-pk="' + esc(r.pkey) + '" data-cm="' + esc(c0) + '"' + (c0 ? "" : " hidden") + ">" + (c0 ? "🗣 شکایت پذیرش: <b>" + esc(c0) + "</b>" : "") + "</p>"; })())
         + (SECP ? "" : '<p class="hb-ptlastl">اولین مراجعه: ' + esc(fd(g[g.length - 1].date)) + (g.length > 1 ? " · " + toolFa(g.length) + " مراجعه" : "") + "</p>" + '<p class="hb-smsst" data-hb-ptsmsst>' + smsLine(r.pkey) + "</p>")
         + "</div>"
         + (SECP ? "" : ptFormHtml())

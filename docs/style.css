@@ -3108,3 +3108,4 @@ html body .hb-tdswtop button.hb-fxplus { flex: 0 0 52px !important; width: 52px 
 .hb-busyin { padding: 22px 30px !important; gap: 16px !important; } .hb-busyin b { display: block; font-size: 20px; color: #0f2f5c; } .hb-busyin small { display: block; margin-top: 4px; font-size: 15px; color: #4a6384; } .hb-busysp { width: 38px !important; height: 38px !important; border-width: 5px !important; }
 .hb-busybox.hb-busyrd { background: transparent; pointer-events: none; align-items: flex-start; padding-top: 38vh; } .hb-busyrd .hb-busyin { padding: 12px 20px !important; } .hb-busyrd .hb-busyin b { font-size: 16px; } .hb-busyrd .hb-busysp { width: 24px !important; height: 24px !important; border-width: 4px !important; } .hb-busyrd small { display: none !important; }
 .hb-refyel { line-height: 1.8; } .hb-refyel span { display: inline-block; margin-top: 2px; }
+.hb-todayreason[hidden] { display: none !important; }
