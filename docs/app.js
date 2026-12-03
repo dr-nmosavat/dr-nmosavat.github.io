@@ -2708,8 +2708,9 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     return (SECP ? [] : [{ k: "int", name: "داخلی", icon: "🩺", n: ptGroup(ptCur).length + merged }]).concat(cats);
   }
   function ptRefYel() {
-    var sl = q("[data-hb-refyel]"); if (!sl) return; var td = isoNow(), rows = (ptRefItems || []).filter(function (x) { return x.date === td && (x.note || x.reason); }).sort(function (a, b) { return String(a.created || "") < String(b.created || "") ? 1 : -1; });
-    sl.innerHTML = rows.map(function (x) { return '<p class="hb-todayreason hb-refyel">📤 ارجاع به ' + esc(x.toName || "بخش") + (x.fromName ? " (از " + esc(x.fromName) + ")" : "") + ": <b>" + esc(x.reason || "") + "</b>" + (x.note ? '<br><span>📝 شرح ارجاع: <b>' + esc(x.note) + "</b></span>" : "") + "</p>"; }).join("");
+    var sl = q("[data-hb-refyel]"); if (!sl) return; var td = isoNow(), pk = sl.getAttribute("data-pk"), ev = emptyTodayVisit(pk), cm = ev && ev.reason ? ev.reason : "";
+    var notes = []; (ptRefPk === pk ? ptRefItems || [] : []).filter(function (x) { return x.date === td && x.note; }).sort(function (a, b) { return String(a.created || "") < String(b.created || "") ? 1 : -1; }).forEach(function (x) { if (notes.indexOf(x.note) < 0) notes.push(x.note); });
+    sl.hidden = !cm && !notes.length; sl.innerHTML = (cm ? "🗣 شکایت پذیرش: <b>" + esc(cm) + "</b>" : "") + (notes.length ? (cm ? " &nbsp;·&nbsp; " : "") + "📝 شرح ارجاع: <b>" + notes.map(esc).join(" ، ") + "</b>" : "");
   }
   function ptRefsLoad(pk, force) {
     if (!force && ptRefPk === pk && Date.now() - ptRefAt < 15000) { ptCatRender(); ptRefYel(); return; }
@@ -2803,14 +2804,14 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var dbt = invItems.filter(function (x) { return x.pkey === r.pkey && (x.status === "pending" || x.status === "partial"); }).reduce(function (t0, x) { return t0 + x.total - x.paid; }, 0), tot0 = invItems.filter(function (x) { return x.pkey === r.pkey && x.status !== "void"; }), sm = tot0.reduce(function (t0, x) { return t0 + x.total; }, 0);
       box.innerHTML = '<button type="button" class="btn small ghost hb-ptbk" data-hb-ptback>→ برگشت</button>' + (billDraft && billDraft.pkey === ptCur ? '<button type="button" class="btn small primary hb-ptbk hb-resume" data-hb-billresume>↩ برگشت به فاکتور (خدمات انتخاب‌شده حفظ شده)</button>' : "")
         + '<div class="hb-ptfile" data-hb-ptfile><h4 class="hb-ptsec">اطلاعات پت و سرپرست</h4><div class="hb-ptinfo"><b class="hb-ptn1">' + esc(r.name) + "</b>" + (r.fno ? '<span class="hb-fno">پروندهٔ ' + esc(r.fno) + "</span>" : "") + "<span>" + esc(r.species) + (r.breed ? " · " + esc(r.breed) : "") + (r.owner ? " · سرپرست: " + esc(r.owner) : "") + "</span>" + ((r.sex || r.neut || r.birth) ? '<span class="hb-ptmeta">' + [r.sex, r.neut, r.birth ? "سن: " + ptAge(r.birth) + " (تولد " + (function () { var j = g2j(r.birth); return MON[j[1] - 1] + " " + toolFa(j[0]); })() + ")" : ""].filter(Boolean).map(esc).join(" · ") + "</span>" : "") + (r.phone ? '<a class="hb-call" dir="ltr" href="tel:' + esc(r.phone) + '">📞 ' + esc(r.phone) + "</a>" : "<small>شمارهٔ تماس ثبت نشده</small>") + "</div>"
-        + (SECP || !emptyTodayVisit(r.pkey) || !emptyTodayVisit(r.pkey).reason ? "" : '<p class="hb-todayreason">🗣 شکایت پذیرش: <b>' + esc(emptyTodayVisit(r.pkey).reason) + "</b></p>") + (SECP ? "" : '<div data-hb-refyel></div>')
+        + (SECP ? "" : '<p class="hb-todayreason" data-hb-refyel data-pk="' + esc(r.pkey) + '" hidden></p>')
         + (SECP ? "" : '<p class="hb-ptlastl">اولین مراجعه: ' + esc(fd(g[g.length - 1].date)) + (g.length > 1 ? " · " + toolFa(g.length) + " مراجعه" : "") + "</p>" + '<p class="hb-smsst" data-hb-ptsmsst>' + smsLine(r.pkey) + "</p>")
         + "</div>"
         + (SECP ? "" : ptFormHtml())
         + (can("refer") && srvOn() ? '<div class="hb-btns hb-center hb-refbw"><button type="button" class="btn small ghost" data-hb-refbtn="' + esc(r.pkey) + '">📤 ارجاع به بخش / همکار</button></div>' : "")
         + '<div class="hb-ftabs' + (msgTabOK() ? " four" : " three") + '"><button type="button" class="btn' + (ptTab === "ops" ? " primary" : " ghost") + '" data-hb-pttab="ops">⚙️ عملیات</button><button type="button" class="btn' + (ptTab === "inv" ? " primary" : " ghost") + '" data-hb-pttab="inv">🧾 فاکتورها</button>' + '<button type="button" class="btn' + (ptTab === "med" ? " primary" : " ghost") + '" data-hb-pttab="med">' + "سوابق</button>" + (msgTabOK() ? '<button type="button" class="btn' + (ptTab === "msg" ? " primary" : " ghost") + '" data-hb-pttab="msg">📩 پیام‌ها</button>' : "") + "</div>"
         + '<div data-hb-pttabbox>' + (ptTab === "inv" ? ptInvHtml(r.pkey, g) : ptTab === "med" ? (SECP ? "" : '<div data-hb-ptint>' + ptMedHtml(g) + "</div>") + '<div data-hb-ptrefs></div>' : ptTab === "msg" ? '<div data-hb-msgfile></div>' : ptTab === "ops" ? ptOpsHtml(r) : "") + "</div>";
-      brFill(box, "pt"); if (srvOn()) ptRefsLoad(r.pkey); if (ptTab === "msg" && msgTabOK()) msgFileLoad(r.pkey); if (ptTab === "ops") { ptIdInit(r); if (ptOpenEdit) { var f0 = q("[data-hb-ptidf]"), a0 = q(".hb-ptacts"); if (f0) f0.hidden = false; if (a0) a0.hidden = true; } }
+      brFill(box, "pt"); ptRefYel(); if (srvOn()) ptRefsLoad(r.pkey); if (ptTab === "msg" && msgTabOK()) msgFileLoad(r.pkey); if (ptTab === "ops") { ptIdInit(r); if (ptOpenEdit) { var f0 = q("[data-hb-ptidf]"), a0 = q(".hb-ptacts"); if (f0) f0.hidden = false; if (a0) a0.hidden = true; } }
       if (ptTab === "inv") { if (invOpenId && invItems.some(function (x) { return x.id === invOpenId && x.pkey === r.pkey; })) invMount(invOpenId); }
       if (!SECP) {
         ptInitVisit(ptEditV);
