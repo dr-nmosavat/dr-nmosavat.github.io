@@ -3142,3 +3142,4 @@ html body .hb-tdswtop button.hb-fxplus { flex: 0 0 52px !important; width: 52px 
 
 html body .hb-rff .hb-rfm, html body .hb-rfm { direction: ltr; text-align: left; font-weight: 700; color: #1f3b63; font-size: 14px; }
 .hb-rfm input, .hb-rfm textarea { unicode-bidi: plaintext; text-align: start; font-weight: 400; margin-top: 4px; width: 100%; box-sizing: border-box; }
+.hb-cashdue { border: 2px solid #e57373 !important; background: #fff1f1 !important; -webkit-animation: hbpulse 1.6s ease-in-out infinite; animation: hbpulse 1.6s ease-in-out infinite; } .hb-cashdue b { color: #b3261e; }
