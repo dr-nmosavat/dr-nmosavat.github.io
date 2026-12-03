@@ -3040,8 +3040,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     list.forEach(function (e) { ((e.pkey && (visitedToday(e.pkey) || invOf(e.pkey))) || (e.q && e.q.status === "done") || (e.ap && e.ap.status === "done") ? done : wait).push(e); });
     var rk = function (e) { var iv = invOf(e.pkey), ix = iv ? invItems.indexOf(iv) : -1; if (ix >= 0) return ix + 1; var v = ptGroup(e.pkey)[0]; return 0 - (v && v.created ? 1 : 0); };   // بدون فاکتور (تازه‌ترین) بالا، بعد فاکتور جدیدتر
     done = done.map(function (e, i) { return { e: e, i: i }; }).sort(function (a, b) { var x = rk(a.e), y = rk(b.e); return x !== y ? x - y : b.i - a.i; }).map(function (o) { return o.e; });
-    var tk = function (e) { return (e.ap && e.ap.time) || (e.q && e.q.time) || "99"; };
-    wait.sort(function (a, b) { return tk(a) < tk(b) ? -1 : tk(a) > tk(b) ? 1 : 0; });
+    var tk = function (e) { return (e.ap && e.ap.time) || (e.q && e.q.time) || "00"; };
+    wait.sort(function (a, b) { return tk(a) < tk(b) ? 1 : tk(a) > tk(b) ? -1 : 0; });   // تازه‌ترین بالا
     return { wait: wait, done: done, other: other };
   }
   var tdAll = [], tdAllAt = 0, tdAllSig = "";
@@ -4117,6 +4117,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     }
   });
   document.addEventListener("input", function (e) { var t = e.target; if (t && t.matches && t.matches("[data-hb-mnq]")) { mnQ = t.value; var p0 = t.selectionStart; mineRender(); var n = q("[data-hb-mnq]"); if (n) { n.focus(); try { n.setSelectionRange(p0, p0); } catch (x) {} } } });
+  function tdSwitch(cur) { if (!viewOK("cash") || !viewOK("today")) return ""; return '<div class="seg hb-repmode hb-tdsw"><button type="button" class="btn small ' + (cur === "today" ? "primary" : "ghost") + '" data-hb-gosw="today">📅 امروز</button><button type="button" class="btn small ' + (cur === "cash" ? "primary" : "ghost") + '" data-hb-gosw="cash">💰 صندوق</button></div>'; }
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hb-gosw]"); if (b) dview(b.getAttribute("data-hb-gosw")); });
   function cashBox() { return q("[data-hb-cashbox]"); }
   var cashItems = [];
   function cashEnter() {
@@ -4127,7 +4129,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var bx = cashBox(); if (!bx) return; var due = cashItems.filter(function (x) { return x.status === "pending" || x.status === "partial"; }), ok = cashItems.filter(function (x) { return x.status === "paid" || x.status === "free"; });
     var tot = 0, got = 0; cashItems.forEach(function (x) { tot += Number(x.total) || 0; got += Number(x.paid) || 0; });
     var row = function (x, done) { var rest = (Number(x.total) || 0) - (Number(x.paid) || 0); return '<button type="button" class="hb-usr hb-refc' + (done ? " hb-rfdone" : "") + '" data-hb-cashopen="' + esc(x.id) + '"><span><b>' + esc(x.name || "—") + "</b>" + (x.owner ? " · " + esc(x.owner) : "") + "<small>مبلغ " + money(x.total) + (Number(x.paid) ? " · دریافتی " + money(x.paid) : "") + (x.method && done ? " · " + esc(x.method) : "") + "</small></span><em>" + (done ? (x.status === "free" ? "تخفیف کامل" : "✅ تسویه") : "💳 " + money(rest)) + "</em></button>"; };
-    bx.innerHTML = '<div class="hb-ptform"><div class="hb-rcsum"><span>' + toolFa(cashItems.length) + " پرونده دارای هزینه · جمع " + money(tot) + "</span><b>" + money(got) + "</b></div>"
+    bx.innerHTML = '<div class="hb-ptform">' + tdSwitch("cash") + '<div class="hb-rcsum"><span>' + toolFa(cashItems.length) + " پرونده دارای هزینه · جمع " + money(tot) + "</span><b>" + money(got) + "</b></div>"
       + '<h4 class="hb-tdsec hb-tdsecp">💳 در انتظار پرداخت (' + toolFa(due.length) + ")</h4>" + (due.length ? due.map(function (x) { return row(x, false); }).join("") : '<p class="hb-qmsg">پرونده‌ای در انتظار پرداخت نیست.</p>')
       + '<hr class="hb-rfline"><h4 class="hb-tdsec">✅ تسویه‌شده امروز (' + toolFa(ok.length) + ")</h4>" + (ok.length ? ok.map(function (x) { return row(x, true); }).join("") : '<p class="hb-qmsg">هنوز پروندهٔ تسویه‌شده‌ای نیست.</p>') + "</div>";
   }
@@ -4267,7 +4269,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function todayRender() {
     var box = todayBox(); if (!box) return; var iso = isoNow(); setTimeout(tdRefsLoad, 0);
     var srch0 = !SECP && can("patients") && can("pat_edit");
-    box.innerHTML = (srch0 ? '<div class="hb-tdhead hb-tdsrch"><input type="search" data-hb-tdq autocomplete="off" placeholder="🔎 جستجوی بیمار با نام یا شماره" value="' + esc(tdQ) + '"></div><div data-hb-tdres>' + tdResHtml() + "</div>" : "") + (SECP ? '<div class="hb-tdhead hb-tdsrch"><input type="search" data-hb-tdq autocomplete="off" placeholder="🔎 جستجوی بیمار با نام یا شماره" value="' + esc(tdQ) + '"><button type="button" class="btn small ghost" data-hb-tdref aria-label="تازه‌سازی">🔄</button></div><div data-hb-tdres>' + tdResHtml() + "</div>" : '<div class="hb-tdhead"><b>امروز · ' + esc(wdOf(iso)) + " " + esc(jLabel(iso)) + '</b><span>' + toolFa(todayItems.length) + ' مورد</span><button type="button" class="btn small ghost" data-hb-tdref aria-label="تازه‌سازی">🔄</button></div>') + '<div data-hb-tdap></div>'
+    box.innerHTML = tdSwitch("today") + (srch0 ? '<div class="hb-tdhead hb-tdsrch"><input type="search" data-hb-tdq autocomplete="off" placeholder="🔎 جستجوی بیمار با نام یا شماره" value="' + esc(tdQ) + '"></div><div data-hb-tdres>' + tdResHtml() + "</div>" : "") + (SECP ? '<div class="hb-tdhead hb-tdsrch"><input type="search" data-hb-tdq autocomplete="off" placeholder="🔎 جستجوی بیمار با نام یا شماره" value="' + esc(tdQ) + '"><button type="button" class="btn small ghost" data-hb-tdref aria-label="تازه‌سازی">🔄</button></div><div data-hb-tdres>' + tdResHtml() + "</div>" : '<div class="hb-tdhead"><b>امروز · ' + esc(wdOf(iso)) + " " + esc(jLabel(iso)) + '</b><span>' + toolFa(todayItems.length) + ' مورد</span><button type="button" class="btn small ghost" data-hb-tdref aria-label="تازه‌سازی">🔄</button></div>') + '<div data-hb-tdap></div>'
       + (function () {
         var g = todayEntries(), w = g.wait, dn0 = g.done, ot = g.other; setTimeout(function () { setTabCount("today", w.length); }, 0);
         var pay = dn0.filter(function (e) { var v = invOf(e.pkey); return v && (v.status === "pending" || v.status === "partial"); }), dn = dn0.filter(function (e) { return pay.indexOf(e) < 0; });

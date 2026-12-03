@@ -3083,3 +3083,4 @@ body.hb-hdrhidden .hb-drbar.hb-titlebar { top: 0; }
 .hb-rff .hb-rfr input, .hb-rff .hb-rfr select, .hb-rff .hb-rfr input[type=text]:not([inputmode]) { min-height: 19px; height: 20px; width: 60px; flex: 0 0 60px; font-size: 12.5px; line-height: 1; }
 .hb-rff .hb-rfg { font-size: 10.5px; padding: 0 5px; line-height: 1.1; }
 @media (max-width: 639px) { .hb-rff .hb-rfr { min-height: 21px; } .hb-rff .hb-rfl { flex: 0 0 58px; font-size: 11px; } .hb-rff .hb-rfr input, .hb-rff .hb-rfr select, .hb-rff .hb-rfr input[type=text]:not([inputmode]) { width: 52px; flex: 0 0 52px; height: 21px; } .hb-rff .hb-rfg { font-size: 9px; } }
+.hb-tdsw { margin: 0 0 10px; } .hb-tdsw .btn { flex: 1; }
