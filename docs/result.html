@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>نتیجهٔ آزمایش | دکتر نیلوفر مساوات</title>
-<link rel="stylesheet" href="style.css?v=20261203234319">
+<link rel="stylesheet" href="style.css?v=20261203235059">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -25,13 +25,22 @@
 .rs-note { color: #8a5a00; background: #fff8e1; border: 1px solid #f0d28a; border-radius: 12px; padding: 9px 11px; font-size: 13.5px; }
 .rs-msg { text-align: center; color: #667; padding: 30px 0; }
 .rs-foot { text-align: center; font-size: 12.5px; color: #889; margin: 20px 0; } .rs-foot a { color: #1f5aa6; }
+.rs-head { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 0 6px; } .rs-head h1 { margin: 0; font-size: 19px; }
+.rs-card .hb-rsh { margin: 0 0 14px; }
+.tt { direction: ltr; text-align: left; font-weight: 800; font-size: 15px; color: #1f3b63; margin: 14px 0 6px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; direction: ltr; } @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+.rt { width: 100%; border-collapse: collapse; border: 1.5px solid #333; font-size: 12.5px; direction: ltr; align-self: start; } .rt td { border: 1px solid #333; padding: 2px 6px; min-height: 20px; } .rt tr.z td { background: #e8ebf0; }
+.rt .n { font-weight: 800; width: 32%; text-align: left; } .rt .v { width: 26%; text-align: left; font-weight: 700; } .rt .bad { color: #c62828; } .rt .r { text-align: left; color: #444; } .rt small { color: #666; }
+.fl { direction: ltr; text-align: left; margin: 0 0 12px; padding-bottom: 12px; border-bottom: 1.5px dashed #9fb0c6; } .fl h4 { margin: 0 0 6px; font-size: 15px; color: #1f3b63; font-weight: 800; } .fl p { margin: 0; white-space: pre-wrap; line-height: 1.9; font-size: 14.5px; unicode-bidi: plaintext; text-align: start; }
+.two + .fl { margin-top: 16px; }
+.rs-sign { margin-top: 22px; display: flex; justify-content: space-between; gap: 14px; font-size: 13px; color: #555; } .rs-sign div { border-top: 1px solid #999; padding-top: 6px; width: 46%; text-align: center; }
 #rs-zoom { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.85); display: none; align-items: center; justify-content: center; z-index: 50; cursor: pointer; } #rs-zoom img { max-width: 96%; max-height: 92%; }
 @media print { .rs-foot, #rs-print { display: none; } .rs-card { box-shadow: none; } }
 </style>
 </head>
 <body>
 <div class="rs-wrap">
-  <div class="rs-head"><img src="favicon.svg" alt=""><h1>نتیجهٔ آزمایش و تصویربرداری</h1><p>مطب دکتر مساوات</p></div>
+  <div class="rs-head"><img src="favicon.svg" alt=""><h1>کلینیک دامپزشکی دکتر نیلوفر مساوات</h1></div>
   <div id="rs-out"><p class="rs-msg">در حال دریافت نتیجه…</p></div>
   <p class="rs-foot"><button type="button" id="rs-print" class="btn ghost small" onclick="window.print()">🖨 چاپ یا ذخیرهٔ PDF</button><br><br><a href="./">drniloofarmosavat.ir</a></p>
 </div>
@@ -52,20 +61,57 @@
     sc.src = API + "?cb=" + name + "&d=" + encodeURIComponent(JSON.stringify(body)); document.body.appendChild(sc);
   }
   function outOf(v, lo, hi) { var mb = /\(\s*([\d.]+)\s*\)/.exec(String(v)); if (mb) v = mb[1]; var x = Number(String(v).replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; })); if (isNaN(x) || v === "") return 0; if (lo !== "" && lo != null && x < Number(lo)) return -1; if (hi !== "" && hi != null && x > Number(hi)) return 1; return 0; }
+  function parseText(t) {
+    var o = { secs: [], interp: "", plain: "" }; t = String(t || "");
+    if (t.indexOf("【") < 0) { o.plain = t; return o; }
+    var re = /【([^】]+)】\n?/g, m, ix = [];
+    while ((m = re.exec(t))) ix.push([m.index, re.lastIndex, m[1]]);
+    var pre = t.slice(0, ix[0][0]).trim(); if (pre) o.interp = pre;
+    ix.forEach(function (x, i) {
+      var body = t.slice(x[1], i + 1 < ix.length ? ix[i + 1][0] : t.length).trim();
+      if (x[2] === "Interpretation") { o.interp = (o.interp ? o.interp + "\n\n" : "") + body; return; }
+      var pairs = [];
+      body.split(/\n\n/).forEach(function (par) { var mm = /^([^\n]{1,40}):\n([\s\S]*)$/.exec(par); if (mm) pairs.push([mm[1], mm[2]]); else if (pairs.length) pairs[pairs.length - 1][1] += "\n\n" + par; else pairs.push(["", par]); });
+      o.secs.push({ name: x[2], pairs: pairs });
+    });
+    return o;
+  }
+  function tblHalf(rs) {
+    return '<table class="rt">' + rs.map(function (x, k) {
+      var nm = x.nm, o = x.type === "num" ? outOf(x.val, x.lo, x.hi) : 0;
+      return '<tr class="' + (k % 2 ? "z" : "") + '"><td class="n">' + esc(nm) + '</td><td class="v' + (o ? " bad" : "") + '">' + esc(x.val) + (o > 0 ? " ↑" : o < 0 ? " ↓" : "") + '</td><td class="r">' + (x.lo !== "" || x.hi !== "" ? esc((x.lo || "…") + " – " + (x.hi || "…")) : "") + (x.unit ? " <small>" + esc(x.unit) + "</small>" : "") + "</td></tr>";
+    }).join("") + "</table>";
+  }
+  function renderItem(r) {
+    var meta = {}, rows = [], secs = [], last = null;
+    (r.rows || []).forEach(function (x) {
+      if (x.type === "meta") { meta[x.label] = x.val; return; }
+      var lb = String(x.label || ""), k = lb.indexOf(" · "), sec = k > 0 ? lb.slice(0, k) : "", nm = k > 0 ? lb.slice(k + 3) : lb;
+      if (!last || last.name !== sec) { last = { name: sec, rows: [] }; secs.push(last); }
+      last.rows.push({ nm: nm, val: x.val, lo: x.lo, hi: x.hi, unit: x.unit, type: x.type });
+    });
+    var pt = parseText(r.text), g = function (lab, v) { return v ? "<div><span>" + lab + "</span><b>" + esc(v) + "</b></div>" : ""; };
+    var head = '<div class="hb-rsh"><div class="hb-rsh2">' + esc(r.tpl || r.reason || r.dept || "") + '</div><div class="hb-rsh3">'
+      + g("نام سرپرست", meta.owner) + g("نام پت", r.name) + g("گونه و نژاد", (r.species || "") + (meta.breed ? " · " + meta.breed : "")) + g("سن", meta.age) + g("شمارهٔ پرونده", r.fno) + g("تاریخ", jDate(r.at) || jDate(r.date)) + g("دامپزشک", meta.vet) + g("مسئول بخش", meta.resp || r.by) + "</div></div>";
+    var body = secs.map(function (sc) {
+      var h = Math.ceil(sc.rows.length / 2);
+      return (sc.name ? '<div class="tt">' + esc(sc.name) + "</div>" : "") + '<div class="two">' + tblHalf(sc.rows.slice(0, h)) + (sc.rows.length > 1 ? tblHalf(sc.rows.slice(h)) : "") + "</div>";
+    }).join("");
+    pt.secs.forEach(function (sc) {
+      body += (pt.secs.length > 1 || secs.length ? '<div class="tt">' + esc(sc.name) + "</div>" : "") + sc.pairs.map(function (pr) { return '<div class="fl">' + (pr[0] ? "<h4>" + esc(pr[0]) + "</h4>" : "") + "<p>" + esc(pr[1]) + "</p></div>"; }).join("");
+    });
+    var ip = pt.interp || pt.plain;
+    if (ip) body += '<div class="fl"><h4>Interpretation</h4><p>' + esc(ip) + "</p></div>";
+    var files = r.files && r.files.length ? '<div class="rs-imgs">' + r.files.map(function (f) { return /^image/.test(f.mime) ? '<img alt="" data-f="' + esc(f.id) + '" data-r="' + esc(r.id) + '">' : '<a href="#" data-pdf="' + esc(f.id) + '">📄 ' + esc(f.name) + "</a>"; }).join("") + "</div>" : "";
+    return '<div class="rs-card">' + head + body + files + '<div class="rs-sign"><div>مهر و امضای دامپزشک</div><div>drniloofarmosavat.ir</div></div></div>';
+  }
   var key = q.r ? { r: q.r, k: q.k } : { p: q.p, k: q.k };
   if (!q.k || (!q.r && !q.p)) { out.innerHTML = '<p class="rs-msg">لینک کامل نیست. لطفاً همان لینکی را که کلینیک فرستاده باز کنید.</p>'; return; }
   call({ a: "resultPublic", r: q.r, p: q.p, k: q.k }, function (j) {
     if (!j.ok) { out.innerHTML = '<p class="rs-msg">' + (j.err === "auth" ? "این لینک معتبر نیست." : j.err === "notfound" ? "نتیجه هنوز آماده نیست." : "ارتباط برقرار نشد؛ چند لحظه بعد دوباره صفحه را باز کنید.") + "</p>"; return; }
     var note = j.cfg && j.cfg.pub_result_note ? '<p class="rs-note">' + esc(j.cfg.pub_result_note) + "</p>" : '<p class="rs-note">تفسیر نهایی و تصمیم درمانی با دامپزشک است؛ برای توضیح با کلینیک تماس بگیرید.</p>';
     if (!j.items.length) { out.innerHTML = '<p class="rs-msg">هنوز نتیجه‌ای ثبت نشده است.</p>'; return; }
-    out.innerHTML = j.items.map(function (r) {
-      var rows = r.rows || [];
-      return '<div class="rs-card"><h2>' + esc(r.tpl || r.reason || r.dept || "نتیجه") + '</h2><div class="rs-meta">🐾 ' + esc(r.name) + (r.species ? " · " + esc(r.species) : "") + " · " + esc(jDate(r.at) || jDate(r.date)) + (r.dept ? " · " + esc(r.dept) : "") + "</div>"
-        + (rows.length ? '<table class="rs-t"><tr><th>مورد</th><th>نتیجه</th><th>محدودهٔ طبیعی</th></tr>' + rows.map(function (x) { var o = x.type === "num" ? outOf(x.val, x.lo, x.hi) : 0; return "<tr" + (o ? ' class="bad"' : "") + "><td>" + esc(x.label) + '</td><td dir="ltr">' + esc(x.val) + (x.unit ? " <small>" + esc(x.unit) + "</small>" : "") + (o > 0 ? " ↑" : o < 0 ? " ↓" : "") + '</td><td dir="ltr">' + (x.lo !== "" || x.hi !== "" ? esc((x.lo || "…") + " – " + (x.hi || "…")) : "") + "</td></tr>"; }).join("") + "</table>" : "")
-        + (r.text ? '<div class="rs-txt">' + esc(r.text) + "</div>" : "")
-        + (r.files && r.files.length ? '<div class="rs-imgs">' + r.files.map(function (f) { return /^image/.test(f.mime) ? '<img alt="" data-f="' + esc(f.id) + '" data-r="' + esc(r.id) + '">' : '<a href="#" data-pdf="' + esc(f.id) + '">📄 ' + esc(f.name) + "</a>"; }).join("") + "</div>" : "")
-        + "</div>";
-    }).join("") + note;
+    out.innerHTML = j.items.map(renderItem).join("") + note;
     [].forEach.call(out.querySelectorAll("img[data-f]"), function (im) { call({ a: "filePublic", id: im.getAttribute("data-f"), r: q.r, p: q.p, k: q.k }, function (f) { if (f.ok) im.src = "data:" + f.mime + ";base64," + f.data; }); });
   });
   out.addEventListener("click", function (e) {

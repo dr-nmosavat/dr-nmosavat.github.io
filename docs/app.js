@@ -3531,7 +3531,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function refOut(val, lo, hi) { var mb = /\(\s*([\d.]+)\s*\)/.exec(faDigits2(val)); if (mb) val = mb[1]; var n = Number(faDigits2(val)); if (val === "" || isNaN(n)) return 0; if (lo !== "" && lo != null && n < Number(lo)) return -1; if (hi !== "" && hi != null && n > Number(hi)) return 1; return 0; }
   function faDigits2(s) { return String(s == null ? "" : s).replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; }).replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/٫/g, ".").trim(); }
   function refResHtml(res, sp) {
-    res = res || {}; var rows = res.rows || [], h = "", last = "";
+    res = res || {}; var rows = (res.rows || []).filter(function (x) { return x.type !== "meta"; }), h = "", last = "";
     if (res.tpl) h += '<p class="hb-mut">قالب: ' + esc(res.tpl) + "</p>";
     if (rows.length) h += '<table class="hb-invt hb-rest"><tr><th>مورد</th><th>نتیجه</th><th>محدوده</th></tr>' + rows.map(function (x) {
       var lb = String(x.label || ""), k = lb.indexOf(" · "), sec = k > 0 ? lb.slice(0, k) : "", nm = k > 0 ? lb.slice(k + 3) : lb, hd = "";
@@ -3550,24 +3550,30 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   var STD_LAB = [
     { name: "CBC", fields: [sf("WBC", "10^3/µl", ["5.0", "17.0"], ["5.5", "19.5"]), sf("Lym", "%→مطلق", ["1000", "4800"], ["1500", "7000"]), sf("Mono", "%→مطلق", ["150", "1350"], ["0", "850"]), sf("Neut", "%→مطلق", ["3000", "11500"], ["2500", "12500"]), sf("Eos", "%→مطلق", ["100", "1250"], ["0", "1500"]), sf("Seg", "%→مطلق", ["3000", "11500"], ["2500", "12500"]), sf("Band", "%→مطلق", ["0", "300"], ["0", "300"]), sf("Baso", "", null, null, "text"), sf("HCT", "%", ["37", "55"], ["24", "45"]), sf("RBC", "10^6/µl", ["5.5", "8.5"], ["5", "10"]), sf("Hb", "g/dl", ["12.0", "18.0"], ["8.0", "15.0"]), sf("MCV", "fl", ["60", "77"], ["39", "55"]), sf("MCH", "pg", ["19.5", "26"], ["12.5", "17.5"]), sf("MCHC", "g/dl", ["31", "36"], ["31", "35"]), sf("RDW", "%", ["12", "15"], ["13.5", "18.5"]), sf("NRBC", "", null, null, "text"), sf("PLT", "10^3/µl", ["150", "500"], ["150", "800"]), sf("Blood Parasite", "", null, null, "text"), sf("Other Cells", "", null, null, "text")] },
     { name: "Biochemistry", fields: [sf("Albumin", "g/dl", ["2.5", "4.4"], ["2.4", "4.1"]), sf("Globulin", "g/dl", ["1.8", "4.4"], ["2.3", "5.3"]), sf("Total Protein", "g/dl", ["5.2", "7.8"], ["5.2", "8.5"]), sf("AST/GOT", "IU/L", ["5", "60"], ["5", "60"]), sf("ALT/GPT", "IU/L", ["10", "120"], ["20", "80"]), sf("ALP", "IU/L", ["10", "150"], ["6", "100"]), sf("Glucose", "mg/dl", ["65", "125"], ["65", "150"]), sf("Triglycerides", "mg/dl", ["20", "150"], ["20", "120"]), sf("Cholesterol", "mg/dl", ["112", "328"], ["70", "270"]), sf("Total Bilirubin", "mg/dl", ["0", "0.5"], ["0", "0.5"]), sf("Direct Bilirubin", "mg/dl", ["0.06", "0.12"], ["0", "0.1"]), sf("CK", "IU/L", ["10", "440"], ["60", "440"]), sf("Ca", "mg/dl", ["8", "11.5"], ["7.5", "10.8"]), sf("Mg", "mg/dl", ["1.7", "2.4"], ["1", "2.5"]), sf("Na", "mEq/L"), sf("Cl", "mEq/L"), sf("K", "mEq/L"), sf("P", "mg/dl", ["2.1", "6.3"], ["2.9", "7.6"]), sf("Fe", "mcg/dl", ["33", "147"], ["33", "134"]), sf("Lipase", "IU/L", ["30", "560"], ["10", "224"]), sf("Amylase", "IU/L", ["200", "1250"], ["220", "1500"]), sf("Uric Acid", "mg/dl"), sf("Urea", "mg/dl", ["17", "60"], ["32", "73"]), sf("BUN", "mg/dl", ["8", "28"], ["15", "34"]), sf("Scr", "mg/dl", ["0.5", "1.8"], ["0.7", "2.3"]), sf("Fibrinogen", "mg/dl", ["200", "400"], ["50", "300"]), sf("TIBC", "mcg/dl"), sf("GGT", "IU/L", ["0", "12"], ["1", "9"]), sf("LDH", "IU/L", ["50", "380"], ["46", "350"]), sf("Lactate", "mmol/L")] },
-    { name: "آزمایش ادرار", fields: [sf("Color", "", null, null, "text"), sf("Appearance", "", null, null, "text"), sf("SG", "", null, null, "text"), sf("pH", "", null, null, "text"), sf("Protein", "", null, null, "text"), sf("Glucose", "", null, null, "text"), sf("Ketone", "", null, null, "text"), sf("Bilirubin", "", null, null, "text"), sf("Blood", "", null, null, "text"), sf("Sediment", "", null, null, "text")] },
-    { name: "آزمایش مدفوع", fields: [sf("Consistency", "", null, null, "text"), sf("Direct smear", "", null, null, "text"), sf("Flotation", "", null, null, "text"), sf("Parasite / Eggs", "", null, null, "text"), sf("Occult blood", "", null, null, "text")] },
-    { name: "لام مستقیم", fields: [sm("نتیجه (Result)"), sm("توضیحات (Comment)")] },
-    { name: "سیتولوژی", fields: [sm("محل نمونه (Site)"), sm("یافته‌ها (Finding)"), sm("تفسیر (Interpretation)")] }
+    { name: "Urinalysis", fields: [sf("Color", "", null, null, "text"), sf("Appearance", "", null, null, "text"), sf("SG", "", null, null, "text"), sf("pH", "", null, null, "text"), sf("Protein", "", null, null, "text"), sf("Glucose", "", null, null, "text"), sf("Ketone", "", null, null, "text"), sf("Bilirubin", "", null, null, "text"), sf("Blood", "", null, null, "text"), sf("Sediment", "", null, null, "text")] },
+    { name: "Fecal exam", fields: [sf("Consistency", "", null, null, "text"), sf("Direct smear", "", null, null, "text"), sf("Flotation", "", null, null, "text"), sf("Parasite / Eggs", "", null, null, "text"), sf("Occult blood", "", null, null, "text")] },
+    { name: "Direct smear", fields: [sm("نتیجه (Result)"), sm("توضیحات (Comment)")] },
+    { name: "Cytology", fields: [sm("محل نمونه (Site)"), sm("یافته‌ها (Finding)"), sm("تفسیر (Interpretation)")] }
   ];
-  var STD_IMG = ["رادیولوژی", "سونوگرافی", "اکوکاردیوگرافی"].map(function (n) { return { name: n, fields: [s1("Method"), sL("Findings"), sL("Diagnosis"), s1("Note")] }; });
+  var STD_FA = { "رادیولوژی": "Radiology", "سونوگرافی": "Sonography", "سونوگرافی ": "Sonography", "اکوکاردیوگرافی": "Echocardiography", "آزمایش ادرار": "Urinalysis", "آزمایش مدفوع": "Fecal exam", "لام مستقیم": "Direct smear", "سیتولوژی": "Cytology" };
+  var STD_IMG = ["Radiology", "Sonography", "Echocardiography"].map(function (n) { return { name: n, fields: [s1("Method"), sL("Findings"), sL("Diagnosis"), s1("Note")] }; });
   function tplStdRun(dk, done) {
     var d = deptOne(dk) || (US.depts || []).filter(function (x) { return x.key === dk; })[0] || { name: "", kind: "" }, img = d.kind === "img" || /رادیو|تصویر|سونو|اکو/.test(d.name), set = img ? STD_IMG : STD_LAB;
     api({ a: "tplList", t: tokGet(), all: 1 }).then(function (j) {
-      var have = (j.items || []).filter(function (t) { return t.dept === dk; }).map(function (t) { return t.name; }), todo = set.filter(function (t) { return have.indexOf(t.name) < 0; }), n = 0;
-      var next = function () { var t = todo.shift(); if (!t) { toast(n ? "✅ " + toolFa(n) + " قالب استاندارد اضافه شد." : "همهٔ قالب‌های استاندارد از قبل هست."); done(); return; } api({ a: "tplSave", t: tokGet(), v: { dept: dk, name: t.name, fields: t.fields } }).then(function (k) { if (k.ok) n++; next(); }); };
-      next();
+      var mine0 = (j.items || []).filter(function (t) { return t.dept === dk; }), ren = mine0.filter(function (t) { return STD_FA[t.name] && !mine0.some(function (u) { return u.name === STD_FA[t.name]; }); }), have = mine0.map(function (t) { return t.name; }).concat(ren.map(function (t) { return STD_FA[t.name]; })), todo = set.filter(function (t) { return have.indexOf(t.name) < 0; }), n = 0;
+      var rn = 0, renNext = function () {
+        var t = ren.shift(); if (!t) return next();
+        var nf = img ? (set.filter(function (x) { return x.name === STD_FA[t.name]; })[0] || t).fields : t.fields;
+        api({ a: "tplSave", t: tokGet(), v: { id: t.id, dept: dk, name: STD_FA[t.name], fields: nf, active: t.active } }).then(function (k) { if (k.ok) rn++; renNext(); });
+      };
+      var next = function () { var t = todo.shift(); if (!t) { toast(n || rn ? "✅ " + (n ? toolFa(n) + " قالب استاندارد اضافه شد" : "") + (n && rn ? " و " : "") + (rn ? toolFa(rn) + " قالب به اسم انگلیسی تبدیل شد" : "") + "." : "همهٔ قالب‌های استاندارد از قبل هست."); done(); return; } api({ a: "tplSave", t: tokGet(), v: { dept: dk, name: t.name, fields: t.fields } }).then(function (k) { if (k.ok) n++; next(); }); };
+      renNext();
     });
   }
   function refTabKey(n) { return normFa(String(n || "")).toLowerCase().replace(/\s+/g, ""); }
   function refMine(r, tpls) { var m = tpls.filter(function (t) { return !r.dept || t.dept === r.dept; }); return m.length || r.dept ? m : tpls; }
   function refPrevFor(t, prev, only) {
-    var rows = (prev && prev.rows) || [], pre = t.name.slice(0, 14) + " · ", o = [];
+    var rows = ((prev && prev.rows) || []).filter(function (x) { return x.type !== "meta"; }), pre = t.name.slice(0, 14) + " · ", o = [];
     rows.forEach(function (x) { var lb = String(x.label || ""); if (lb.indexOf(pre) === 0) o.push({ label: lb.slice(pre.length), val: x.val }); else if (lb.indexOf(" · ") < 0 && (only || (prev.tpl || "") === t.name)) o.push({ label: lb, val: x.val }); });
     return o;
   }
@@ -3746,11 +3752,12 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         });
         if (mb.length) blocks.push("【" + tp.name + "】\n" + mb.join("\n\n")); if (used) names.push(tp.name);
       });
-      var tx = f.querySelector("[data-hb-rftext]").value.trim(); if (blocks.length) tx = blocks.join("\n\n") + (tx ? "\n\n" + tx : "");
+      var tx = f.querySelector("[data-hb-rftext]").value.trim(); if (blocks.length) tx = blocks.join("\n\n") + (tx ? "\n\n【Interpretation】\n" + tx : "");
       if (tx.length > 3000) { er2.textContent = "متن گزارش بیش از ۳۰۰۰ نویسه است؛ کوتاه‌تر کنید."; er2.hidden = false; return; }
       if (!tx && !rows.length) { er2.textContent = "نتیجه یا تحلیل را وارد کنید."; er2.hidden = false; return; }
       b.disabled = true;
-      api({ a: "refResult", t: tokGet(), id: rid, v: { tpl: names.join(" + ").slice(0, 40), text: tx, rows: rows } }).then(function (j) { if (!j.ok) { b.disabled = false; er2.textContent = errMsg(j.err); er2.hidden = false; return; } toast("✅ نتیجه در پرونده ثبت شد."); var k = refItems.indexOf(r); if (k > -1) refItems[k] = Object.assign({}, r, j.item); refShow(rid); refCost(rid); });
+      var ag3 = r.x && r.x.birth && typeof ageText === "function" ? ageText(r.x.birth) : "", mt = [["owner", r.owner], ["age", ag3], ["breed", r.x && r.x.breed], ["vet", r.fromName], ["resp", (meGet() || {}).name]].filter(function (m) { return m[1]; }).map(function (m) { return { label: m[0], val: String(m[1]).slice(0, 60), unit: "", lo: "", hi: "", type: "meta" }; });
+      api({ a: "refResult", t: tokGet(), id: rid, v: { tpl: names.join(" + ").slice(0, 40), text: tx, rows: rows.concat(mt) } }).then(function (j) { if (!j.ok) { b.disabled = false; er2.textContent = errMsg(j.err); er2.hidden = false; return; } toast("✅ نتیجه در پرونده ثبت شد."); var k = refItems.indexOf(r); if (k > -1) refItems[k] = Object.assign({}, r, j.item); refShow(rid); refCost(rid); });
     }
   });
   function refForm(r, vid) {
