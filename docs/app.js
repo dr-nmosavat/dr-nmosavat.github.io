@@ -1313,23 +1313,26 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   // نشان‌دادن «در حال انجام»: نوار باریک بالای صفحه برای همهٔ درخواست‌ها، و کادر «لطفاً منتظر بمانید» وسط صفحه برای کارهای ثبت و ارسال
   var BUSY = { n: 0, h: 0, tb: 0, th: 0, tm: 0, tg: 0, bar: null, box: null, iv: 0, w: 0 };
   var HEAVY = /^(drLogin|patSave|patSms|patDel|apSave|apSet|qAdd|qSet|refSave|refDone|refResult|refSet|refSms|refShare|refSvc|invSave|invPay|invVoid|invDisc|msgSend|msgFileSet|msgFree|msgCfgSet|userSave|roleSave|deptSave|itemSave|buySave|buySet|svcSave|stkUse|stkAdj|savePet|saveRec|delRec|deletePet|cfgSet|tplSave|pwChange|petRemind|apRemind|fileUp|eqLogSave)$/;
+  var BMSG = { patSave: "در حال تشکیل پرونده", savePet: "در حال تشکیل شناسنامه", refSave: "در حال ارسال به بخش", refDone: "در حال ثبت پایان کار بخش", refResult: "در حال ثبت نتیجه", refSet: "در حال ثبت", refSms: "در حال ارسال پیامک", refShare: "در حال ساخت لینک", drLogin: "در حال ورود", apSave: "در حال ثبت نوبت", apSet: "در حال ثبت", qAdd: "در حال افزودن به لیست امروز", qSet: "در حال ثبت", invSave: "در حال ثبت فاکتور", invPay: "در حال ثبت پرداخت", invVoid: "در حال ابطال فاکتور", invDisc: "در حال ثبت تخفیف", msgSend: "در حال ارسال پیامک", patSms: "در حال ارسال پیامک", patDel: "در حال حذف", userSave: "در حال ذخیرهٔ کاربر", roleSave: "در حال ذخیرهٔ نقش", deptSave: "در حال ذخیرهٔ بخش", saveRec: "در حال ثبت سابقه", pwChange: "در حال تغییر رمز", buySave: "در حال ثبت خرید", svcSave: "در حال ذخیرهٔ تعرفه", itemSave: "در حال ذخیره", msgFileSet: "در حال ثبت تنظیم پیام" };
   function busyEl() {
     if (BUSY.bar || !document.body) return;
     var b = document.createElement("div"); b.className = "hb-busybar"; b.hidden = true; b.innerHTML = "<i></i>"; document.body.appendChild(b); BUSY.bar = b;
-    var x = document.createElement("div"); x.className = "hb-busybox"; x.hidden = true; x.setAttribute("role", "status"); x.innerHTML = '<div class="hb-busyin"><span class="hb-busysp"></span><b>لطفاً منتظر بمانید…</b></div>'; document.body.appendChild(x); BUSY.box = x;
+    var x = document.createElement("div"); x.className = "hb-busybox"; x.hidden = true; x.setAttribute("role", "status"); x.innerHTML = '<div class="hb-busyin"><span class="hb-busysp"></span><div><b data-hb-bt>در حال انجام</b><small>لطفاً منتظر بمانید…</small></div></div>'; document.body.appendChild(x); BUSY.box = x;
   }
-  function busyGo(heavy) {
-    BUSY.n++; if (heavy) BUSY.h++;
+  function busyGo(heavy, act) {
+    BUSY.n++; if (heavy) { BUSY.h++; if (BUSY.h === 1 || BMSG[act] || BUSY.hold) { BUSY.msg = BUSY.hold || BMSG[act] || "در حال انجام"; if (BUSY.box && !BUSY.box.hidden && !BUSY.box.classList.contains("hb-busyrd")) BUSY.box.querySelector("[data-hb-bt]").textContent = BUSY.msg + "…"; } } else if (BUSY.n - BUSY.h === 1) BUSY.rd = 1;
     if (BUSY.n === 1) { clearTimeout(BUSY.tb); BUSY.tb = setTimeout(function () { busyEl(); if (!BUSY.bar || BUSY.n < 1) return; var i = BUSY.bar.firstChild; BUSY.w = 8; i.style.width = "8%"; BUSY.bar.hidden = false; clearInterval(BUSY.iv); BUSY.iv = setInterval(function () { BUSY.w += (90 - BUSY.w) * 0.12; i.style.width = BUSY.w + "%"; }, 200); }, 250); }
-    if (heavy && BUSY.h === 1) { clearTimeout(BUSY.th); clearTimeout(BUSY.tm); clearTimeout(BUSY.tg); BUSY.th = setTimeout(function () { busyEl(); if (!BUSY.box || BUSY.h < 1) return; BUSY.box.querySelector("b").textContent = "لطفاً منتظر بمانید…"; BUSY.box.hidden = false; }, 450); BUSY.tm = setTimeout(function () { if (BUSY.box && !BUSY.box.hidden) BUSY.box.querySelector("b").textContent = "کمی طول کشید؛ لطفاً منتظر بمانید…"; }, 8000); BUSY.tg = setTimeout(function () { BUSY.h = 0; if (BUSY.box) BUSY.box.hidden = true; }, 45000); }
+    if (!heavy && BUSY.h === 0 && BUSY.n === 1) { clearTimeout(BUSY.tr); BUSY.tr = setTimeout(function () { busyEl(); if (!BUSY.box || BUSY.n < 1 || BUSY.h > 0) return; BUSY.box.classList.add("hb-busyrd"); BUSY.box.querySelector("[data-hb-bt]").textContent = "در حال بارگذاری…"; BUSY.box.querySelector("small").textContent = ""; BUSY.box.hidden = false; }, 700); }
+    if (heavy && BUSY.h === 1) { clearTimeout(BUSY.th); clearTimeout(BUSY.tm); clearTimeout(BUSY.tg); BUSY.th = setTimeout(function () { busyEl(); if (!BUSY.box || BUSY.h < 1) return; BUSY.box.classList.remove("hb-busyrd"); BUSY.box.querySelector("[data-hb-bt]").textContent = BUSY.msg + "…"; BUSY.box.querySelector("small").textContent = "لطفاً منتظر بمانید…"; BUSY.box.hidden = false; }, 150); BUSY.tm = setTimeout(function () { if (BUSY.box && !BUSY.box.hidden) BUSY.box.querySelector("small").textContent = "کمی طول کشید؛ لطفاً هنوز منتظر بمانید…"; }, 8000); BUSY.tg = setTimeout(function () { BUSY.h = 0; if (BUSY.box) BUSY.box.hidden = true; }, 45000); }
   }
   function busyEnd(heavy) {
     BUSY.n = Math.max(0, BUSY.n - 1); if (heavy) BUSY.h = Math.max(0, BUSY.h - 1);
+    if (BUSY.n === 0) { clearTimeout(BUSY.tr); if (BUSY.box && BUSY.box.classList.contains("hb-busyrd")) BUSY.box.hidden = true; }
     if (BUSY.h === 0) { clearTimeout(BUSY.th); clearTimeout(BUSY.tm); clearTimeout(BUSY.tg); if (BUSY.box) BUSY.box.hidden = true; }
     if (BUSY.n === 0) { clearTimeout(BUSY.tb); clearInterval(BUSY.iv); if (BUSY.bar && !BUSY.bar.hidden) { BUSY.bar.firstChild.style.width = "100%"; var bb = BUSY.bar; setTimeout(function () { if (BUSY.n === 0) { bb.hidden = true; bb.firstChild.style.width = "0"; } }, 260); } }
   }
   function api(body) {
-    var hv = HEAVY.test(body && body.a || ""); busyGo(hv);
+    var hv = HEAVY.test(body && body.a || ""); busyGo(hv, body && body.a);
     return api1(body).then(function (j) { return j && j.ok === false && j.err === "net" && API_RETRY[body.a] ? new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return api1(body); }) : j; }).then(function (j) { busyEnd(hv); return j; }, function (er) { busyEnd(hv); throw er; });
   }
   function api1(body) {
@@ -2926,8 +2929,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       if (!id.species) { er.textContent = "نوع پت را انتخاب کنید (سگ، گربه، پرنده یا دیگر)."; er.hidden = false; try { q("[data-seg=\"hb-ptsp\"]").scrollIntoView({ block: "center" }); } catch (e8) {} return; }
       if (!vv.reason) { er.textContent = "دلیل مراجعه را انتخاب کنید."; er.hidden = false; return; }
       er.hidden = true; [].forEach.call(box0(), function (x) { x.disabled = true; }); var smsBox = q("[data-hb-ptsms-cb]"), wantSms = !!(smsBox && smsBox.checked && id.phone), fa = ptFromAp, npk = "PT-" + Array.apply(null, Array(6)).map(function () { return "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".charAt(Math.floor(Math.random() * 32)); }).join(""); var v = { name: id.name, species: id.species, breed: id.breed, owner: id.owner, phone: id.phone, birth: id.birth, sex: id.sex, neut: id.neut, otitle: id.otitle, date: vv.date, reason: vv.reason, note: "", follow: "", pkey: npk };
-      var tyS = { reg: wantSms ? "manual" : "off" };
-      api({ a: "msgFileSet", t: tokGet(), pkey: npk, types: tyS }).catch(function () { return {}; }).then(function () { return api({ a: "patSave", t: tokGet(), id: "", v: v }); }).then(function (j) {
+      var tyS = { reg: wantSms ? "manual" : "off" }; BUSY.hold = "در حال تشکیل پرونده";
+      api({ a: "msgFileSet", t: tokGet(), pkey: npk, types: tyS }).catch(function () { return {}; }).then(function () { return api({ a: "patSave", t: tokGet(), id: "", v: v }); }).then(function (j) { BUSY.hold = "";
         [].forEach.call(box0(), function (x) { x.disabled = false; }); if (!j.ok) { er.textContent = errMsg(j.err); er.hidden = false; return; }
         ptItems.unshift(j.item); ptCur = j.item.pkey; ptEditV = null; ptFromAp = ""; ptPre = null; toast("✅ بیمار ثبت شد · " + j.item.name); vdocMark(j.item.pkey, j.item.id);
         if (fa) { api({ a: "apSet", t: tokGet(), id: fa, status: "done" }); apItems.forEach(function (x) { if (x.id === fa) x.status = "done"; }); }
