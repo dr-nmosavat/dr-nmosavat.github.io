@@ -2707,13 +2707,17 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     ptRefItems.forEach(function (x) { var k = catKey(x); if (deptInt(x.dept)) { merged++; return; } if (!seen[k]) { seen[k] = { k: k, name: x.toName || "", icon: x.dept ? deptIcon(x.toName) : "👤", n: 0 }; cats.push(seen[k]); } seen[k].n++; });
     return (SECP ? [] : [{ k: "int", name: "داخلی", icon: "🩺", n: ptGroup(ptCur).length + merged }]).concat(cats);
   }
+  function ptRefYel() {
+    var sl = q("[data-hb-refyel]"); if (!sl) return; var td = isoNow(), rows = (ptRefItems || []).filter(function (x) { return x.date === td && (x.note || x.reason); }).sort(function (a, b) { return String(a.created || "") < String(b.created || "") ? 1 : -1; });
+    sl.innerHTML = rows.map(function (x) { return '<p class="hb-todayreason hb-refyel">📤 ارجاع به ' + esc(x.toName || "بخش") + (x.fromName ? " (از " + esc(x.fromName) + ")" : "") + ": <b>" + esc(x.reason || "") + "</b>" + (x.note ? '<br><span>📝 شرح ارجاع: <b>' + esc(x.note) + "</b></span>" : "") + "</p>"; }).join("");
+  }
   function ptRefsLoad(pk, force) {
-    if (!force && ptRefPk === pk && Date.now() - ptRefAt < 15000) { ptCatRender(); return; }
+    if (!force && ptRefPk === pk && Date.now() - ptRefAt < 15000) { ptCatRender(); ptRefYel(); return; }
     api({ a: "refList", t: tokGet(), scope: "pkey", pkey: pk }).then(function (j) {
       if (ptCur !== pk) return;
       var items = j.ok ? (j.items || []).filter(function (x) { return !x.hidden; }) : [];   // پذیرش: فقط جواب آزمایش و تصویربرداری
       if (SECP) items = items.filter(function (x) { return x.dept && deptLinkOK(x.dept); });
-      ptRefItems = items; ptRefPk = pk; ptRefAt = Date.now();
+      ptRefItems = items; ptRefPk = pk; ptRefAt = Date.now(); ptRefYel();
       if (ptCatPk !== pk) { ptCatPk = pk; ptCat = ""; }
       if (refFocus) { var fx = items.filter(function (x) { return x.id === refFocus; })[0]; if (fx) ptCat = deptInt(fx.dept) ? "int" : catKey(fx); }
       ptCatRender();
@@ -2799,7 +2803,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var dbt = invItems.filter(function (x) { return x.pkey === r.pkey && (x.status === "pending" || x.status === "partial"); }).reduce(function (t0, x) { return t0 + x.total - x.paid; }, 0), tot0 = invItems.filter(function (x) { return x.pkey === r.pkey && x.status !== "void"; }), sm = tot0.reduce(function (t0, x) { return t0 + x.total; }, 0);
       box.innerHTML = '<button type="button" class="btn small ghost hb-ptbk" data-hb-ptback>→ برگشت</button>' + (billDraft && billDraft.pkey === ptCur ? '<button type="button" class="btn small primary hb-ptbk hb-resume" data-hb-billresume>↩ برگشت به فاکتور (خدمات انتخاب‌شده حفظ شده)</button>' : "")
         + '<div class="hb-ptfile" data-hb-ptfile><h4 class="hb-ptsec">اطلاعات پت و سرپرست</h4><div class="hb-ptinfo"><b class="hb-ptn1">' + esc(r.name) + "</b>" + (r.fno ? '<span class="hb-fno">پروندهٔ ' + esc(r.fno) + "</span>" : "") + "<span>" + esc(r.species) + (r.breed ? " · " + esc(r.breed) : "") + (r.owner ? " · سرپرست: " + esc(r.owner) : "") + "</span>" + ((r.sex || r.neut || r.birth) ? '<span class="hb-ptmeta">' + [r.sex, r.neut, r.birth ? "سن: " + ptAge(r.birth) + " (تولد " + (function () { var j = g2j(r.birth); return MON[j[1] - 1] + " " + toolFa(j[0]); })() + ")" : ""].filter(Boolean).map(esc).join(" · ") + "</span>" : "") + (r.phone ? '<a class="hb-call" dir="ltr" href="tel:' + esc(r.phone) + '">📞 ' + esc(r.phone) + "</a>" : "<small>شمارهٔ تماس ثبت نشده</small>") + "</div>"
-        + (SECP || !emptyTodayVisit(r.pkey) || !emptyTodayVisit(r.pkey).reason ? "" : '<p class="hb-todayreason">🗣 شکایت پذیرش: <b>' + esc(emptyTodayVisit(r.pkey).reason) + "</b></p>")
+        + (SECP || !emptyTodayVisit(r.pkey) || !emptyTodayVisit(r.pkey).reason ? "" : '<p class="hb-todayreason">🗣 شکایت پذیرش: <b>' + esc(emptyTodayVisit(r.pkey).reason) + "</b></p>") + (SECP ? "" : '<div data-hb-refyel></div>')
         + (SECP ? "" : '<p class="hb-ptlastl">اولین مراجعه: ' + esc(fd(g[g.length - 1].date)) + (g.length > 1 ? " · " + toolFa(g.length) + " مراجعه" : "") + "</p>" + '<p class="hb-smsst" data-hb-ptsmsst>' + smsLine(r.pkey) + "</p>")
         + "</div>"
         + (SECP ? "" : ptFormHtml())
