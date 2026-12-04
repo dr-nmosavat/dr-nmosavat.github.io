@@ -1369,7 +1369,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   var drListRun = null, pendingReq = "";
   function grpOf(v) { if (/^dp_/.test(v)) return "clients"; return { buyc: "clients", cash: "clients", cashall: "clients", mine: "clients", msgs: "clients", pharm: "clients", store: "clients", equip: "clients", buy: "clients", refs: "clients", today: "clients", pt: "clients", list: "book", "new": "book", req: "book", code: "book", adopt: "more", svc: "more", rep: SECP ? "clients" : "more", appt: "clients" }[v]; }
   var lastView = "";
-  var SECMAP = [["today", "pt", "appt", "refs", "msgs"], ["cash", "cashall", "rep"], ["pharm", "buy"], ["store", "equip", "buyc"], ["list", "req", "code", "new", "adopt"], ["svc"]];
+  var SECMAP = [["today", "pt", "mine", "appt", "refs", "msgs"], ["cash", "cashall", "rep"], ["pharm", "buy"], ["store", "equip", "buyc"], ["list", "req", "code", "new", "adopt"], ["svc"]];
   var SEC_DEF_C = ["today", "patients", "pat_edit", "appts", "inv_view", "inv_pay", "rep_day", "inv_see", "msg_send"];
   function myPerms() { var m = null; try { m = JSON.parse(localStorage.getItem("dm_hb_me") || "null"); } catch (x) {} if (m && m.perms && m.v38) return m.perms; return SECP ? SEC_DEF_C : ["*"]; }
   function can(p) { var ps = myPerms(); return ps.indexOf("*") > -1 || ps.indexOf(p) > -1; }
@@ -1621,7 +1621,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var bar = document.querySelector(".hb-drbar"); if (!bar) return;
     var hb = document.createElement("button"); hb.type = "button"; hb.className = "hb-hmb"; hb.setAttribute("data-hb-hmb", ""); hb.setAttribute("aria-label", "منو"); hb.textContent = "☰"; bar.insertBefore(hb, bar.firstChild);
     try { var lg = document.querySelector(".hb-staffhdr .brandcol .logo"), tt = bar.querySelector(".hb-ttl"); if (lg && tt && !tt.querySelector(".hb-ttlogo")) { var c2 = lg.cloneNode(true); c2.setAttribute("class", "logo hb-ttlogo"); tt.insertBefore(c2, tt.firstChild); } } catch (e5) {}
-    var MG = [["🩺", "مراجعین", ["today", "pt", "appt", "refs", "msgs"]], ["💰", "صندوق", ["cash", "cashall", "rep"]], ["🏥", "بخش‌ها", "depts"], ["💊", "داروخانه", ["pharm", "buy"]], ["📦", "انبار", ["store", "equip", "buyc"]], ["📒", "شناسنامه‌ها", ["list", "req", "code", "new", "adopt"]], ["💰", "مالی", ["svc"]]]; 
+    var MG = [["🩺", "مراجعین", ["today", "pt", "mine", "appt", "refs", "msgs"]], ["💰", "صندوق", ["cash", "cashall", "rep"]], ["🏥", "بخش‌ها", "depts"], ["💊", "داروخانه", ["pharm", "buy"]], ["📦", "انبار", ["store", "equip", "buyc"]], ["📒", "شناسنامه‌ها", ["list", "req", "code", "new", "adopt"]], ["💰", "مالی", ["svc"]]]; 
     var MS = [];
     function fitM() { var m = document.querySelector("[data-hb-mnu]"), vv = window.visualViewport; if (!m || !vv) return; m.style.right = "auto"; m.style.bottom = "auto"; m.style.left = vv.offsetLeft + "px"; m.style.top = vv.offsetTop + "px"; m.style.width = vv.width + "px"; m.style.height = vv.height + "px"; }
     if (window.visualViewport) { window.visualViewport.addEventListener("resize", fitM); window.visualViewport.addEventListener("scroll", fitM); }
