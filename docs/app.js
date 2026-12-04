@@ -1314,7 +1314,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   var BUSY = { n: 0, h: 0, tb: 0, th: 0, tm: 0, tg: 0, bar: null, box: null, iv: 0, w: 0 };
   var HEAVY = /^(drLogin|patSave|patSms|patDel|apSave|apSet|qAdd|qSet|refSave|refDone|refResult|refSet|refSms|refShare|refSvc|invSave|invPay|invVoid|invDisc|msgSend|msgFileSet|msgFree|msgCfgSet|userSave|roleSave|deptSave|itemSave|buySave|buySet|svcSave|stkUse|stkAdj|savePet|saveRec|delRec|deletePet|cfgSet|tplSave|pwChange|petRemind|apRemind|fileUp|eqLogSave)$/;
   var NAVP = "", OLDOPEN = false, DBX = "";
-  var BMSG = { invEditOpen: "در حال باز کردن فاکتور", invBack: "در حال بازگشت", patSave: "در حال تشکیل پرونده", savePet: "در حال تشکیل شناسنامه", refSave: "در حال ارسال به بخش", refDone: "در حال ثبت پایان کار بخش", refResult: "در حال ثبت نتیجه", refSet: "در حال ثبت", refSms: "در حال ارسال پیامک", refShare: "در حال ساخت لینک", drLogin: "در حال ورود", apSave: "در حال ثبت نوبت", apSet: "در حال ثبت", qAdd: "در حال افزودن به لیست امروز", qSet: "در حال ثبت", invSave: "در حال ثبت فاکتور", invPay: "در حال ثبت پرداخت", invVoid: "در حال ابطال فاکتور", invDisc: "در حال ثبت تخفیف", msgSend: "در حال ارسال پیامک", patSms: "در حال ارسال پیامک", patDel: "در حال حذف", userSave: "در حال ذخیرهٔ کاربر", roleSave: "در حال ذخیرهٔ نقش", deptSave: "در حال ذخیرهٔ بخش", saveRec: "در حال ثبت سابقه", pwChange: "در حال تغییر رمز", buySave: "در حال ثبت خرید", svcSave: "در حال ذخیرهٔ تعرفه", itemSave: "در حال ذخیره", msgFileSet: "در حال ثبت تنظیم پیام" };
+  var BMSG = { invEditOpen: "در حال باز کردن فاکتور", invBack: "در حال بازگشت", mnFill: "در حال ثبت پزشک ویزیت‌ها", patSave: "در حال تشکیل پرونده", savePet: "در حال تشکیل شناسنامه", refSave: "در حال ارسال به بخش", refDone: "در حال ثبت پایان کار بخش", refResult: "در حال ثبت نتیجه", refSet: "در حال ثبت", refSms: "در حال ارسال پیامک", refShare: "در حال ساخت لینک", drLogin: "در حال ورود", apSave: "در حال ثبت نوبت", apSet: "در حال ثبت", qAdd: "در حال افزودن به لیست امروز", qSet: "در حال ثبت", invSave: "در حال ثبت فاکتور", invPay: "در حال ثبت پرداخت", invVoid: "در حال ابطال فاکتور", invDisc: "در حال ثبت تخفیف", msgSend: "در حال ارسال پیامک", patSms: "در حال ارسال پیامک", patDel: "در حال حذف", userSave: "در حال ذخیرهٔ کاربر", roleSave: "در حال ذخیرهٔ نقش", deptSave: "در حال ذخیرهٔ بخش", saveRec: "در حال ثبت سابقه", pwChange: "در حال تغییر رمز", buySave: "در حال ثبت خرید", svcSave: "در حال ذخیرهٔ تعرفه", itemSave: "در حال ذخیره", msgFileSet: "در حال ثبت تنظیم پیام" };
   function busyEl() {
     if (BUSY.bar || !document.body) return;
     var b = document.createElement("div"); b.className = "hb-busybar"; b.hidden = true; b.innerHTML = "<i></i>"; document.body.appendChild(b); BUSY.bar = b;
@@ -4451,12 +4451,30 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       out.sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; }); mnData = out; mineRender();
     });
   }
+  function mnFill() {
+    var me = meGet() || {}; if (!me.id) return toast("⚠️ شناسهٔ کاربر شما پیدا نشد؛ یک بار خارج و دوباره وارد شوید.", 6000);
+    hbAsk("همهٔ ویزیت‌های ثبت‌شده‌ای که هنوز پزشکی برایشان ثبت نشده، به نام «" + (me.name || "شما") + "» ثبت شود؟\nاین کار فقط با حساب خود دکتر مساوات زده شود. ویزیت‌هایی که از قبل پزشک دارند تغییر نمی‌کنند.", "بله، ثبت کن", function () {
+      busyGo(true, "mnFill");
+      Promise.all([api({ a: "metaGet", t: tokGet(), ent: "pt" }), ptLoaded ? Promise.resolve(null) : api({ a: "patList", t: tokGet() })]).then(function (a) {
+        if (a[1] && a[1].ok) { ptItems = a[1].items || []; ptLoaded = true; }
+        var meta = (a[0] && a[0].ok && a[0].items) || {}, by = {}, jobs = [], total = 0;
+        ptItems.forEach(function (v) { if (!v.pkey || v.deleted === "1") return; var vd = (meta[v.pkey] && meta[v.pkey].vdoc) || {}; if (!vd[v.id]) { (by[v.pkey] = by[v.pkey] || []).push(v.id); total++; } });
+        Object.keys(by).forEach(function (pk) { var vd = Object.assign({}, (meta[pk] && meta[pk].vdoc) || {}); by[pk].forEach(function (id) { vd[id] = { i: me.id, n: me.name || "" }; }); var ks = Object.keys(vd); while (ks.length > 40) delete vd[ks.shift()]; jobs.push([pk, vd]); });
+        var done = 0, fail = 0, next = function () {
+          if (!jobs.length) { busyEnd(true); toast(fail ? "⚠️ " + toolFa(fail) + " پرونده ثبت نشد؛ دوباره بزنید." : "✅ " + toolFa(total) + " ویزیت در " + toolFa(done) + " پرونده به نام شما ثبت شد", 7000); mineEnter(); return; }
+          var batch = jobs.splice(0, 4); Promise.all(batch.map(function (j) { return api({ a: "metaSet", t: tokGet(), ent: "pt", id: j[0], x: { vdoc: j[1] } }).then(function (r) { if (r && r.ok) done++; else fail++; }); })).then(next);
+        };
+        if (!jobs.length) { busyEnd(true); toast("همهٔ ویزیت‌ها از قبل پزشک دارند.", 5000); return; } next();
+      });
+    });
+  }
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-hb-mnfill]")) mnFill(); });
   function mineRender() {
     var bx = mineBox(); if (!bx || !mnData) return; var from = mnDays ? isoPlus(isoNow(), -mnDays) : "", qq = normFa(mnQ).toLowerCase();
     var l = mnData.filter(function (x) { return (!from || x.date >= from) && (mnKind === "all" || x.kind === (mnKind === "ref" ? "ref" : "visit")) && (!qq || normFa(x.name + " " + (x.fno || "")).toLowerCase().indexOf(qq) > -1); });
     var pk = {}; l.forEach(function (x) { pk[x.pkey || x.name] = 1; });
     var chip = function (attr, v, cur, t) { return '<button type="button" class="btn small ' + (cur === v ? "primary" : "ghost") + '" ' + attr + '="' + v + '">' + t + "</button>"; };
-    bx.innerHTML = '<div class="hb-ptform">' + (mnEmbed ? "" : '<h3 class="hb-pth">📂 بیماران من</h3>') + '<div class="hb-rftabs">' + [[7, "۷ روز"], [30, "۳۰ روز"], [90, "۳ ماه"], [365, "۱ سال"], [0, "همه"]].map(function (d) { return chip("data-hb-mnd", d[0], mnDays, d[1]); }).join("") + '</div>' + (mnEmbed ? "" : '<div class="hb-rftabs">' + chip("data-hb-mnk", "all", mnKind, "همه") + chip("data-hb-mnk", "ref", mnKind, "ارجاعی") + chip("data-hb-mnk", "visit", mnKind, "ویزیت‌شده") + "</div>") + '<input type="search" data-hb-mnq placeholder="🔎 جستجوی نام یا شمارهٔ پرونده" value="' + esc(mnQ) + '"><p class="hb-mut">' + toolFa(l.length) + " مورد · " + toolFa(Object.keys(pk).length) + " بیمار</p>"
+    bx.innerHTML = '<div class="hb-ptform">' + (mnEmbed ? "" : '<h3 class="hb-pth">📂 بیماران من</h3>' + (can("users") ? '<button type="button" class="btn small ghost hb-wide" data-hb-mnfill>🧰 همهٔ ویزیت‌های قدیمیِ بدون پزشک را به نام من ثبت کن</button>' : "")) + '<div class="hb-rftabs">' + [[7, "۷ روز"], [30, "۳۰ روز"], [90, "۳ ماه"], [365, "۱ سال"], [0, "همه"]].map(function (d) { return chip("data-hb-mnd", d[0], mnDays, d[1]); }).join("") + '</div>' + (mnEmbed ? "" : '<div class="hb-rftabs">' + chip("data-hb-mnk", "all", mnKind, "همه") + chip("data-hb-mnk", "ref", mnKind, "ارجاعی") + chip("data-hb-mnk", "visit", mnKind, "ویزیت‌شده") + "</div>") + '<input type="search" data-hb-mnq placeholder="🔎 جستجوی نام یا شمارهٔ پرونده" value="' + esc(mnQ) + '"><p class="hb-mut">' + toolFa(l.length) + " مورد · " + toolFa(Object.keys(pk).length) + " بیمار</p>"
       + (l.length ? l.map(function (x) { return '<div class="hb-mnit" data-hb-mnit="' + esc(x.k) + '"><button type="button" class="hb-usr hb-refc" data-hb-mnopen="' + esc(x.k) + '"><span><b>' + esc(x.name) + "</b> · " + esc(x.species || "") + (x.fno ? " · پروندهٔ " + esc(x.fno) : "") + "<small>" + esc(jLabel(x.date)) + " · " + (x.kind === "ref" ? "ارجاع از " + esc(x.from || "") + " · " : "ویزیت · ") + esc(x.title) + "</small></span><em>" + (x.kind === "ref" ? (REF_ST[x.st] || "") : "🩺") + '</em></button><div class="hb-mnd" hidden></div></div>'; }).join("") : '<p class="hb-qmsg">در این بازه موردی نیست.</p>') + "</div>";
   }
   document.addEventListener("click", function (e) {
