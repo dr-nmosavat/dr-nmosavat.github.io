@@ -3143,3 +3143,4 @@ html body .hb-tdswtop button.hb-fxplus { flex: 0 0 52px !important; width: 52px 
 html body .hb-rff .hb-rfm, html body .hb-rfm { direction: ltr; text-align: left; font-weight: 700; color: #1f3b63; font-size: 14px; }
 .hb-rfm input, .hb-rfm textarea { unicode-bidi: plaintext; text-align: start; font-weight: 400; margin-top: 4px; width: 100%; box-sizing: border-box; }
 .hb-cashdue { border: 2px solid #e57373 !important; background: #fff1f1 !important; -webkit-animation: hbpulse 1.6s ease-in-out infinite; animation: hbpulse 1.6s ease-in-out infinite; } .hb-cashdue b { color: #b3261e; }
+.hb-invtax { display: flex; align-items: center; gap: 10px; margin: 8px 2px; padding: 10px 12px; border: 1.5px solid #cdd8e6; border-radius: 12px; background: #f7faff; font-weight: 700; color: #1f3b63; } .hb-invtax[hidden] { display: none !important; } .hb-invtax input { width: 22px; height: 22px; accent-color: #1f5aa6; }
