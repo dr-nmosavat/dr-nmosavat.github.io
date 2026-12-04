@@ -4471,7 +4471,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var pl = SH.plans[name]; if (!pl) return { segs: [], exc: null };
     var d = ((pl.w || {})[shType(pl, iso)] || [])[shDow(iso)] || []; return { segs: d.filter(function (g) { return g && g[0] && g[1]; }), exc: null };
   }
-  function shTxt(segs) { return segs.map(function (g) { return "از ساعت " + toolFa(g[0]) + " تا ساعت " + toolFa(g[1]); }).join(" و "); }
+  function shTxt(segs) { return segs.map(function (g) { return toolFa(g[0]) + " تا " + toolFa(g[1]); }).join(" و "); }
   function shNow() { var d = new Date(), p2 = function (n) { return (n < 10 ? "0" : "") + n; }; return p2(d.getHours()) + ":" + p2(d.getMinutes()); }
   function shLoad(cb) {
     var go = function () {
