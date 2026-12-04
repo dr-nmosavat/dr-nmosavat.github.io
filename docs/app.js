@@ -1330,10 +1330,10 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     if (BUSY.h === 0) { clearTimeout(BUSY.th); clearTimeout(BUSY.tm); clearTimeout(BUSY.tg); if (BUSY.box) BUSY.box.hidden = true; }
     if (BUSY.n === 0) { clearTimeout(BUSY.tb); clearInterval(BUSY.iv); if (BUSY.bar && !BUSY.bar.hidden) { BUSY.bar.firstChild.style.width = "100%"; var bb = BUSY.bar; setTimeout(function () { if (BUSY.n === 0) { bb.hidden = true; bb.firstChild.style.width = "0"; } }, 260); } }
   }
-  var CLKT = 0;
+  var CLKT = 0, BGCALL = false;
   document.addEventListener("click", function (e) { var t = e.target; if (t && t.closest && t.closest("button,[data-hb-dtab],[data-hb-grp],[data-hb-secgo],summary,a,[data-hb-ptopen],[data-hb-invfile],[data-hb-dbx]")) CLKT = Date.now(); }, true);
   function api(body) {
-    var hv = HEAVY.test(body && body.a || ""), ck = !hv && Date.now() - CLKT < 1500 && !/^(touch|me|userNames|ping)$/.test(body && body.a || ""); if (ck) { hv = true; BUSY.ck = 1; } busyGo(hv, body && body.a); BUSY.ck = 0;
+    var hv = HEAVY.test(body && body.a || ""), ck = !hv && !BGCALL && Date.now() - CLKT < 1500 && !/^(touch|me|userNames|ping)$/.test(body && body.a || ""); if (ck) { hv = true; BUSY.ck = 1; } busyGo(hv, body && body.a); BUSY.ck = 0;
     return api1(body).then(function (j) { return j && j.ok === false && j.err === "net" && API_RETRY[body.a] ? new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return api1(body); }) : j; }).then(function (j) { busyEnd(hv); return j; }, function (er) { busyEnd(hv); throw er; });
   }
   function api1(body) {
@@ -3161,10 +3161,11 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     wait.sort(function (a, b) { return tk(a) < tk(b) ? 1 : tk(a) > tk(b) ? -1 : 0; });   // تازه‌ترین بالا
     return { wait: wait, done: done, other: other };
   }
+  function tdFormOpen() { return !!(document.querySelector("[data-hb-ask]") || document.querySelector("[data-hb-dbm]") || document.querySelector("[data-hb-rfm]")); }
   var tdAll = [], tdAllAt = 0, tdAllSig = "";
   function tdAllLoad() {
     if (!srvOn() || !isDr() || !can("users") || Date.now() - tdAllAt < 15000) return; tdAllAt = Date.now();
-    api({ a: "refList", t: tokGet(), scope: "sent" }).then(function (j) { var l = ((j && j.ok && j.items) || []).filter(function (x) { return x.date === isoNow(); }).map(function (x) { return { n: x.name, d: x.toName, s: x.status, f: x.fromName }; }), sig = JSON.stringify(l); tdAll = l; if (sig !== tdAllSig) { tdAllSig = sig; todayRender(); } });
+    BGCALL = true; var pr0 = api({ a: "refList", t: tokGet(), scope: "sent" }); BGCALL = false; pr0.then(function (j) { var l = ((j && j.ok && j.items) || []).filter(function (x) { return x.date === isoNow(); }).map(function (x) { return { n: x.name, d: x.toName, s: x.status, f: x.fromName }; }), sig = JSON.stringify(l); tdAll = l; if (sig !== tdAllSig && !tdFormOpen()) { tdAllSig = sig; todayRender(); } });
   }
   function tdAllHtml() {
     if (!tdAll.length) return ""; var by = {}; tdAll.forEach(function (x) { (by[x.d] = by[x.d] || []).push(x); }); var ST = { open: "⏳ در جریان", result: "🧪 نتیجه آماده · در انتظار هزینه", done: "✅ انجام شد" };
@@ -3174,7 +3175,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function tdRefsLoad() {
     if (!srvOn() || !isDr() || !(can("patients") || can("clinical")) || Date.now() - tdRefsAt < 15000) return;
     var seen = {}, te0 = todayEntries(), pks = te0.done.concat(te0.wait).map(function (e) { return e.pkey; }).filter(function (k) { if (!k || seen[k]) return false; seen[k] = 1; return true; }).slice(0, 20); if (!pks.length) return; tdRefsAt = Date.now();
-    Promise.all(pks.map(function (pk) { return api({ a: "refList", t: tokGet(), scope: "pkey", pkey: pk }).then(function (j) { return [pk, j && j.ok ? (j.items || []).filter(function (x) { return x.date === isoNow(); }).map(function (x) { return { d: x.toName, s: x.status, c: String(x.created || "") }; }) : []]; }); })).then(function (a) { var m = {}; a.forEach(function (x) { if (x[1].length) m[x[0]] = x[1]; }); var sig = JSON.stringify(m); tdRefs = m; if (sig !== tdRefsSig) { tdRefsSig = sig; todayRender(); } });
+    BGCALL = true; var pr1 = Promise.all(pks.map(function (pk) { return api({ a: "refList", t: tokGet(), scope: "pkey", pkey: pk }).then(function (j) { return [pk, j && j.ok ? (j.items || []).filter(function (x) { return x.date === isoNow(); }).map(function (x) { return { d: x.toName, s: x.status, c: String(x.created || "") }; }) : []]; }); })); BGCALL = false; pr1.then(function (a) { var m = {}; a.forEach(function (x) { if (x[1].length) m[x[0]] = x[1]; }); var sig = JSON.stringify(m); tdRefs = m; if (sig !== tdRefsSig && !tdFormOpen()) { tdRefsSig = sig; todayRender(); } });
   }
   function qCard(e, done) {
     var open = e.pkey ? 'data-hb-tdpt="' + esc(e.pkey) + '"' : (e.ap ? 'data-hb-apvisit="' + esc(e.k) + '"' : "data-hb-apgo");
@@ -3200,8 +3201,9 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function todaySilent() {
     if (tdBusy || document.hidden || !todayBox() || !(isDr() && srvOn()) || root.getAttribute("data-dview") !== "today") return;
     var ae = document.activeElement; if (ae && todayBox().contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
-    tdBusy = true;
-    var jobs = [api({ a: "qList", t: tokGet() }), api({ a: "invList", t: tokGet() }), api({ a: "apList", t: tokGet() }), SECP ? null : api({ a: "patList", t: tokGet() }), SECP ? null : api({ a: "todayList", t: tokGet() })];
+    if (invOpenId || tdQ || tdFormOpen()) return;
+    tdBusy = true; BGCALL = true;
+    var jobs = [api({ a: "qList", t: tokGet() }), api({ a: "invList", t: tokGet() }), api({ a: "apList", t: tokGet() }), SECP ? null : api({ a: "patList", t: tokGet() }), SECP ? null : api({ a: "todayList", t: tokGet() })]; BGCALL = false;
     Promise.all(jobs.map(function (x) { return x || Promise.resolve(null); })).then(function (r) {
       tdBusy = false; if (!r[0] || !r[0].ok) return;
       QSHEET = true; qItems = r[0].items || []; if (r[1] && r[1].ok) invItems = r[1].items || []; if (r[2] && r[2].ok) { apItems = r[2].items || []; apToday = r[2].today || apToday; } if (r[3] && r[3].ok) { ptItems = r[3].items || []; ptLoaded = true; } if (r[4] && r[4].ok) todayItems = r[4].items || [];
