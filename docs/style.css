@@ -3157,10 +3157,6 @@ body.hb-sson > *:not(.hb-ss) { visibility: hidden !important; }
 .hb-sst { display: block; text-align: right; } .hb-sst small { display: block; font-size: 14px; color: #5a7494; margin-bottom: 2px; } .hb-sst b { display: block; font-size: 23px; color: #1f3b63; line-height: 1.4; }
 
 /* شیفت‌ها */
-html.hb-dr [data-dview="shift"] .hb-shiftbox { display: block; }
-html.hb-dr [data-dview]:not([data-dview="shift"]) .hb-shiftbox, .hb-shiftbox:empty { display: none !important; }
-html.hb-dr [data-dview="shift"] [data-hb-searchbox], html.hb-dr [data-dview="shift"] [data-hb-verifybox], html.hb-dr [data-dview="shift"] [data-hb-petform], html.hb-dr [data-dview="shift"] [data-hb-main] { display: none !important; }
-html .hb-drnav [data-hb-dtab="shift"] { display: none !important; }
 .hb-shtabs { margin-bottom: 10px; } .hb-shtabs .btn { flex: 1; }
 .hb-shr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 12px; margin: 6px 0; background: #fff; border: 1.5px solid #d7e0ec; border-radius: 12px; } .hb-shr.on { border-color: #bfe3cd; background: #f2fbf6; } .hb-shr.off { color: #6b7a90; } .hb-shr.me { border-width: 2px; border-color: #1f5aa6; } .hb-shr b { font-size: 16px; } .hb-shr span { flex: 1; color: #35506f; } .hb-shr i { font-style: normal; color: #14633a; font-weight: 800; }
 .hb-shnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; } .hb-shnav b { font-size: 14px; color: #1f3b63; text-align: center; }
@@ -3169,3 +3165,8 @@ html .hb-drnav [data-hb-dtab="shift"] { display: none !important; }
 .hb-shn { text-align: right !important; white-space: nowrap; } .hb-shnm { border: 0; background: none; font: inherit; font-weight: 800; color: #1f3b63; padding: 6px; }
 .hb-shdw { margin: 8px 0; } .hb-shdr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 6px; border-bottom: 1px solid #e3e9f2; } .hb-shdr > label { width: 108px; font-weight: 700; } .hb-shdr input[type="time"] { min-height: 38px; padding: 0 4px; width: 104px; }
 .hb-shex { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; } .hb-shex2 { margin-bottom: 8px; direction: ltr; text-align: center; } .hb-shex2 input { min-height: 40px; }
+.hb-shrot { display: block; font-size: 11px; font-weight: 400; color: #5a7494; margin-top: 2px; } .hb-shrot input { width: 16px; height: 16px; vertical-align: middle; }
+.hb-shg td[data-hb-shuc] { cursor: pointer; min-width: 78px; font-size: 12px; } .hb-shg td[data-hb-shuc].off { color: #8aa0bb; font-size: 18px; }
+.hb-shdays { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0; font-size: 13px; }
+.hb-shexf label { display: block; margin: 8px 0; } .hb-shexf select, .hb-shexf input[type="text"] { width: 100%; min-height: 42px; }
+.hb-shtabs .btn.ghost { background: #fff !important; color: #1f3b63 !important; border: 1.5px solid #9fb6d6 !important; } .hb-shtabs .btn.primary { background: #1f5aa6 !important; color: #fff !important; }
