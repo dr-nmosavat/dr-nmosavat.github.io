@@ -3383,3 +3383,10 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 @-webkit-keyframes ssZ { 0% { opacity: 0; -webkit-transform: translate(0, 10px); } 40% { opacity: 1; } 100% { opacity: 0; -webkit-transform: translate(8px, -14px); } }
 @keyframes ssZ { 0% { opacity: 0; transform: translate(0, 10px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -14px); } }
 .hb-ssfr.hb-sl { top: 62%; }
+/* cracked glass + years passed */
+.hb-sscrk { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.hb-sscrk path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 3000; stroke-dashoffset: 3000; -webkit-animation: ssCrk .5s ease-out forwards; animation: ssCrk .5s ease-out forwards; vector-effect: non-scaling-stroke; }
+.hb-crk0 { stroke: rgba(20,40,80,.55); stroke-width: 3.4px; } .hb-crk1 { stroke: rgba(255,255,255,.95); stroke-width: 1.4px; }
+@-webkit-keyframes ssCrk { to { stroke-dashoffset: 0; } } @keyframes ssCrk { to { stroke-dashoffset: 0; } }
+.hb-sscap { position: absolute; left: 50%; top: -34px; -webkit-transform: translateX(-50%); transform: translateX(-50%); white-space: nowrap; font-size: 18px; font-weight: 800; color: #1f3b63; background: rgba(255,255,255,.9); padding: 6px 16px; border-radius: 999px; box-shadow: 0 4px 12px rgba(31,59,99,.2); opacity: 0; -webkit-animation: ssCap 5s ease-in-out both; animation: ssCap 5s ease-in-out both; }
+@-webkit-keyframes ssCap { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } } @keyframes ssCap { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
