@@ -3390,3 +3390,11 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 @-webkit-keyframes ssCrk { to { stroke-dashoffset: 0; } } @keyframes ssCrk { to { stroke-dashoffset: 0; } }
 .hb-sscap { position: absolute; left: 50%; top: -34px; -webkit-transform: translateX(-50%); transform: translateX(-50%); white-space: nowrap; font-size: 18px; font-weight: 800; color: #1f3b63; background: rgba(255,255,255,.9); padding: 6px 16px; border-radius: 999px; box-shadow: 0 4px 12px rgba(31,59,99,.2); opacity: 0; -webkit-animation: ssCap 5s ease-in-out both; animation: ssCap 5s ease-in-out both; }
 @-webkit-keyframes ssCap { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } } @keyframes ssCap { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
+/* walking toward viewer, babies, cane */
+.hb-ssbb { transform-origin: 0 0; -webkit-transform-origin: 0 0; }
+.hb-ssfc.hb-baby { width: min(20vw, 95px); }
+.hb-ssfr.hb-in .hb-ssfc { -webkit-animation: ssWalk .55s ease-in-out infinite alternate; animation: ssWalk .55s ease-in-out infinite alternate; } .hb-ssfr.hb-in .hb-ssfc:nth-child(2n) { -webkit-animation-delay: .27s; animation-delay: .27s; }
+@-webkit-keyframes ssWalk { from { -webkit-transform: translateY(0) rotate(-3.5deg); } to { -webkit-transform: translateY(-9px) rotate(3.5deg); } } @keyframes ssWalk { from { transform: translateY(0) rotate(-3.5deg); } to { transform: translateY(-9px) rotate(3.5deg); } }
+.hb-canetap { -webkit-animation: ssCane .9s ease-in-out infinite alternate; animation: ssCane .9s ease-in-out infinite alternate; }
+@-webkit-keyframes ssCane { from { -webkit-transform: rotate(-5deg); } to { -webkit-transform: rotate(5deg); } } @keyframes ssCane { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.hb-ssfr.hb-in { -webkit-animation-duration: 4s; animation-duration: 4s; }
