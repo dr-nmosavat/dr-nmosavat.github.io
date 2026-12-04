@@ -4466,14 +4466,15 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       busyGo(true, "mnFill");
       Promise.all([api({ a: "metaGet", t: tokGet(), ent: "pt" }), ptLoaded ? Promise.resolve(null) : api({ a: "patList", t: tokGet() })]).then(function (a) {
         if (a[1] && a[1].ok) { ptItems = a[1].items || []; ptLoaded = true; }
-        var meta = (a[0] && a[0].ok && a[0].items) || {}, by = {}, jobs = [], total = 0;
-        ptItems.forEach(function (v) { if (!v.pkey || v.deleted === "1") return; var vd = (meta[v.pkey] && meta[v.pkey].vdoc) || {}; if (!vd[v.id]) { (by[v.pkey] = by[v.pkey] || []).push(v.id); total++; } });
+        if (!a[0] || !a[0].ok) { busyEnd(true); return toast("⚠️ خواندن اطلاعات پزشک‌ها ممکن نشد: " + errMsg(a[0] && a[0].err), 9000); }
+        var meta = (a[0] && a[0].ok && a[0].items) || {}, by = {}, jobs = [], total = 0, allV = 0, hasD = 0;
+        ptItems.forEach(function (v) { if (!v.pkey || v.deleted === "1") return; allV++; var vd = (meta[v.pkey] && meta[v.pkey].vdoc) || {}; if (vd[v.id]) hasD++; if (!vd[v.id]) { (by[v.pkey] = by[v.pkey] || []).push(v.id); total++; } });
         Object.keys(by).forEach(function (pk) { var vd = Object.assign({}, (meta[pk] && meta[pk].vdoc) || {}); by[pk].forEach(function (id) { vd[id] = { i: me.id, n: me.name || "" }; }); var ks = Object.keys(vd); while (ks.length > 40) delete vd[ks.shift()]; jobs.push([pk, vd]); });
-        var done = 0, fail = 0, next = function () {
-          if (!jobs.length) { busyEnd(true); toast(fail ? "⚠️ " + toolFa(fail) + " پرونده ثبت نشد؛ دوباره بزنید." : "✅ " + toolFa(total) + " ویزیت در " + toolFa(done) + " پرونده به نام شما ثبت شد", 7000); mineEnter(); return; }
-          var batch = jobs.splice(0, 4); Promise.all(batch.map(function (j) { return api({ a: "metaSet", t: tokGet(), ent: "pt", id: j[0], x: { vdoc: j[1] } }).then(function (r) { if (r && r.ok) done++; else fail++; }); })).then(next);
+        var done = 0, fail = 0, lastErr = "", next = function () {
+          if (!jobs.length) { busyEnd(true); toast(fail ? "⚠️ " + toolFa(fail) + " پرونده ثبت نشد (" + errMsg(lastErr) + ")؛ دوباره بزنید." : "✅ " + toolFa(total) + " ویزیت در " + toolFa(done) + " پرونده به نام شما ثبت شد", 7000); mineEnter(); return; }
+          var batch = jobs.splice(0, 4); Promise.all(batch.map(function (j) { return api({ a: "metaSet", t: tokGet(), ent: "pt", id: j[0], x: { vdoc: j[1] } }).then(function (r) { if (r && r.ok) done++; else { fail++; lastErr = r && r.err; } }); })).then(next);
         };
-        if (!jobs.length) { busyEnd(true); toast("همهٔ ویزیت‌ها از قبل پزشک دارند.", 5000); return; } next();
+        if (!jobs.length) { busyEnd(true); toast("از " + toolFa(allV) + " ویزیت، " + toolFa(hasD) + " مورد از قبل پزشک دارد و موردی بدون پزشک نمانده.", 8000); return; } next();
       });
     });
   }
