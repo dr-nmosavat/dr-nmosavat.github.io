@@ -1490,8 +1490,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var me = meGet() || {}, n = me.name; if (!n || !SHM.at || (!SH.plans[n] && !shEff(n, isoNow()).exc)) return "";
     var e = shEff(n, isoNow()); if (!e.segs.length) return "امروز شیفت ندارید";
     var nw = shNow(), cur = e.segs.filter(function (g) { return g[0] <= nw && nw <= g[1]; })[0], nxt = e.segs.filter(function (g) { return g[0] > nw; })[0];
-    var hh = function (x) { return toolFa(String(x).replace(/:00$/, "").replace(/^0(\d)/, "$1")); }, one = function (g) { return "از ساعت " + hh(g[0]) + " تا ساعت " + hh(g[1]); };
-    if (cur) return "شیفت " + shLabel(+cur[0].slice(0, 2)) + " شما: " + one(cur); if (nxt) return "شیفت امروز شما: " + one(nxt); return "شیفت امروز شما تمام شد";
+    var hh = function (x) { return toolFa(String(x).replace(/:00$/, "").replace(/^0(\d)/, "$1")); }, one = function (g) { return "از ساعت " + hh(g[0]) + " تا " + hh(g[1]); };
+    if (cur) return "شیفت " + shLabel(+cur[0].slice(0, 2)) + ": " + one(cur); if (nxt) return "شیفت امروز: " + one(nxt); return "شیفت امروز شما تمام شد";
   }
   var TK = { i: 0, on: false, msgs: [{ t: "", hold: 1000 }] };
   function tickSet() {
@@ -3184,7 +3184,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     if (rfo.length) { rfo = rfo.slice().sort(function (a, b) { return a.c < b.c ? 1 : a.c > b.c ? -1 : 0; }); var rfn = []; rfo.forEach(function (x) { if (rfn.indexOf(x.d) < 0) rfn.push(x.d); }); var rl = esc(rfn[0]) + (rfn.length > 1 ? " (و " + toolFa(rfn.length - 1) + " بخش دیگر)" : ""); st = rfo.some(function (x) { return x.s === "open"; }) ? ' <span class="hb-tdyb">⏳ ' + (done ? "در جریان" : "در انتظار") + " · ارجاع به " + rl + "</span>" : ' <span class="hb-tdyb">🧪 نتیجه آماده · در انتظار هزینه (' + esc(rfn[0]) + ")</span>"; }
     else if (rf && rf.length && done) st += ' <span class="hb-tdrdn">ارجاع تمام شد</span>';
     if (iv) { st += iv.status === "paid" ? ' <span class="hb-ivb hb-ivok">✅ تسویه · ' + money(iv.total) + "</span>" : iv.status === "free" ? ' <span class="hb-ivb">تخفیف کامل</span>' : ' <span class="hb-ivb hb-ivpend">💳 ' + money(iv.total - iv.paid) + "</span>"; if (SECP || iv.status === "pending" || iv.status === "partial") open = 'data-hb-invopen="' + esc(iv.id) + '"'; }
-    tdEnt[e.k] = e; var del = (!done && can("refer") && e.pkey ? '<button type="button" class="btn small ghost hb-qsend" data-hb-tdsendq="' + esc(e.k) + '">📤 بخش</button>' : "") + (!done ? '<button type="button" class="hb-qdel" data-hb-qdel="' + esc(e.k) + '" aria-label="حذف از امروز" title="حذف از امروز">✕</button>' : "");
+    tdEnt[e.k] = e; var del = (!done && can("refer") && e.pkey ? '<button type="button" class="btn small ghost hb-qsend" data-hb-tdsendq="' + esc(e.k) + '">📤 بخش</button>' : "") + (!done ? '<button type="button" class="hb-qdel" data-hb-qdel="' + esc(e.k) + '" aria-label="حذف از امروز" title="حذف از امروز">✕</button>' : (!SECP && e.pkey ? '<button type="button" class="hb-qdel hb-qmv" data-hb-tdmv="' + esc(e.pkey) + '" data-vid="" data-nm="' + esc(e.name) + '" aria-label="انتقال به روز دیگر" title="انتقال به روز دیگر">📅</button>' : ""));
     return '<div class="hb-qrw hb-tdc' + (done ? " hb-tdv" : " hb-tdw") + (rfo.length ? " hb-tdyel" : "") + (iv && (iv.status === "pending" || iv.status === "partial") ? " hb-tdpay" : "") + '"><button type="button" class="hb-qr1" ' + open + "><b>" + (done ? "✅ " : "") + esc(e.name || "—") + st + tag + "</b><small>" + esc(e.species || "") + (e.owner ? " · " + esc(e.owner) : "") + (!e.ap && e.q && e.q.time && !done ? " · ورود " + toolFa(e.q.time) : "") + "</small>" + (!done && todayReason(e) ? '<small class="hb-tdrs">🗣 شکایت: ' + esc(todayReason(e)) + "</small>" : "") + "</button>" + (e.phone ? '<a class="hb-call hb-callq" dir="ltr" href="tel:' + esc(e.phone) + '">📞 ' + esc(e.phone) + "</a>" : "") + del + "</div>";
   }
   var tdEnt = {};
@@ -3219,8 +3219,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function numIn(v) { return Number(faDigits(String(v || "")).replace(/[^0-9]/g, "")) || 0; }
   function invOf(k) { if (!k) return null; var td = isoNow(), l = invItems.filter(function (v) { return v.pkey === k && v.date === td && v.status !== "void"; }); return l[0] || null; }
   function unbilled() {   // دکتر: ویزیت‌های امروز که صورتحساب ندارند
-    if (SECP || !QSHEET) return ""; var td = isoNow(), l = ptItems.filter(function (r) { return r.date === td && hasClin(r.note) && !invItems.some(function (v) { return v.vid === r.id && v.status !== "void"; }); }); if (!l.length) return "";
-    return '<div class="hb-unb"><b>⚠️ ویزیت‌های بدون صورتحساب (' + toolFa(l.length) + ")</b>" + l.map(function (r) { return '<div class="hb-tdr"><div class="hb-tdri"><b>' + esc(r.name) + "</b><small>" + esc(r.reason || "") + (r.owner ? " · " + esc(r.owner) : "") + '</small></div><button type="button" class="btn small primary" data-hb-unb="' + esc(r.id) + '">💳 صورتحساب</button></div>'; }).join("") + "</div>";
+    if (SECP || !QSHEET) return ""; var td = isoNow(), l = ptItems.filter(function (r) { return r.date === td && hasClin(r.note) && !NBL[r.id] && !invItems.some(function (v) { return v.vid === r.id && v.status !== "void"; }); }); if (!l.length) return "";
+    return '<div class="hb-unb"><b>⚠️ ویزیت‌های بدون صورتحساب (' + toolFa(l.length) + ")</b>" + l.map(function (r) { return '<div class="hb-tdr"><div class="hb-tdri"><b>' + esc(r.name) + "</b><small>" + esc(r.reason || "") + (r.owner ? " · " + esc(r.owner) : "") + '</small></div><button type="button" class="btn small primary" data-hb-unb="' + esc(r.id) + '">💳 صورتحساب</button><button type="button" class="btn small ghost" data-hb-tdmv="' + esc(r.pkey) + '" data-vid="' + esc(r.id) + '" data-nm="' + esc(r.name) + '">📅 روز دیگر</button><button type="button" class="btn small ghost" data-hb-unbx="' + esc(r.id) + '">✕ بدون صورتحساب</button></div>'; }).join("") + "</div>";
   }
   var OPD = { at: 0, list: [], sig: "", busy: false };
   function oldPaidLoad(force) {
@@ -3232,10 +3232,28 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       OPD.list = l; if (sig !== OPD.sig) { OPD.sig = sig; if (root.getAttribute("data-dview") === "today" && !tdFormOpen() && !invOpenId) todayRender(); }
     });
   }
+  var OTHOPEN = false, OPDOPEN = false, NBL = {};
+  try { NBL = JSON.parse(localStorage.getItem("dm_hb_nb") || "{}") || {}; } catch (e) { NBL = {}; }
+  function othersHtml(ot) {
+    var opd = oldPaidHtml(), n = (!SECP ? ot.length : 0) + (OPD.list.length ? 1 : 0); if (!n) return "";
+    return '<details class="hb-tdoth" data-hb-othd' + (OTHOPEN ? " open" : "") + '><summary>👁 سایر فعالیت‌های امروز (' + toolFa(n) + ")</summary>" + opd + (!SECP ? ot.map(function (it) { return todayCard(it, false); }).join("") : "") + "</details>";
+  }
+  function tdMoveAsk(pkey, vid, name) {
+    var td = isoNow(), op = ""; for (var k = 1; k <= 14; k++) { var d = isoPlus(td, -k); op += '<option value="' + d + '"' + (k === 1 ? " selected" : "") + ">" + (k === 1 ? "دیروز · " : "") + wdOf(d) + " " + jLabel(d) + "</option>"; }
+    var m = document.createElement("div"); m.className = "hb-bnm"; m.setAttribute("data-hb-ask", "");
+    m.innerHTML = '<div class="hb-bnbox"><label>📅 انتقال «' + esc(name) + '» به روز دیگر</label><small class="hb-mut">ویزیت و ورودی‌های امروزِ این پرونده به آن روز می‌روند و از «مراجعین امروز» برداشته می‌شوند. اگر فاکتور هم دارد، از داخل خود فاکتور «تغییر روز» را بزنید.</small><select data-hb-mvsel dir="rtl">' + op + '</select><div class="hb-askb"><button type="button" class="btn primary" data-hb-mvok>انتقال</button><button type="button" class="btn ghost" data-hb-askno>انصراف</button></div></div>';
+    m.addEventListener("click", function (e) { var t = e.target; if (t.closest && t.closest("[data-hb-mvok]")) { var nd = m.querySelector("[data-hb-mvsel]").value; m.remove(); invMoveVisit({ pkey: pkey, vid: vid }, nd); toast("✅ به روز " + jLabel(nd) + " منتقل شد", 5000); } else if (t === m || (t.closest && t.closest("[data-hb-askno]"))) m.remove(); });
+    document.body.appendChild(m);
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target, b; if (!t.closest) return;
+    if ((b = t.closest("[data-hb-tdmv]"))) { tdMoveAsk(b.getAttribute("data-hb-tdmv"), b.getAttribute("data-vid") || "", b.getAttribute("data-nm") || ""); return; }
+    if ((b = t.closest("[data-hb-unbx]"))) { var id = b.getAttribute("data-hb-unbx"); hbAsk("این ویزیت بدون صورتحساب بماند و از این فهرست برداشته شود؟\n(فقط روی همین دستگاه ذخیره می‌شود)", "بله، بردار", function () { NBL[id] = 1; try { localStorage.setItem("dm_hb_nb", JSON.stringify(NBL)); } catch (e1) {} todayRender(); }); return; }
+  });
   function oldPaidHtml() {
     setTimeout(function () { oldPaidLoad(false); }, 800);
     var l = OPD.list; if (!l.length) return ""; var sum = l.reduce(function (t, v) { return t + (Number(v.paid) || 0); }, 0);
-    return '<details class="hb-tdoth hb-tdopd"' + "" + '><summary><span>💳 پرداخت بدهی امروز</span><em class="hb-debtpill hb-opdpill">' + toolFa(l.length) + " مورد · " + money(sum) + '</em><i class="hb-arw">▾</i></summary>' + l.map(function (v) {
+    return '<details class="hb-tdoth hb-tdopd"' + (OPDOPEN ? " open" : "") + '><summary><span>💳 پرداخت بدهی امروز</span><em class="hb-debtpill hb-opdpill">' + toolFa(l.length) + " مورد · " + money(sum) + '</em><i class="hb-arw">▾</i></summary>' + l.map(function (v) {
       var tm = String(v.paidAt || "").slice(11, 16);
       return '<button type="button" class="hb-usr hb-refc hb-rfdone" data-hb-cashopen="' + esc(v.id) + '"><span><b>' + esc(v.name || "—") + "</b>" + (v.owner ? " · " + esc(v.owner) : "") + "<small>" + money(v.paid) + (v.method ? " · " + esc(v.method) : "") + (tm ? " · " + toolFa(tm) : "") + " · بدهی " + esc(jLabel(v.date)) + (v.status === "paid" ? " · تسویه" : " · مانده " + money(v.total - v.paid)) + "</small></span></button>";
     }).join("") + '<small class="hb-mut">این مبلغ‌ها درآمد روز صدور فاکتور حساب می‌شوند، نه امروز.</small></details>';
@@ -3276,7 +3294,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     };
     hbAsk(money(rest) + " با «" + m + "» دریافت شد؟" + oldNote(v), "بله، دریافت شد", function () { if (v.openAt && v.openAt.length) hbAsk("⚠️ این پرونده هنوز در «" + v.openAt.join("، ") + "» است و هزینهٔ بیشتری ممکن است اضافه شود.\nتسویهٔ کامل انجام شود؟", "بله، تسویه", go); else go(); });
   }
-  document.addEventListener("toggle", function (e) { var t = e.target; if (t && t.matches && t.matches("[data-hb-oldd]")) OLDOPEN = !!t.open; }, true);
+  document.addEventListener("toggle", function (e) { var t = e.target; if (!t || !t.matches) return; if (t.matches("[data-hb-oldd]")) OLDOPEN = !!t.open; else if (t.matches("[data-hb-othd]")) OTHOPEN = !!t.open; else if (t.matches(".hb-tdopd")) OPDOPEN = !!t.open; }, true);
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t.closest) return; var b;
     if ((b = t.closest("[data-hb-dbx]"))) { var id = b.getAttribute("data-hb-dbx"); if (DBX === id) { dbOpen(""); } else dbOpen(id); return; }
@@ -4823,8 +4841,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         var pay = dn0.filter(function (e) { var v = invOf(e.pkey); return v && (v.status === "pending" || v.status === "partial"); }), dn = dn0.filter(function (e) { return pay.indexOf(e) < 0; });
         if (!w.length && !dn0.length && !ot.length) return oldDebts() + '<p class="hb-qmsg">' + (SECP ? "هنوز کسی در صف امروز نیست. بیمار را جستجو کنید و ارسال کنید." : "هنوز کسی در صف امروز نیست.") + "</p>";
         return oldDebts() + (w.length + dn0.length ? '<h4 class="hb-tdsec hb-tdsecw">👥 مراجعین امروز (' + toolFa(w.length + dn0.length) + ")</h4>" + w.map(function (e) { return qCard(e, false); }).join("") + pay.map(function (e) { return qCard(e, true); }).join("") + dn.map(function (e) { return qCard(e, true); }).join("") : '<p class="hb-qmsg">کسی در لیست امروز نیست.</p>')
-          + unbilled() + dayReport() + oldPaidHtml()
-          + (!SECP && ot.length ? '<details class="hb-tdoth"><summary>👁 سایر فعالیت‌های امروز (' + toolFa(ot.length) + ")</summary>" + ot.map(function (it) { return todayCard(it, false); }).join("") + "</details>" : "");
+          + unbilled() + dayReport()
+          + othersHtml(ot);
       })();
     var sp0 = q("[data-hb-tdap]"); if (sp0) sp0.innerHTML = "";
     if (invOpenId) { box.insertAdjacentHTML("afterbegin", '<div data-hb-invpanel></div>'); invPanel(); }

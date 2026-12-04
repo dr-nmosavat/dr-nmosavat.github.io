@@ -3304,3 +3304,17 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 .hb-ssi .hb-ssl { background: #fff !important; border: 2px solid rgba(255,255,255,.85) !important; box-shadow: 0 4px 10px rgba(0,0,0,.35), inset 0 -3px 5px rgba(0,0,0,.12); }
 .hb-shex2 { direction: rtl !important; display: flex; align-items: center; justify-content: center; gap: 8px; } .hb-shl { font-size: 14px; color: #1f3b63; }
 .hb-opdpill { background: #1f8a4c !important; color: #fff !important; } .hb-tdopd > summary span { color: #14633a; }
+/* phone compaction */
+.hb-qmv { right: auto; }
+@media (max-width: 600px) {
+  html body .hb-tdswtop { align-items: center !important; align-self: auto !important; gap: 6px !important; }
+  html body .hb-tdswtop .btn:not(.hb-fxplus) { height: 44px !important; min-height: 0 !important; padding: 2px 4px !important; font-size: 13px !important; line-height: 1.15 !important; border-radius: 12px !important; flex-direction: column; white-space: normal; }
+  html body .hb-tdswtop .btn small { font-size: 9.5px !important; margin: 0 !important; line-height: 1.1; }
+  html body .hb-tdswtop button.hb-fxplus { flex: 0 0 44px !important; width: 44px !important; min-width: 44px !important; max-width: 44px !important; height: 44px !important; min-height: 44px !important; font-size: 24px !important; }
+  .hb-tick { width: 190px !important; font-size: 11px !important; }
+  html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 34% !important; }
+  .hb-rcol [data-hb-drbadge] { font-size: 10px !important; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: block; }
+  .hb-rcol .hb-drbtn { min-height: 26px !important; height: 26px !important; padding: 0 10px !important; font-size: 12px !important; border-radius: 8px !important; }
+}
+@media (max-width: 600px) { html body .hb-tdswtop .btn:not(.hb-fxplus) { height: 52px !important; } .hb-fxdot { position: static !important; display: inline !important; } }
+.hb-repbtn > span { display: block; margin: 2px 0; }
