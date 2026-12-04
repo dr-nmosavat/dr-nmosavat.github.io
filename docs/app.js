@@ -3222,6 +3222,24 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     if (SECP || !QSHEET) return ""; var td = isoNow(), l = ptItems.filter(function (r) { return r.date === td && hasClin(r.note) && !invItems.some(function (v) { return v.vid === r.id && v.status !== "void"; }); }); if (!l.length) return "";
     return '<div class="hb-unb"><b>⚠️ ویزیت‌های بدون صورتحساب (' + toolFa(l.length) + ")</b>" + l.map(function (r) { return '<div class="hb-tdr"><div class="hb-tdri"><b>' + esc(r.name) + "</b><small>" + esc(r.reason || "") + (r.owner ? " · " + esc(r.owner) : "") + '</small></div><button type="button" class="btn small primary" data-hb-unb="' + esc(r.id) + '">💳 صورتحساب</button></div>'; }).join("") + "</div>";
   }
+  var OPD = { at: 0, list: [], sig: "", busy: false };
+  function oldPaidLoad(force) {
+    if (OPD.busy || (!force && Date.now() - OPD.at < 60000) || !isDr() || !srvOn()) return; OPD.busy = true; var td = isoNow();
+    BGCALL = true; var pr = api({ a: "invList", t: tokGet(), from: shIso(shDn(td) - 30) }); BGCALL = false;
+    pr.then(function (j) {
+      OPD.busy = false; OPD.at = Date.now(); if (!j || !j.ok) return;
+      var l = (j.items || []).filter(function (v) { return v.date < td && v.status !== "void" && v.paid && String(v.paidAt || "").slice(0, 10) === td; }).sort(function (a, b) { return String(b.paidAt) < String(a.paidAt) ? -1 : 1; }), sig = JSON.stringify(l.map(function (v) { return [v.id, v.paid, v.paidAt]; }));
+      OPD.list = l; if (sig !== OPD.sig) { OPD.sig = sig; if (root.getAttribute("data-dview") === "today" && !tdFormOpen() && !invOpenId) todayRender(); }
+    });
+  }
+  function oldPaidHtml() {
+    setTimeout(function () { oldPaidLoad(false); }, 800);
+    var l = OPD.list; if (!l.length) return ""; var sum = l.reduce(function (t, v) { return t + (Number(v.paid) || 0); }, 0);
+    return '<details class="hb-tdoth hb-tdopd"' + "" + '><summary><span>💳 پرداخت بدهی امروز</span><em class="hb-debtpill hb-opdpill">' + toolFa(l.length) + " مورد · " + money(sum) + '</em><i class="hb-arw">▾</i></summary>' + l.map(function (v) {
+      var tm = String(v.paidAt || "").slice(11, 16);
+      return '<button type="button" class="hb-usr hb-refc hb-rfdone" data-hb-cashopen="' + esc(v.id) + '"><span><b>' + esc(v.name || "—") + "</b>" + (v.owner ? " · " + esc(v.owner) : "") + "<small>" + money(v.paid) + (v.method ? " · " + esc(v.method) : "") + (tm ? " · " + toolFa(tm) : "") + " · بدهی " + esc(jLabel(v.date)) + (v.status === "paid" ? " · تسویه" : " · مانده " + money(v.total - v.paid)) + "</small></span></button>";
+    }).join("") + '<small class="hb-mut">این مبلغ‌ها درآمد روز صدور فاکتور حساب می‌شوند، نه امروز.</small></details>';
+  }
   function dbFind(id) { return invItems.filter(function (x) { return x.id === id; })[0] || CA.items.filter(function (x) { return x.id === id; })[0]; }
   function dbRow(x, old) {
     var rest = (Number(x.total) || 0) - (Number(x.paid) || 0);
@@ -3253,7 +3271,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       api({ a: "invPay", t: tokGet(), id: v.id, amount: rest, method: m }).then(function (j) {
         if (!j || !j.ok) { if (j && j.err === "net") return payVerify(v.id, v.paid || 0); return toast("⚠️ " + errMsg(j && j.err), 7000); }
         var up = function (l) { return l.map(function (x) { return x.id === j.item.id ? j.item : x; }); }; invItems = up(invItems); CA.items = up(CA.items); try { cashItems = up(cashItems); } catch (e) {}
-        DBX = ""; toast("✅ تسویه شد · " + money(j.item.total)); dbRerender();
+        DBX = ""; OPD.at = 0; toast("✅ تسویه شد · " + money(j.item.total)); dbRerender();
       });
     };
     hbAsk(money(rest) + " با «" + m + "» دریافت شد؟" + oldNote(v), "بله، دریافت شد", function () { if (v.openAt && v.openAt.length) hbAsk("⚠️ این پرونده هنوز در «" + v.openAt.join("، ") + "» است و هزینهٔ بیشتری ممکن است اضافه شود.\nتسویهٔ کامل انجام شود؟", "بله، تسویه", go); else go(); });
@@ -3591,7 +3609,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var pbx = q("[data-hb-invpart]"), amt = pbx && !pbx.hidden ? numIn((q("[data-hb-invamt]") || {}).value) : ((invItems.filter(function (x) { return x.id === invOpenId; })[0] || {}).total - (invItems.filter(function (x) { return x.id === invOpenId; })[0] || {}).paid), m = segVal("hb-pm") || "کارت"; if (!amt) return toast("⚠️ مبلغ را بنویسید");
       if (!b._cf) { var bb0 = b; hbAsk((pbx && !pbx.hidden ? money(amt) + " با «" + m + "» دریافت شد؟" : "از تسویهٔ فاکتور (" + money(amt) + ") با «" + m + "» مطمئن هستید؟") + oldNote(invItems.filter(function (x) { return x.id === invOpenId; })[0]), "بله", function () { bb0._cf = 1; bb0.click(); bb0._cf = 0; }); return; }
       var iv9 = invItems.filter(function (x) { return x.id === invOpenId; })[0], doPay = function () {
-      b.disabled = true; api({ a: "invPay", t: tokGet(), id: invOpenId, amount: amt, method: m }).then(function (j) { b.disabled = false; if (!j.ok) { if (j.err === "net") return payVerify(invOpenId, (iv9 && iv9.paid) || 0); return toast("⚠️ " + errMsg(j.err), 7000); } invItems = invItems.map(function (x) { return x.id === j.item.id ? j.item : x; }); toast(j.item.status === "paid" ? "✅ تسویه شد · " + money(j.item.total) : "✅ دریافت ثبت شد · مانده " + money(j.item.total - j.item.paid)); invOpenId = j.item.status === "paid" ? "" : invOpenId; if (!invOpenId && invFrom && invFrom !== "today" && root.getAttribute("data-dview") === "today") { var f1 = invFrom; invFrom = ""; CA.items = CA.items.map(function (x) { return x.id === j.item.id ? j.item : x; }); dview(f1); } else invRefresh(); });
+      b.disabled = true; api({ a: "invPay", t: tokGet(), id: invOpenId, amount: amt, method: m }).then(function (j) { b.disabled = false; if (!j.ok) { if (j.err === "net") return payVerify(invOpenId, (iv9 && iv9.paid) || 0); return toast("⚠️ " + errMsg(j.err), 7000); } invItems = invItems.map(function (x) { return x.id === j.item.id ? j.item : x; }); toast(j.item.status === "paid" ? "✅ تسویه شد · " + money(j.item.total) : "✅ دریافت ثبت شد · مانده " + money(j.item.total - j.item.paid)); OPD.at = 0; invOpenId = j.item.status === "paid" ? "" : invOpenId; if (!invOpenId && invFrom && invFrom !== "today" && root.getAttribute("data-dview") === "today") { var f1 = invFrom; invFrom = ""; CA.items = CA.items.map(function (x) { return x.id === j.item.id ? j.item : x; }); dview(f1); } else invRefresh(); });
       };
       if (iv9 && iv9.openAt && iv9.openAt.length && amt >= iv9.total - iv9.paid) hbAsk("⚠️ این پرونده هنوز در «" + iv9.openAt.join("، ") + "» است و هزینهٔ بیشتری ممکن است اضافه شود.\nتسویهٔ کامل انجام شود؟", "بله، تسویه", doPay); else doPay();
       return;
@@ -4805,7 +4823,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         var pay = dn0.filter(function (e) { var v = invOf(e.pkey); return v && (v.status === "pending" || v.status === "partial"); }), dn = dn0.filter(function (e) { return pay.indexOf(e) < 0; });
         if (!w.length && !dn0.length && !ot.length) return oldDebts() + '<p class="hb-qmsg">' + (SECP ? "هنوز کسی در صف امروز نیست. بیمار را جستجو کنید و ارسال کنید." : "هنوز کسی در صف امروز نیست.") + "</p>";
         return oldDebts() + (w.length + dn0.length ? '<h4 class="hb-tdsec hb-tdsecw">👥 مراجعین امروز (' + toolFa(w.length + dn0.length) + ")</h4>" + w.map(function (e) { return qCard(e, false); }).join("") + pay.map(function (e) { return qCard(e, true); }).join("") + dn.map(function (e) { return qCard(e, true); }).join("") : '<p class="hb-qmsg">کسی در لیست امروز نیست.</p>')
-          + unbilled() + dayReport()
+          + unbilled() + dayReport() + oldPaidHtml()
           + (!SECP && ot.length ? '<details class="hb-tdoth"><summary>👁 سایر فعالیت‌های امروز (' + toolFa(ot.length) + ")</summary>" + ot.map(function (it) { return todayCard(it, false); }).join("") + "</details>" : "");
       })();
     var sp0 = q("[data-hb-tdap]"); if (sp0) sp0.innerHTML = "";
