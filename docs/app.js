@@ -4281,10 +4281,10 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var bump = function () { last = Date.now(); };
     ["pointerdown", "touchstart", "mousedown", "keydown", "wheel"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (ss) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} stop(); } bump(); }, true); });
     window.addEventListener("scroll", bump, { passive: true });
-    function stop() { if (ss) { clearInterval(tm); ss.remove(); ss = null; } last = Date.now(); }
+    function stop() { if (ss) { clearInterval(tm); ss.remove(); ss = null; document.body.classList.remove("hb-sson"); } last = Date.now(); }
     function start() {
       if (ss || !tokGet()) return;
-      ss = document.createElement("div"); ss.className = "hb-ss"; ss.innerHTML = '<div class="hb-ssi"><img src="favicon.svg" alt=""><b>کلینیک دامپزشکی<br>دکتر نیلوفر مساوات</b></div>'; document.body.appendChild(ss);
+      ss = document.createElement("div"); ss.className = "hb-ss"; ss.innerHTML = '<div class="hb-ssi"><span class="hb-ssl"><img src="favicon.svg" alt=""></span><span class="hb-sst"><small>کلینیک دامپزشکی</small><b>دکتر نیلوفر مساوات</b></span></div>'; document.body.appendChild(ss); document.body.classList.add("hb-sson");
       var it = ss.firstChild, x = 20, y = 40, dx = 1.4, dy = 1.1;
       tm = setInterval(function () {
         var W = window.innerWidth - it.offsetWidth, H = window.innerHeight - it.offsetHeight; x += dx; y += dy;
