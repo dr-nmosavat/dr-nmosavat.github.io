@@ -4428,14 +4428,39 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     ["pointerdown", "touchstart", "mousedown", "keydown", "wheel"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (ss) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} stop(); } bump(); }, true); });
     window.addEventListener("scroll", bump, { passive: true });
     function stop() { if (ss) { clearInterval(tm); ss.remove(); ss = null; document.body.classList.remove("hb-sson"); } last = Date.now(); }
+    var leg = function (x, y, dur, a0, a1, begin) { return '<g><animateTransform attributeName="transform" type="rotate" values="' + a0 + " " + x + " " + y + ";" + a1 + " " + x + " " + y + ";" + a0 + " " + x + " " + y + '" dur="' + dur + 's" begin="' + begin + 's" repeatCount="indefinite"/><rect x="' + (x - 5) + '" y="' + y + '" width="10" height="26" rx="5" fill="CLR"/><ellipse cx="' + x + '" cy="' + (y + 26) + '" rx="8" ry="5" fill="PAW"/></g>'; };
+    var CAT = function () {
+      var c = "#f2a65a", d = "#d9823a";
+      return '<svg viewBox="0 0 170 120" width="150" height="106" xmlns="http://www.w3.org/2000/svg">'
+        + '<g><animateTransform attributeName="transform" type="rotate" values="-8 46 64;14 46 64;-8 46 64" dur="0.5s" repeatCount="indefinite"/><path d="M48 66 C 20 62 14 36 28 24 C 34 20 40 26 34 34 C 28 44 36 54 52 58 Z" fill="' + c + '"/><path d="M22 30 q-6 -2 -2 -8" stroke="' + d + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>'
+        + leg(60, 82, 0.3, -28, 28, 0).replace(/CLR/g, d).replace(/PAW/g, "#fff") + leg(100, 82, 0.3, 28, -28, 0).replace(/CLR/g, d).replace(/PAW/g, "#fff")
+        + '<ellipse cx="82" cy="68" rx="44" ry="25" fill="' + c + '"/><path d="M62 46 q4 12 0 22 M80 44 q4 12 0 24 M98 46 q4 12 0 22" stroke="' + d + '" stroke-width="5" fill="none" stroke-linecap="round"/>'
+        + leg(72, 84, 0.3, 28, -28, 0).replace(/CLR/g, c).replace(/PAW/g, "#fff") + leg(112, 84, 0.3, -28, 28, 0).replace(/CLR/g, c).replace(/PAW/g, "#fff")
+        + '<polygon points="116,40 122,14 138,34" fill="' + c + '"/><polygon points="140,34 156,16 158,42" fill="' + c + '"/><polygon points="121,36 124,22 132,32" fill="#f7c6c6"/><polygon points="146,34 154,24 155,38" fill="#f7c6c6"/>'
+        + '<circle cx="138" cy="52" r="25" fill="' + c + '"/><ellipse cx="150" cy="58" rx="10" ry="8" fill="#fff4e3"/><circle cx="130" cy="48" r="4.5" fill="#222"/><circle cx="147" cy="46" r="4.5" fill="#222"/><circle cx="131.5" cy="46.5" r="1.5" fill="#fff"/><circle cx="148.5" cy="44.5" r="1.5" fill="#fff"/><ellipse cx="158" cy="55" rx="3.2" ry="2.4" fill="#e86a7a"/><path d="M158 58 q-4 6 -9 3 M158 58 q2 6 7 4" stroke="#7a4a2a" stroke-width="1.6" fill="none"/><path d="M146 58 l-18 -2 M146 61 l-17 4 M164 56 l12 -3 M164 60 l12 2" stroke="#7a4a2a" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="124" cy="58" rx="5" ry="3" fill="#f4a0a0" opacity=".7"/></svg>';
+    };
+    var DOG = function () {
+      var c = "#f4dcae", d = "#a9713a";
+      return '<svg viewBox="0 0 190 130" width="176" height="120" xmlns="http://www.w3.org/2000/svg">'
+        + '<g><animateTransform attributeName="transform" type="rotate" values="-20 36 70;22 36 70;-20 36 70" dur="0.22s" repeatCount="indefinite"/><path d="M40 72 C 18 70 10 50 20 36 C 26 30 32 38 28 46 C 26 54 32 62 46 64 Z" fill="' + d + '"/></g>'
+        + leg(64, 90, 0.34, -30, 30, 0).replace(/CLR/g, d).replace(/PAW/g, "#fff") + leg(112, 90, 0.34, 30, -30, 0).replace(/CLR/g, d).replace(/PAW/g, "#fff")
+        + '<ellipse cx="88" cy="76" rx="50" ry="28" fill="' + c + '"/><ellipse cx="72" cy="64" rx="20" ry="14" fill="' + d + '" opacity=".85"/>'
+        + leg(78, 92, 0.34, 30, -30, 0).replace(/CLR/g, c).replace(/PAW/g, "#fff") + leg(124, 92, 0.34, -30, 30, 0).replace(/CLR/g, c).replace(/PAW/g, "#fff")
+        + '<circle cx="142" cy="56" r="28" fill="' + c + '"/><g><animateTransform attributeName="transform" type="rotate" values="-14 126 44;14 126 44;-14 126 44" dur="0.22s" repeatCount="indefinite"/><ellipse cx="122" cy="62" rx="12" ry="24" fill="' + d + '" transform="rotate(14 122 62)"/></g><g><animateTransform attributeName="transform" type="rotate" values="12 160 40;-12 160 40;12 160 40" dur="0.22s" repeatCount="indefinite"/><ellipse cx="160" cy="52" rx="10" ry="20" fill="' + d + '" transform="rotate(-18 160 52)"/></g>'
+        + '<ellipse cx="160" cy="66" rx="16" ry="12" fill="#fff4e3"/><ellipse cx="172" cy="62" rx="6.5" ry="5" fill="#3b2a22"/><circle cx="146" cy="52" r="5" fill="#222"/><circle cx="163" cy="50" r="5" fill="#222"/><circle cx="147.6" cy="50.4" r="1.7" fill="#fff"/><circle cx="164.6" cy="48.4" r="1.7" fill="#fff"/><path d="M168 74 q-6 4 -14 0" stroke="#7a4a2a" stroke-width="1.8" fill="none"/><ellipse cx="160" cy="80" rx="7" ry="10" fill="#f4838f"><animate attributeName="ry" values="8;13;8" dur="0.3s" repeatCount="indefinite"/></ellipse><ellipse cx="136" cy="66" rx="6" ry="3.4" fill="#f4a0a0" opacity=".65"/></svg>';
+    };
     function start() {
       if (ss || !tokGet()) return;
-      ss = document.createElement("div"); ss.className = "hb-ss"; ss.innerHTML = '<div class="hb-ssi"><span class="hb-ssl"><img src="favicon.svg" alt=""></span><span class="hb-sst"><small>کلینیک دامپزشکی</small><b>دکتر نیلوفر مساوات</b></span></div>'; document.body.appendChild(ss); document.body.classList.add("hb-sson");
-      var it = ss.firstChild, x = 20, y = 40, dx = 1.4, dy = 1.1;
+      ss = document.createElement("div"); ss.className = "hb-ss"; document.body.appendChild(ss); document.body.classList.add("hb-sson");
+      ss.innerHTML = '<div class="hb-ssi hb-ssi0"><span class="hb-ssl"><img src="favicon.svg" alt=""></span><span class="hb-sst"><small>کلینیک دامپزشکی</small><b>دکتر نیلوفر مساوات</b></span></div><div class="hb-ssrun hb-sscat">' + CAT() + '</div><div class="hb-ssrun hb-ssdog">' + DOG() + '</div><div class="hb-ssheart" data-hb-hh>♥</div>';
+      var cat = ss.querySelector(".hb-sscat"), dog = ss.querySelector(".hb-ssdog"), hh = ss.querySelector("[data-hb-hh]"), t = 0, dir = 1, cx = -200, lane = 0.62, vx = 6;
       tm = setInterval(function () {
-        var W = window.innerWidth - it.offsetWidth, H = window.innerHeight - it.offsetHeight; x += dx; y += dy;
-        if (x < 0 || x > W) { dx = -dx; x = Math.max(0, Math.min(W, x)); } if (y < 0 || y > H) { dy = -dy; y = Math.max(0, Math.min(H, y)); }
-        it.style.left = x + "px"; it.style.top = y + "px";
+        var W = window.innerWidth, H = window.innerHeight; t += 1; cx += vx * dir;
+        var gap = 190, dx = cx - dir * gap, by = Math.abs(Math.sin(t / 3.2)) * 12, dyb = Math.abs(Math.sin(t / 3.2 + 1)) * 14, y = H * lane;
+        var place = function (el, x, yy, flip) { el.style.left = x + "px"; el.style.top = yy + "px"; var tf = "scaleX(" + (flip ? -1 : 1) + ")"; el.style.webkitTransform = tf; el.style.transform = tf; };
+        place(cat, cx, y - by - 100, dir < 0); place(dog, dx, y - dyb - 100, dir < 0);
+        hh.style.left = (cx + dx) / 2 + 60 + "px"; hh.style.top = (y - 130 - Math.sin(t / 5) * 10) + "px"; hh.style.opacity = (Math.sin(t / 5) + 1) / 2;
+        if ((dir > 0 && dx > W + 40) || (dir < 0 && dx < -240)) { dir = -dir; lane = 0.45 + Math.random() * 0.35; cx = dir > 0 ? -200 : W + 200; vx = 5 + Math.random() * 3; }
       }, 40);
     }
     setInterval(function () { if (!ss && Date.now() - last > IDLE) start(); }, 15000);

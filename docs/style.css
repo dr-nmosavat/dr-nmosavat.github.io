@@ -3171,3 +3171,7 @@ body.hb-sson > *:not(.hb-ss) { visibility: hidden !important; }
 .hb-shexf label { display: block; margin: 8px 0; } .hb-shexf select, .hb-shexf input[type="text"] { width: 100%; min-height: 42px; }
 .hb-shtabs .btn.ghost { background: #fff !important; color: #1f3b63 !important; border: 1.5px solid #9fb6d6 !important; } .hb-shtabs .btn.primary { background: #1f5aa6 !important; color: #fff !important; }
 .hb-shbadge { display: inline-block; margin-top: 3px; font-size: 12.5px; font-weight: 700; color: #14633a; }
+
+.hb-ssi0 { position: absolute !important; top: 9% !important; left: 50% !important; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
+.hb-ssrun { position: absolute; width: 176px; height: 120px; pointer-events: none; }
+.hb-ssheart { position: absolute; font-size: 34px; color: #ef6a7e; pointer-events: none; text-shadow: 0 2px 6px rgba(239,106,126,.35); }
