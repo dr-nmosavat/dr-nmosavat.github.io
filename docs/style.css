@@ -3349,3 +3349,5 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
   html body .hb-staffhdr .hb-ttl .hb-ttlogo, .hb-ttlogo { display: none !important; }
   html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30% !important; }
 }
+.hb-rdold { border-color: #2f9e8f; } .hb-rdold h4 { color: #14633a; } .hb-rdoi { font-size: 13px; color: #4a5a6e; } .hb-rdnq b { color: #14633a; font-size: 17px; }
+.hb-rdday td, .hb-rdday th { font-size: 12.5px; padding: 6px 3px; }
