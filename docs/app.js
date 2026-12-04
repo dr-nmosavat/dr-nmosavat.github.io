@@ -4456,7 +4456,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var me = meGet() || {}, mid = me.id || "", meta = (a[1] && a[1].ok && a[1].items) || {}, out = [];
       ((a[0] && a[0].ok && a[0].items) || []).forEach(function (r) { out.push({ k: "ref:" + r.id, kind: "ref", date: r.date, name: r.name, species: r.species, fno: r.fno, pkey: r.pkey, title: r.reason || "", st: r.status, from: r.fromName, id: r.id, dept: r.dept, by: r.resultBy, to: r.toId }); });
       if (mnEmbed) { out = out.filter(function (x) { return x.dept === mnEmbed && (can("users") || x.by === me.name || (x.to && x.to === mid)); }); }
-      else ptItems.forEach(function (v) { var vd = meta[v.pkey] && meta[v.pkey].vdoc; if (vd && vd[v.id] && mid && vd[v.id].i === mid) out.push({ k: "vis:" + v.id, kind: "visit", date: v.date, name: v.name, species: v.species, fno: v.fno, pkey: v.pkey, title: v.reason || "", id: v.id }); });
+      if (!mnEmbed || deptType(mnEmbed) === "care") ptItems.forEach(function (v) { var vd = meta[v.pkey] && meta[v.pkey].vdoc; if (vd && vd[v.id] && mid && (vd[v.id].i === mid || (mnEmbed && can("users")))) out.push({ k: "vis:" + v.id, kind: "visit", date: v.date, name: v.name, species: v.species, fno: v.fno, pkey: v.pkey, title: v.reason || "", id: v.id }); });
       out.sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; }); mnData = out; mineRender();
     });
   }
