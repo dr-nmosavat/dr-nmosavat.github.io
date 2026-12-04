@@ -3302,3 +3302,4 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 .hb-ssi .hb-sst b { color: #fff !important; font-weight: 900 !important; text-shadow: 0 2px 3px rgba(0,0,0,.5), 0 0 2px rgba(0,0,0,.4); }
 .hb-ssi .hb-sst small { color: #b7f3de !important; font-weight: 800 !important; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 .hb-ssi .hb-ssl { background: #fff !important; border: 2px solid rgba(255,255,255,.85) !important; box-shadow: 0 4px 10px rgba(0,0,0,.35), inset 0 -3px 5px rgba(0,0,0,.12); }
+.hb-shex2 { direction: rtl !important; display: flex; align-items: center; justify-content: center; gap: 8px; } .hb-shl { font-size: 14px; color: #1f3b63; }
