@@ -3499,6 +3499,14 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     };
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("700 28px Vazirmatn"), document.fonts.load("400 25px Vazirmatn")]).then(go, go); else go();
   }
+  function invMoveVisit(vq, nd) {
+    var td = isoNow(), vis = ptItems.filter(function (x) { return x.id === vq.vid && x.date === td; })[0];
+    if (!vis) { var l = ptItems.filter(function (x) { return x.pkey === vq.pkey && x.date === td; }); if (l.length === 1) vis = l[0]; }
+    if (vis) api({ a: "patSave", t: tokGet(), id: vis.id, v: { name: vis.name, species: vis.species, breed: vis.breed, owner: vis.owner, phone: vis.phone, birth: vis.birth, sex: vis.sex, neut: vis.neut, otitle: vis.otitle, date: nd, reason: vis.reason, note: vis.note, follow: vis.follow, code: vis.code, pkey: vis.pkey } }).then(function (j) { if (j && j.ok) { vis.date = nd; if (todayBox()) todayRender(); } else toast("⚠️ انتقال ویزیت انجام نشد: " + errMsg(j && j.err), 7000); });
+    var qd = qItems.filter(function (x) { return x.pkey === vq.pkey && x.date === td && x.status !== "cancelled"; }); qItems = qItems.filter(function (x) { return qd.indexOf(x) < 0; }); qd.forEach(function (x) { api({ a: "qSet", t: tokGet(), id: x.id, status: "cancelled" }); });
+    apItems.filter(function (x) { return x.pkey === vq.pkey && x.date === td && x.status !== "cancelled" && isQueue(x); }).forEach(function (x) { api({ a: "apSet", t: tokGet(), id: x.id, status: "cancelled" }); x.status = "cancelled"; });
+    setTimeout(function () { if (todayBox()) todayRender(); }, 400);
+  }
   function discAsk(sub, init, cb) {
     var pct = false, m = document.createElement("div"); m.className = "hb-bnm"; m.setAttribute("data-hb-ask", "");
     m.innerHTML = '<div class="hb-bnbox"><label>🏷 تخفیف فاکتور</label><div class="seg hb-dseg"><button type="button" class="on" data-dm="amt">مبلغ (تومان)</button><button type="button" data-dm="pct">درصد (٪)</button></div><input type="text" inputmode="numeric" dir="ltr" data-hb-nain value="' + (Number(init) ? grp3(Number(init)) : "") + '" placeholder="۰"><small class="hb-mut" data-hb-dprev></small><input type="text" dir="ltr" class="hb-dcode" placeholder="کد تخفیف (به‌زودی)" disabled><small class="hb-mut">جمع خدمات: ' + money(sub) + ' · برای حذف تخفیف ۰ بزنید</small><div class="hb-askb"><button type="button" class="btn primary" data-hb-naok>تأیید</button><button type="button" class="btn ghost" data-hb-askno>انصراف</button></div></div>';
@@ -3553,13 +3561,13 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       for (var kq = 0; kq < 15; kq++) { var dq = isoPlus(tdq, -kq); op += '<option value="' + dq + '"' + (dq === vq.date ? " selected" : "") + ">" + (kq === 0 ? "امروز · " : kq === 1 ? "دیروز · " : "") + wdOf(dq) + " " + jLabel(dq) + "</option>"; }
       if (vq.date < isoPlus(tdq, -14)) op = '<option value="' + vq.date + '" selected>' + jLabel(vq.date) + " (فعلی)</option>" + op;
       var mq = document.createElement("div"); mq.className = "hb-bnm"; mq.setAttribute("data-hb-ask", "");
-      mq.innerHTML = '<div class="hb-bnbox"><label>📅 روز کارِ این فاکتور</label><small class="hb-mut">درآمد فاکتور به این روز تعلق می‌گیرد، نه روز پرداخت. فقط وقتی هزینه با تأخیر ثبت شده استفاده کنید.</small><select data-hb-idsel dir="rtl">' + op + '</select><div class="hb-askb"><button type="button" class="btn primary" data-hb-idok>ثبت روز</button><button type="button" class="btn ghost" data-hb-askno>انصراف</button></div></div>';
+      mq.innerHTML = '<div class="hb-bnbox"><label>📅 روز کارِ این فاکتور</label><small class="hb-mut">درآمد فاکتور به این روز تعلق می‌گیرد، نه روز پرداخت. فقط وقتی هزینه با تأخیر ثبت شده استفاده کنید.</small><select data-hb-idsel dir="rtl">' + op + '</select><label class="hb-usck"><input type="checkbox" data-hb-idmv checked> ویزیتِ امروزِ همین پرونده را هم به آن روز ببر و از «مراجعین امروز» بردار (اگر روز فاکتور از قبل درست است، فقط همین را بزنید)</label><div class="hb-askb"><button type="button" class="btn primary" data-hb-idok>ثبت روز</button><button type="button" class="btn ghost" data-hb-askno>انصراف</button></div></div>';
       mq.addEventListener("click", function (e2) {
         var t2 = e2.target; if (t2.closest && t2.closest("[data-hb-idok]")) {
-          var nd = mq.querySelector("[data-hb-idsel]").value; mq.remove(); if (nd === vq.date) return;
+          var nd = mq.querySelector("[data-hb-idsel]").value, mv = mq.querySelector("[data-hb-idmv]").checked; mq.remove(); if (nd === vq.date) { if (mv && nd !== isoNow()) { invMoveVisit(vq, nd); toast("✅ ویزیت و لیست امروز به روز " + jLabel(nd) + " منتقل شد", 6000); } return; }
           api({ a: "invSave", t: tokGet(), v: { id: vq.id, vid: vq.vid, pkey: vq.pkey, name: vq.name, owner: vq.owner, phone: vq.phone, date: nd, items: vq.items, disc: vq.disc || 0, tax: Number(vq.tax) > 0 ? 1 : 0, free: vq.status === "free" ? 1 : 0, note: vq.note || "" } }).then(function (j) {
             if (!j || !j.ok) return toast("⚠️ " + errMsg(j && j.err), 7000);
-            invItems = invItems.map(function (x) { return x.id === j.item.id ? j.item : x; }); toast("✅ روز فاکتور شد " + jLabel(j.item.date) + " · درآمد به همان روز منتقل شد", 6000); invPanel(); invRefresh();
+            invItems = invItems.map(function (x) { return x.id === j.item.id ? j.item : x; }); toast("✅ روز فاکتور شد " + jLabel(j.item.date) + " · درآمد به همان روز منتقل شد", 6000); if (mv && nd !== isoNow()) invMoveVisit(vq, nd); invPanel(); invRefresh();
           });
         } else if (t2 === mq || (t2.closest && t2.closest("[data-hb-askno]"))) mq.remove();
       });
