@@ -1496,18 +1496,20 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   var TK = { i: 0, on: false, msgs: [{ t: "", hold: 1000 }] };
   function tickSet() {
     var td = isoNow(), t = SHD[shDow(td)] + " " + jLabel(td) + " · " + toolFa(shNow()), sh = ""; try { sh = shNowText(); } catch (e) {}
-    TK.msgs = [{ t: t, hold: 1000 }].concat(sh ? [{ t: sh, hold: 2000 }] : []);
+    TK.msgs = [{ t: t, hold: 1500 }].concat(sh ? [{ t: sh, hold: 2500 }] : []);
     if (!TK.on && document.querySelector("[data-hb-tick]")) { TK.on = true; tkStep(); }
   }
   function tkStep() {
     var el = document.querySelector("[data-hb-tick]"); if (!el || !el.parentNode) { TK.on = false; return; }
     var box = el.parentNode, W = box.clientWidth, m = TK.msgs[TK.i % TK.msgs.length]; if (!m || !m.t) { setTimeout(tkStep, 1000); return; }
     el.textContent = m.t; if (!W) { setTimeout(tkStep, 1500); return; }
-    var w = el.offsetWidth, rest = Math.max(0, Math.round((W - w) / 2)), tf = function (x) { el.style.webkitTransform = "translateX(" + x + "px)"; el.style.transform = "translateX(" + x + "px)"; }, tr = function (v) { el.style.webkitTransition = v; el.style.transition = v; };
-    tr("none"); tf(-w - 6); void el.offsetWidth;
-    setTimeout(function () { tr("transform 1.5s ease-out"); tr("-webkit-transform 1.5s ease-out, transform 1.5s ease-out"); tf(rest); }, 30);
-    setTimeout(function () { tr("-webkit-transform 1.4s ease-in, transform 1.4s ease-in"); tf(W + 6); }, 1530 + m.hold);
-    setTimeout(function () { TK.i++; tkStep(); }, 1530 + m.hold + 1450);
+    var tr = function (v) { el.style.webkitTransition = v; el.style.transition = v; }, tf = function (x) { el.style.webkitTransform = "translateX(" + x + "px)"; el.style.transform = "translateX(" + x + "px)"; };
+    tr("none"); tf(0); void el.offsetWidth;
+    var w = el.offsetWidth, base = el.getBoundingClientRect().left - box.getBoundingClientRect().left, rest = Math.round((W - w) / 2 - base), TIN = 3200, TOUT = 3000;
+    tf(Math.round(-base - w - 8)); void el.offsetWidth;
+    setTimeout(function () { var t1 = "transform " + TIN / 1000 + "s ease-out"; tr(t1); tr("-webkit-transform " + TIN / 1000 + "s ease-out, " + t1); tf(rest); }, 30);
+    setTimeout(function () { var t2 = "transform " + TOUT / 1000 + "s ease-in"; tr("-webkit-transform " + TOUT / 1000 + "s ease-in, " + t2); tf(Math.round(W - base + 8)); }, 30 + TIN + m.hold);
+    setTimeout(function () { TK.i++; tkStep(); }, 30 + TIN + m.hold + TOUT + 100);
   }
   setInterval(function () { try { tickSet(); } catch (e) {} }, 20000);
   function hdrInit() {
