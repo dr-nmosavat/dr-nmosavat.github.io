@@ -1630,7 +1630,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     function usBody() { return document.querySelector("[data-hb-usbody]"); }
     function usersPanel() {
       var m = document.createElement("div"); m.className = "hb-bnm hb-usm"; m.setAttribute("data-hb-usm", "");
-      m.innerHTML = '<div class="hb-usbox"><div class="hb-ush"><b>👥 کاربران</b><button type="button" class="hb-mx" data-hb-usx aria-label="بستن">✕</button></div><div data-hb-usbody><p class="hb-qmsg">در حال بارگذاری…</p></div></div>';
+      m.innerHTML = '<div class="hb-usbox"><div class="hb-ush"><b>⚙️ تنظیمات</b><button type="button" class="hb-mx" data-hb-usx aria-label="بستن">✕</button></div><div data-hb-usbody><p class="hb-qmsg">در حال بارگذاری…</p></div></div>';
       document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen"); usLoad();
     }
     function usClose() { var m = document.querySelector("[data-hb-usm]"); if (m) m.remove(); document.documentElement.classList.remove("hb-mnuopen"); }
@@ -1851,7 +1851,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var ver = (document.querySelector(".hb-ver") || {}).textContent || "";
       var m = document.createElement("div"); m.className = "hb-mnu"; m.setAttribute("data-hb-mnu", "");
       m.innerHTML = '<div class="hb-mnuov" data-hb-mclose></div><div class="hb-mnup"><div class="hb-mnuh"><b>منو</b><button type="button" class="hb-mx" data-hb-mclose aria-label="بستن">✕</button></div><div class="hb-mnus">بخش‌ها</div>' + items
-        + '<div class="hb-mnus">حساب</div>' + (canUsers ? '<button type="button" class="hb-mi" data-hb-musers>👥 کاربران</button>' : "") + '<button type="button" class="hb-mi" data-hb-mprof>👤 پروفایل <span class="hb-arw">▾</span></button><div class="hb-mprof" data-hb-mprofbox hidden><div><span>سمت</span><b>' + esc(me.roleName || (SECP ? "منشی پذیرش" : "دکتر")) + "</b></div><div><span>نام</span><b>" + esc(me.name || (SECP ? (function () { try { return localStorage.getItem("dm_hb_user") || ""; } catch (x) { return ""; } })() || "پذیرش کلینیک" : "دکتر نیلوفر مساوات")) + "</b></div><div><span>کلینیک</span><b>دکتر نیلوفر مساوات · دامپزشک</b></div><div><span>امروز</span><b>" + esc(wdOf(isoNow()) + " " + jLabel(isoNow())) + "</b></div>" + (ver ? "<div><span>نسخه</span><b dir=\"ltr\">" + esc(ver) + "</b></div>" : "") + '<button type="button" class="btn small ghost hb-danger" data-hb-mout>خروج از حساب</button></div></div>';
+        + '<div class="hb-mnus">حساب</div>' + (canUsers ? '<button type="button" class="hb-mi" data-hb-musers>⚙️ تنظیمات</button>' : "") + '<button type="button" class="hb-mi" data-hb-mprof>👤 پروفایل <span class="hb-arw">▾</span></button><div class="hb-mprof" data-hb-mprofbox hidden><div><span>سمت</span><b>' + esc(me.roleName || (SECP ? "منشی پذیرش" : "دکتر")) + "</b></div><div><span>نام</span><b>" + esc(me.name || (SECP ? (function () { try { return localStorage.getItem("dm_hb_user") || ""; } catch (x) { return ""; } })() || "پذیرش کلینیک" : "دکتر نیلوفر مساوات")) + "</b></div><div><span>کلینیک</span><b>دکتر نیلوفر مساوات · دامپزشک</b></div><div><span>امروز</span><b>" + esc(wdOf(isoNow()) + " " + jLabel(isoNow())) + "</b></div>" + (ver ? "<div><span>نسخه</span><b dir=\"ltr\">" + esc(ver) + "</b></div>" : "") + '<button type="button" class="btn small ghost hb-danger" data-hb-mout>خروج از حساب</button></div></div>';
       document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen"); fitM();
     }
     document.addEventListener("click", function (e) {
@@ -3942,7 +3942,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       m._rs = (a[1] && a[1].ok && a[1].cfg && a[1].cfg.ref_reasons) || {};
       var opts = tg.depts.map(function (d) { return '<option value="d:' + esc(d.key) + '">' + esc((deptIcon(d.name)) + " " + d.name) + "</option>"; }).join("");
       b.innerHTML = opts ? '<label>ارجاع به بخش<select data-hb-rfto><option value="">— انتخاب بخش —</option>' + opts + '</select></label><div data-hb-rfrs></div><label>شرح (اختیاری)<textarea rows="3" maxlength="600" data-hb-rfnote placeholder="اگر مورد خاص‌تری لازم است اینجا بنویسید"></textarea></label><p class="hb-err" data-hb-rferr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-rfsave>ارسال ارجاع</button><button type="button" class="btn ghost" data-hb-rfx>انصراف</button></div>'
-        : '<p class="hb-qmsg">هنوز بخشی تعریف نشده است. از ☰ ← کاربران ← بخش‌ها تعریف کنید.</p>';
+        : '<p class="hb-qmsg">هنوز بخشی تعریف نشده است. از ☰ ← تنظیمات ← بخش‌ها تعریف کنید.</p>';
       var sel = b.querySelector("[data-hb-rfto]"); if (sel) sel.addEventListener("change", function () { rfReasons(m); });
     });
   }
