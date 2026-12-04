@@ -3287,3 +3287,5 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 .hb-invrc[hidden] { display: none !important; }
 @-webkit-keyframes hbHeart { 0%, 100% { opacity: .12; } 50% { opacity: .85; } } @keyframes hbHeart { 0%, 100% { opacity: .12; } 50% { opacity: .85; } }
 .hb-ssfh { position: absolute; color: #ef6a7e; pointer-events: none; opacity: .12; -webkit-animation: hbHeart 5s ease-in-out infinite; animation: hbHeart 5s ease-in-out infinite; }
+.hb-copy { display: block !important; width: 100% !important; box-sizing: border-box; text-align: center !important; margin-left: auto !important; margin-right: auto !important; float: none !important; }
+.hb-copy { text-align-last: center !important; }
