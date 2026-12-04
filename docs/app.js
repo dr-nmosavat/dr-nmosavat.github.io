@@ -1418,6 +1418,17 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     document.body.appendChild(m);
   }
   function ptRefAsk(pkey) { var pg = ptGroup(pkey), g0 = pg[0]; if (!g0 || !can("refer")) return; refForm(Object.assign({}, g0, ptEff(pg)), ""); }
+  function askChangePass() {
+    var m = document.createElement("div"); m.className = "hb-bnm"; m.setAttribute("data-hb-ask", "");
+    m.innerHTML = '<div class="hb-bnbox"><label>🔑 تغییر رمز</label><input type="password" dir="ltr" data-hb-cp0 placeholder="رمز فعلی" autocomplete="current-password"><input type="password" dir="ltr" data-hb-cp1 placeholder="رمز تازه (حداقل ۴ حرف)" autocomplete="new-password"><input type="password" dir="ltr" data-hb-cp2 placeholder="تکرار رمز تازه" autocomplete="new-password"><p class="hb-err" data-hb-cperr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-cpok>ذخیرهٔ رمز</button><button type="button" class="btn ghost" data-hb-askno>انصراف</button></div></div>';
+    m.addEventListener("click", function (e) {
+      var t = e.target, er = m.querySelector("[data-hb-cperr]"); if (t === m || (t.closest && t.closest("[data-hb-askno]"))) { m.remove(); return; }
+      if (!t.closest || !t.closest("[data-hb-cpok]")) return; var o = m.querySelector("[data-hb-cp0]").value, a1 = m.querySelector("[data-hb-cp1]").value, a2 = m.querySelector("[data-hb-cp2]").value;
+      if (!o) { er.textContent = "رمز فعلی را بنویسید."; er.hidden = false; return; } if (a1.length < 4) { er.textContent = "رمز تازه حداقل ۴ حرف باشد."; er.hidden = false; return; } if (a1 !== a2) { er.textContent = "دو رمز تازه یکی نیست."; er.hidden = false; return; } if (a1 === o) { er.textContent = "رمز تازه با رمز فعلی یکی است."; er.hidden = false; return; }
+      api({ a: "pwChange", t: tokGet(), old: o, pass: a1 }).then(function (j) { if (!j || !j.ok) { er.textContent = j && j.err === "auth" ? "رمز فعلی درست نیست." : j && j.err === "bad" ? "رمز اصلی از این‌جا عوض نمی‌شود؛ با حساب شخصی خودتان وارد شوید." : errMsg(j && j.err); er.hidden = false; return; } m.remove(); toast("✅ رمز شما تغییر کرد.", 5000); });
+    });
+    document.body.appendChild(m); setTimeout(function () { var f = m.querySelector("[data-hb-cp0]"); if (f) f.focus(); }, 80);
+  }
   function askNewPass(oldPw) {
     var m = document.createElement("div"); m.className = "hb-bnm"; m.setAttribute("data-hb-npm", "");
     m.innerHTML = '<div class="hb-bnbox"><label>رمز شما موقت است؛ یک رمز تازه برای خودتان بگذارید</label><input type="password" dir="ltr" data-hb-np1 placeholder="رمز تازه (حداقل ۴ حرف)" autocomplete="new-password"><input type="password" dir="ltr" data-hb-np2 placeholder="تکرار رمز تازه" autocomplete="new-password"><p class="hb-err" data-hb-nperr hidden></p><div class="hb-askb"><button type="button" class="btn primary" data-hb-npok>ذخیرهٔ رمز</button><button type="button" class="btn ghost" data-hb-npno>بعداً</button></div></div>';
@@ -1853,7 +1864,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var ver = (document.querySelector(".hb-ver") || {}).textContent || "";
       var m = document.createElement("div"); m.className = "hb-mnu"; m.setAttribute("data-hb-mnu", "");
       m.innerHTML = '<div class="hb-mnuov" data-hb-mclose></div><div class="hb-mnup"><div class="hb-mnuh"><b>منو</b><span class="hb-mnuhr"><button type="button" class="hb-mxout" data-hb-mout>🚪 خروج</button><button type="button" class="hb-mx" data-hb-mclose aria-label="بستن">✕</button></span></div><div class="hb-mnus">بخش‌ها</div>' + items
-        + '<div class="hb-mnus">حساب</div>' + (canUsers ? '<button type="button" class="hb-mi" data-hb-musers>⚙️ تنظیمات</button>' : "") + '<button type="button" class="hb-mi" data-hb-mprof>👤 پروفایل <span class="hb-arw">▾</span></button><div class="hb-mprof" data-hb-mprofbox hidden><div><span>سمت</span><b>' + esc(me.roleName || (SECP ? "منشی پذیرش" : "دکتر")) + "</b></div><div><span>نام</span><b>" + esc(me.name || (SECP ? (function () { try { return localStorage.getItem("dm_hb_user") || ""; } catch (x) { return ""; } })() || "پذیرش کلینیک" : "دکتر نیلوفر مساوات")) + "</b></div><div><span>کلینیک</span><b>دکتر نیلوفر مساوات · دامپزشک</b></div><div><span>امروز</span><b>" + esc(wdOf(isoNow()) + " " + jLabel(isoNow())) + "</b></div>" + (ver ? "<div><span>نسخه</span><b dir=\"ltr\">" + esc(ver) + "</b></div>" : "") + '<button type="button" class="btn small ghost hb-danger" data-hb-mout>خروج از حساب</button></div></div>';
+        + '<div class="hb-mnus">حساب</div>' + (canUsers ? '<button type="button" class="hb-mi" data-hb-musers>⚙️ تنظیمات</button>' : "") + '<button type="button" class="hb-mi" data-hb-mprof>👤 پروفایل <span class="hb-arw">▾</span></button><div class="hb-mprof" data-hb-mprofbox hidden><div><span>سمت</span><b>' + esc(me.roleName || (SECP ? "منشی پذیرش" : "دکتر")) + "</b></div><div><span>نام</span><b>" + esc(me.name || (SECP ? (function () { try { return localStorage.getItem("dm_hb_user") || ""; } catch (x) { return ""; } })() || "پذیرش کلینیک" : "دکتر نیلوفر مساوات")) + "</b></div><div><span>کلینیک</span><b>کلینیک دکتر مساوات</b></div><div><span>امروز</span><b>" + esc(wdOf(isoNow()) + " " + jLabel(isoNow())) + "</b></div>" + (ver ? "<div><span>نسخه</span><b dir=\"ltr\">" + esc(ver) + "</b></div>" : "") + '<button type="button" class="btn small ghost" data-hb-mchpw>🔑 تغییر رمز</button><button type="button" class="btn small ghost hb-danger" data-hb-mout>خروج از حساب</button></div></div>';
       document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen"); fitM();
     }
     document.addEventListener("click", function (e) {
@@ -1874,6 +1885,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         });
         return;
       }
+      if (t.closest("[data-hb-mchpw]")) { closeM(); askChangePass(); return; }
       if (t.closest("[data-hb-mprof]")) { var pb = document.querySelector("[data-hb-mprofbox]"); if (pb) pb.hidden = !pb.hidden; return; }
       if (t.closest("[data-hb-mout]")) { closeM(); var ob = document.querySelector(".hb-staffhdr [data-hb-drbtn]"); if (ob) ob.click(); }
     });
