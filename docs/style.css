@@ -3175,3 +3175,12 @@ body.hb-sson > *:not(.hb-ss) { visibility: hidden !important; }
 .hb-ssi0 { position: absolute !important; top: 9% !important; left: 50% !important; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
 .hb-ssrun { position: absolute; width: 176px; height: 120px; pointer-events: none; }
 .hb-ssheart { position: absolute; font-size: 34px; color: #ef6a7e; pointer-events: none; text-shadow: 0 2px 6px rgba(239,106,126,.35); }
+
+/* صورتحساب: فشرده‌تر */
+.hb-blrep.hb-brc { padding: 4px 10px !important; } .hb-blrep.hb-brc .hb-brq, .hb-blrep.hb-brc .jd { display: none !important; } .hb-blrep.hb-brc .hb-brh { cursor: pointer; display: flex; justify-content: space-between; align-items: center; } .hb-blrep.hb-brc .hb-brh b { font-size: 12.5px; } .hb-blrep.hb-brc .hb-brh::after { content: "✏️ تغییر"; font-size: 12px; border: 1px solid #9fb6d6; border-radius: 8px; padding: 2px 8px; color: #1f3b63; background: #fff; }
+.hb-svsum { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 2px 0 6px; padding: 8px 12px; background: #eef3fa; border: 1px solid #cdd8e6; border-radius: 10px; font: inherit; font-size: 13px; color: #1f3b63; cursor: pointer; }
+html body .hb-bill .hb-blhdr { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 0 6px; } html body .hb-bill .hb-blhdr .hb-blbk { order: 0; margin: 0; min-height: 38px; flex: none; } html body .hb-bill .hb-blhdr .hb-pth { order: 1; margin: 0; font-size: 14px; white-space: nowrap; flex: none; } html body .hb-bill .hb-blhdr .hb-btabs { order: 2; flex: 1; display: flex; gap: 6px; margin: 0; } html body .hb-bill .hb-blhdr .hb-btabs .btn { flex: 1; min-height: 38px; padding: 0 6px; }
+@media (max-width: 560px) { html body .hb-bill .hb-blhdr { flex-wrap: wrap; } html body .hb-bill .hb-blhdr .hb-btabs { flex-basis: 100%; order: 3; } }
+html body .hb-bill .hb-bsearch { min-height: 36px; margin-bottom: 4px; }
+html body .hb-bill .hb-emptywarn { padding: 3px 8px; font-size: 12px; margin: 4px 0; min-height: 0; } html body .hb-bill .hb-emptywarn .btn { min-height: 30px; }
+html.hb-billmode .hb-staffhdr { display: none !important; }
