@@ -1321,8 +1321,6 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   }
   function busyGo(heavy, act) {
     BUSY.n++; if (heavy) { BUSY.h++; if (BUSY.h === 1 || BMSG[act] || BUSY.hold) { BUSY.msg = BUSY.hold || BMSG[act] || "در حال انجام"; if (BUSY.box && !BUSY.box.hidden && !BUSY.box.classList.contains("hb-busyrd")) BUSY.box.querySelector("[data-hb-bt]").textContent = BUSY.msg + "…"; } } else if (BUSY.n - BUSY.h === 1) BUSY.rd = 1;
-    if (BUSY.n === 1) { clearTimeout(BUSY.tb); BUSY.tb = setTimeout(function () { busyEl(); if (!BUSY.bar || BUSY.n < 1) return; var i = BUSY.bar.firstChild; BUSY.w = 8; i.style.width = "8%"; BUSY.bar.hidden = false; clearInterval(BUSY.iv); BUSY.iv = setInterval(function () { BUSY.w += (90 - BUSY.w) * 0.12; i.style.width = BUSY.w + "%"; }, 200); }, 250); }
-    if (!heavy && BUSY.h === 0 && BUSY.n === 1) { clearTimeout(BUSY.tr); BUSY.tr = setTimeout(function () { busyEl(); if (!BUSY.box || BUSY.n < 1 || BUSY.h > 0) return; BUSY.box.classList.add("hb-busyrd"); BUSY.box.querySelector("[data-hb-bt]").textContent = "در حال بارگذاری…"; BUSY.box.querySelector("small").textContent = ""; BUSY.box.hidden = false; }, 700); }
     if (heavy && BUSY.h === 1) { clearTimeout(BUSY.th); clearTimeout(BUSY.tm); clearTimeout(BUSY.tg); BUSY.th = setTimeout(function () { busyEl(); if (!BUSY.box || BUSY.h < 1) return; BUSY.box.classList.remove("hb-busyrd"); BUSY.box.querySelector("[data-hb-bt]").textContent = BUSY.msg + "…"; BUSY.box.querySelector("small").textContent = "لطفاً منتظر بمانید…"; BUSY.box.hidden = false; }, 150); BUSY.tm = setTimeout(function () { if (BUSY.box && !BUSY.box.hidden) BUSY.box.querySelector("small").textContent = "کمی طول کشید؛ لطفاً هنوز منتظر بمانید…"; }, 8000); BUSY.tg = setTimeout(function () { BUSY.h = 0; if (BUSY.box) BUSY.box.hidden = true; }, 45000); }
   }
   function busyEnd(heavy) {
@@ -3323,6 +3321,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       + v.items.map(function (r) { return "<tr><td>" + esc(r.name) + "</td><td>" + toolFa(r.qty) + "</td><td>" + money(r.qty * r.price) + "</td></tr>"; }).join("") + "</table>"
       + '<div class="t"><span>جمع خدمات</span><span>' + money(v.sub) + "</span></div>" + (v.disc ? '<div class="t"><span>تخفیف</span><span>− ' + money(v.disc) + "</span></div>" : "") + (v.tax ? '<div class="t"><span>مالیات بر ارزش افزوده ۱۰٪</span><span>' + money(v.tax) + "</span></div>" : "") + '<div class="t g"><span>مبلغ کل</span><span>' + money(v.total) + "</span></div>"
       + (v.paid ? '<div class="t"><span>پرداخت‌شده' + (v.method ? " (" + esc(v.method) + ")" : "") + "</span><span>" + money(v.paid) + "</span></div>" : "") + (v.total - v.paid > 0 && v.status !== "free" ? '<div class="t"><span>مانده</span><span>' + money(v.total - v.paid) + "</span></div>" : "")
+      + (function () { var du = (Number(v.total) || 0) - (Number(v.paid) || 0), st = v.status === "paid" ? ["#e2f4ea", "#12684a", "✅ تسویه شد"] : v.status === "free" ? ["#e8f0fb", "#1f5aa6", "تخفیف کامل"] : du > 0 ? ["#fdeaea", "#b3261e", "بدهکار · مانده " + money(du)] : null; return st ? '<div style="margin-top:12px;padding:10px;text-align:center;font-weight:700;background:' + st[0] + ";color:" + st[1] + '">' + st[2] + "</div>" : ""; })()
       + '<div class="f">drniloofarmosavat.ir</div><script>setTimeout(function(){window.print()},500)<\/script></body></html>');
     w.document.close();
   }
@@ -3345,20 +3344,32 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         c.strokeStyle = "#e3e9f2"; c.beginPath(); c.moveTo(P, y + RH); c.lineTo(W - P, y + RH); c.stroke(); y += RH;
       });
       y += 18; lines.forEach(function (l) { c.fillStyle = l[2] ? "#1f3b63" : "#444"; c.font = (l[2] ? "700 30px " : "400 25px ") + FONT; c.textAlign = "right"; c.fillText(l[0], W - P - 12, y + 34); c.textAlign = "left"; c.fillText(l[1], P + 12, y + 34); if (l[2] && l[0] === "مبلغ کل") { c.strokeStyle = "#1f5aa6"; c.lineWidth = 2; c.beginPath(); c.moveTo(P, y); c.lineTo(W - P, y); c.stroke(); c.lineWidth = 1; } y += 52; });
-      if (v.status === "paid") { y += 6; c.fillStyle = "#e2f4ea"; c.fillRect(P, y, W - 2 * P, 56); c.fillStyle = "#12684a"; c.textAlign = "center"; c.font = "700 28px " + FONT; c.fillText("✅ تسویه شد", W / 2, y + 38); y += 56; }
+      { var due = (Number(v.total) || 0) - (Number(v.paid) || 0), st = v.status === "paid" ? ["#e2f4ea", "#12684a", "✅ تسویه شد"] : v.status === "free" ? ["#e8f0fb", "#1f5aa6", "تخفیف کامل"] : due > 0 ? ["#fdeaea", "#b3261e", "بدهکار · مانده " + money(due)] : null; if (st) { y += 6; c.fillStyle = st[0]; c.fillRect(P, y, W - 2 * P, 56); c.fillStyle = st[1]; c.textAlign = "center"; c.font = "700 28px " + FONT; c.fillText(st[2], W / 2, y + 38); y += 56; } }
       c.fillStyle = "#888"; c.textAlign = "center"; c.font = "400 20px " + FONT; c.fillText("drniloofarmosavat.ir", W / 2, H - 40);
       if (cv.toBlob) cv.toBlob(function (b) { cb(b); }, "image/png"); else { var u = cv.toDataURL("image/png").split(","), bin = atob(u[1]), arr = new Uint8Array(bin.length); for (var q0 = 0; q0 < bin.length; q0++) arr[q0] = bin.charCodeAt(q0); cb(new Blob([arr], { type: "image/png" })); }
     };
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("700 28px Vazirmatn"), document.fonts.load("400 25px Vazirmatn")]).then(go, go); else go();
+  }
+  function numAsk(title, hint, init, cb) {
+    var m = document.createElement("div"); m.className = "hb-bnm"; m.setAttribute("data-hb-ask", "");
+    m.innerHTML = '<div class="hb-bnbox"><label>' + esc(title) + '</label><small class="hb-mut">' + esc(hint || "") + '</small><input type="text" inputmode="numeric" dir="ltr" data-hb-nain value="' + (Number(init) ? grp3(Number(init)) : "") + '" placeholder="۰"><div class="hb-askb"><button type="button" class="btn primary" data-hb-naok>تأیید</button><button type="button" class="btn ghost" data-hb-askno>انصراف</button></div></div>';
+    var inp = m.querySelector("input");
+    inp.addEventListener("input", function () { var n = Number(faDigits2(inp.value).replace(/[^\d]/g, "")) || 0; inp.value = n ? grp3(n) : ""; });
+    m.addEventListener("click", function (e) { var t = e.target; if (t.closest && t.closest("[data-hb-naok]")) { var v = inp.value; m.remove(); cb(v); } else if (t === m || (t.closest && t.closest("[data-hb-askno]"))) m.remove(); });
+    document.body.appendChild(m); setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 80);
+  }
+  function invImgView(du, v) {
+    var m = document.createElement("div"); m.className = "hb-bnm hb-imgv"; m.setAttribute("data-hb-imgv", "");
+    m.innerHTML = '<div class="hb-imgvb"><p class="hb-imgvt">🖼 تصویر فاکتور · برای ذخیره، انگشت را روی عکس نگه دارید و «ذخیرهٔ تصویر» را بزنید</p><img alt="فاکتور" src="' + du + '"><div class="hb-askb"><a class="btn primary" href="' + du + '" download="factor-' + esc(v.id) + '.png">⬇️ ذخیره</a>' + (v.phone ? '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/' + waNum(v.phone) + '">💬 واتساپ</a>' : "") + '<button type="button" class="btn ghost" data-hb-imgvx>بستن</button></div></div>';
+    m.addEventListener("click", function (e) { if (e.target === m || (e.target.closest && e.target.closest("[data-hb-imgvx]"))) m.remove(); });
+    document.body.appendChild(m);
   }
   function invShare(v) {
     toast("در حال ساخت تصویر فاکتور…", 2500);
     invBlob(v, function (blob) {
       var file = null; try { file = new File([blob], "factor-" + v.id + ".png", { type: "image/png" }); } catch (e) {}
       if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) { navigator.share({ files: [file], title: "فاکتور " + v.name }).catch(function () {}); return; }
-      var url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "factor-" + v.id + ".png"; a.target = "_blank"; document.body.appendChild(a); a.click(); setTimeout(function () { document.body.removeChild(a); }, 500);
-      toast("📥 تصویر فاکتور آماده شد؛ آن را ذخیره کنید و در واتساپ ضمیمه کنید.", 7000);
-      if (v.phone) setTimeout(function () { window.open("https://wa.me/" + waNum(v.phone), "_blank"); }, 1200);
+      var rd = new FileReader(); rd.onload = function () { invImgView(String(rd.result), v); }; rd.onerror = function () { toast("⚠️ ساخت تصویر نشد."); }; rd.readAsDataURL(blob);
     });
   }
   function invText(v) { var fn1 = fnoOfPk(v.pkey); return "فاکتور کلینیک دامپزشکی دکتر نیلوفر مساوات\n" + invWho(v) + " · تاریخ: " + fd(v.date) + "\nنام پت: " + v.name + " · شمارهٔ فاکتور: " + v.id + (fn1 ? " · شمارهٔ پرونده: " + fn1 : "") + "\n" + v.items.map(function (r) { return "- " + r.name + (r.qty > 1 ? " ×" + r.qty : "") + ": " + money(r.qty * r.price); }).join("\n") + (v.disc ? "\nتخفیف: " + money(v.disc) : "") + (v.tax ? "\nمالیات ۱۰٪: " + money(v.tax) : "") + "\nمبلغ کل: " + money(v.total) + (v.status === "paid" ? "\nپرداخت شد ✅" : ""); }
@@ -3376,8 +3387,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       });
       return;
     }
-    if (t.closest("[data-hb-invdisc]")) { var vd = invItems.filter(function (x) { return x.id === invOpenId; })[0]; if (!vd) return; var dv = prompt("مبلغ کل تخفیف این فاکتور (تومان):\nجمع خدمات: " + money(vd.sub) + "\n(برای حذف تخفیف ۰ بزنید)", vd.disc || ""); if (dv === null) return; var dn = Math.max(0, numIn(dv));
-      api({ a: "invDisc", t: tokGet(), id: vd.id, disc: dn }).then(function (j) { if (!j.ok) return toast("⚠️ " + (j.err === "bad" ? "این تخفیف ممکن نیست (فاکتور تسویه شده یا مبلغ بیش از دریافتی‌هاست)." : errMsg(j.err)), 7000); invItems = invItems.map(function (x) { return x.id === j.item.id ? j.item : x; }); toast("✅ تخفیف ثبت شد · مبلغ جدید " + money(j.item.total)); try { var da = (Number(j.item.disc) || 0) - (Number(vd.disc) || 0); if (da > 0) dlogAdd(j.item.pkey, { amt: da, inv: j.item.id, ok: 1, dept: "" }); } catch (e6) {} invPanel(); invRefresh(); if (!q("[data-hb-invpanel]") && j.item) { /* پنل با todayRender بسته می‌شود */ invOpenId = j.item.id; var tb = todayBox(); if (tb && !q("[data-hb-invpanel]")) { tb.insertAdjacentHTML("afterbegin", '<div data-hb-invpanel></div>'); invPanel(); } } });
+    if (t.closest("[data-hb-invdisc]")) { var vd = invItems.filter(function (x) { return x.id === invOpenId; })[0]; if (!vd) return; numAsk("مبلغ کل تخفیف این فاکتور (تومان)", "جمع خدمات: " + money(vd.sub) + " · برای حذف تخفیف ۰ بزنید", vd.disc || "", function (dv) { var dn = Math.max(0, numIn(dv));
+      api({ a: "invDisc", t: tokGet(), id: vd.id, disc: dn }).then(function (j) { if (!j.ok) return toast("⚠️ " + (j.err === "bad" ? "این تخفیف ممکن نیست (فاکتور تسویه شده یا مبلغ بیش از دریافتی‌هاست)." : errMsg(j.err)), 7000); invItems = invItems.map(function (x) { return x.id === j.item.id ? j.item : x; }); toast("✅ تخفیف ثبت شد · مبلغ جدید " + money(j.item.total)); try { var da = (Number(j.item.disc) || 0) - (Number(vd.disc) || 0); if (da > 0) dlogAdd(j.item.pkey, { amt: da, inv: j.item.id, ok: 1, dept: "" }); } catch (e6) {} invPanel(); invRefresh(); if (!q("[data-hb-invpanel]") && j.item) { /* پنل با todayRender بسته می‌شود */ invOpenId = j.item.id; var tb = todayBox(); if (tb && !q("[data-hb-invpanel]")) { tb.insertAdjacentHTML("afterbegin", '<div data-hb-invpanel></div>'); invPanel(); } } }); });
       return; }
     if (t.closest("[data-hb-invclose]")) { invOpenId = ""; invPanel(); [].forEach.call(document.querySelectorAll("[data-hb-pttabbox] [data-hb-invpanel]"), function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); [].forEach.call(document.querySelectorAll(".hb-invc.open"), function (e) { e.classList.remove("open"); }); return; }
     if (t.closest("[data-hb-invvoid]")) {
@@ -3717,7 +3728,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   document.addEventListener("input", function (e) {
     var t = e.target; if (!t.matches) return;
     if (t.matches("[data-hb-rcq]")) { rcQ = t.value.trim(); refCostList(); return; }
-    if (t.matches("[data-hb-rcdisc]")) { rcDisc = t.value; rcCalc(); return; }
+    if (t.matches("[data-hb-rcdisc]")) { if (!rcPct) { var dn1 = Number(faDigits2(t.value).replace(/[^\d]/g, "")) || 0; t.value = dn1 ? grp3(dn1) : ""; } rcDisc = t.value; rcCalc(); return; }
+    if (t.matches("[data-hb-rcnp]")) { var pn1 = Number(faDigits2(t.value).replace(/[^\d]/g, "")) || 0; t.value = pn1 ? grp3(pn1) : ""; return; }
     if (t.matches("[data-hb-rcnote]")) { rcNote = t.value; return; }
     if (t.matches("[data-hb-rfv]") && (t.hasAttribute("data-diff") || t.getAttribute("data-lab") === "wbc")) { var pn0 = t.closest("[data-hb-rfpanel]"); if (pn0) { rfDiff(pn0); return; } }
     if (t.matches("[data-hb-rfv]") && t.hasAttribute("data-lo")) { var o = refOut(t.value, t.getAttribute("data-lo"), t.getAttribute("data-hi")); t.closest(".hb-rfr").classList.toggle("bad", !!o); }
@@ -4262,6 +4274,25 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       if (!hide && y > 90 && acc > 24) { hd.classList.add("hb-hide"); document.body.classList.add("hb-hdrhidden"); acc = 0; }
       else if (hide && (acc < -24 || y < 40)) { hd.classList.remove("hb-hide"); document.body.classList.remove("hb-hdrhidden"); acc = 0; }
     }, { passive: true });
+  })();
+  // محافظ صفحه: اگر چند دقیقه کاری نشد، آرم و نام کلینیک روی صفحه می‌چرخد؛ با لمس هر جا برمی‌گردد
+  (function () {
+    if (!DRPAGE) return; var last = Date.now(), ss = null, tm = 0, IDLE = 3 * 60 * 1000;
+    var bump = function () { last = Date.now(); };
+    ["pointerdown", "touchstart", "mousedown", "keydown", "wheel"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (ss) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} stop(); } bump(); }, true); });
+    window.addEventListener("scroll", bump, { passive: true });
+    function stop() { if (ss) { clearInterval(tm); ss.remove(); ss = null; } last = Date.now(); }
+    function start() {
+      if (ss || !tokGet()) return;
+      ss = document.createElement("div"); ss.className = "hb-ss"; ss.innerHTML = '<div class="hb-ssi"><img src="favicon.svg" alt=""><b>کلینیک دامپزشکی<br>دکتر نیلوفر مساوات</b></div>'; document.body.appendChild(ss);
+      var it = ss.firstChild, x = 20, y = 40, dx = 1.4, dy = 1.1;
+      tm = setInterval(function () {
+        var W = window.innerWidth - it.offsetWidth, H = window.innerHeight - it.offsetHeight; x += dx; y += dy;
+        if (x < 0 || x > W) { dx = -dx; x = Math.max(0, Math.min(W, x)); } if (y < 0 || y > H) { dy = -dy; y = Math.max(0, Math.min(H, y)); }
+        it.style.left = x + "px"; it.style.top = y + "px";
+      }, 40);
+    }
+    setInterval(function () { if (!ss && Date.now() - last > IDLE) start(); }, 15000);
   })();
   function repBox() { return q("[data-hb-repbox]"); }
   function repMonths() { var t = jToday(), y = +t[0], m = +t[1], out = []; while (y > 1405 || (y === 1405 && m >= 7)) { out.push([y, m]); m--; if (m < 1) { m = 12; y--; } } return out.length ? out : [[1405, 7]]; }   // گزارش از مهر ۱۴۰۵ به بعد
