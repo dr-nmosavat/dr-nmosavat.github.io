@@ -3351,3 +3351,14 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 }
 .hb-rdold { border-color: #2f9e8f; } .hb-rdold h4 { color: #14633a; } .hb-rdoi { font-size: 13px; color: #4a5a6e; } .hb-rdnq b { color: #14633a; font-size: 17px; }
 .hb-rdday td, .hb-rdday th { font-size: 12.5px; padding: 6px 3px; }
+/* purchase entry as invoice rows */
+.hb-byh { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 8px; }
+.hb-bylh, .hb-bylr { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, .8fr) minmax(0, 1.3fr) minmax(0, 1.1fr) 30px; gap: 4px; align-items: center; }
+.hb-bylh { font-size: 11.5px; color: #5b6b80; font-weight: 700; padding: 0 2px; } .hb-bylh span { text-align: center; } .hb-bylh span:first-child { text-align: right; }
+.hb-byl { background: #fff; border: 1px solid #d7e0ec; border-radius: 10px; padding: 6px; margin: 6px 0; }
+.hb-bylr select, .hb-bylr input { width: 100%; min-width: 0; font-size: 13.5px; padding: 7px 5px; border: 1px solid #cfd8e3; border-radius: 8px; text-align: center; background: #fff; } .hb-bylr select { text-align: right; }
+.hb-blsum { font-size: 12.5px; text-align: center; color: #1f3b63; direction: ltr; }
+.hb-byx { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #d7e0ec; } .hb-byx[hidden] { display: none; } .hb-byx label { flex: 1 1 140px; font-size: 12.5px; }
+.hb-bydiff { margin: 4px 0; font-size: 13px; font-weight: 700; } .hb-bydiff.ok { color: #14633a; } .hb-bydiff.bad { color: #b3261e; }
+.hb-expd[hidden] { display: none; }
+.hb-mhome { font-weight: 800; }
