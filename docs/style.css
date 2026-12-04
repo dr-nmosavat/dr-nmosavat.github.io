@@ -3203,3 +3203,21 @@ html .hb-drnav [data-hb-dtab="cashall"] { display: none !important; }
 
 .hb-appnm { margin-inline-start: 8px; font-size: 11.5px; font-weight: 800; letter-spacing: .6px; color: #1f5aa6; background: #e8f1fc; border: 1px solid #cfdff1; border-radius: 999px; padding: 1px 9px; vertical-align: middle; white-space: nowrap; }
 .hb-ssi .hb-sst b { letter-spacing: 1px; font-size: 26px; }
+
+/* نوار بالا: ستون راست = خوش‌آمد بالای خروج؛ وسط = LOTUS و تاریخ */
+.hb-staffhdr .hb-drbar .hb-rcol { display: flex; flex-direction: column; align-items: stretch; gap: 3px; -webkit-flex: none; flex: none; } .hb-staffhdr .hb-drbar .hb-rcol .hb-drbadge { font-size: 12px; text-align: center; white-space: nowrap; background: none !important; border: 0 !important; padding: 0 !important; } .hb-staffhdr .hb-drbar .hb-rcol .hb-drbtn { margin: 0 !important; min-height: 30px; padding: 2px 14px; }
+.hb-staffhdr .hb-drbar .hb-tmid .hb-ttl { flex: 0 0 auto !important; }
+.hb-appnm { cursor: pointer; font-size: 13px !important; padding: 2px 14px !important; margin: 0 !important; }
+.hb-staffhdr .hb-drbar .hb-tmid { flex-wrap: nowrap !important; gap: 8px !important; }
+body.hb-hcol .hb-staffhdr .hb-drbar .hb-rcol { display: none !important; }
+.hb-appinfo { text-align: right; } .hb-appinfo .hb-aih { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; } .hb-appinfo .hb-aih img { width: 40px; height: 40px; } .hb-appinfo .hb-aih b { font-size: 24px; letter-spacing: 2px; color: #1f3b63; } .hb-appinfo ul { margin: 8px 0; padding-inline-start: 20px; line-height: 1.9; font-size: 14px; } .hb-appinfo .hb-aif { margin: 6px 0; font-size: 13px; color: #5a7494; }
+.hb-copy { text-align: center; font-size: 12px; color: #7b8aa0; margin: 6px 0 18px; letter-spacing: .3px; }
+.hb-staffhdr .hb-drbar .hb-rcol .hb-drbtn { position: static !important; transform: none !important; inset: auto !important; width: auto !important; }
+.hb-titlebar .hb-rcol { grid-column: 3; grid-row: 1; justify-self: end; align-self: center; }
+@media (max-width: 560px) { .hb-titlebar .hb-rcol { grid-column: 2; grid-row: 1; } }
+html body .hb-staffhdr .hb-drbar.hb-titlebar { display: flex !important; flex-wrap: nowrap !important; align-items: center; justify-content: space-between; gap: 10px; padding-left: 58px !important; }
+html body .hb-staffhdr .hb-drbar.hb-titlebar > .hb-rcol { grid-column: auto; grid-row: auto; margin: 0; }
+html body .hb-staffhdr .hb-drbar.hb-titlebar > .hb-tmid { grid-column: auto; grid-row: auto; margin: 0; flex: 1 1 auto; min-width: 0; justify-content: center; }
+@media (max-width: 560px) { html body .hb-staffhdr .hb-drbar.hb-titlebar { padding-left: 52px !important; gap: 6px; } html body .hb-staffhdr .hb-drbar.hb-titlebar > .hb-tmid { flex-wrap: wrap !important; } }
+html body .hb-staffhdr .hb-drbar.hb-titlebar { flex-direction: row !important; } html body .hb-staffhdr .hb-drbar .hb-rcol .hb-drbadge { order: 0 !important; } html body .hb-staffhdr .hb-drbar .hb-rcol .hb-drbtn { order: 1 !important; }
+html body .hb-staffhdr .hb-drbar.hb-titlebar { padding-right: 12px !important; }
