@@ -3184,3 +3184,19 @@ html body .hb-bill .hb-blhdr { display: flex; flex-wrap: nowrap; align-items: ce
 html body .hb-bill .hb-bsearch { min-height: 36px; margin-bottom: 4px; }
 html body .hb-bill .hb-emptywarn { padding: 3px 8px; font-size: 12px; margin: 4px 0; min-height: 0; } html body .hb-bill .hb-emptywarn .btn { min-height: 30px; }
 html.hb-billmode .hb-staffhdr { display: none !important; }
+
+/* نوار بالا: بدون «پنل کلینیک»، یک خط برای تاریخ و خوش‌آمد، جمع‌شونده */
+html.hb-dr body.hb-drpage .hb-staffhdr .brandcol { display: none !important; }
+.hb-staffhdr .hb-drbar .hb-tmid { display: flex !important; flex-direction: row !important; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 10px; } .hb-staffhdr .hb-drbar .hb-tmid .hb-ttl { flex: 1 1 100%; text-align: center; }
+.hb-staffhdr .hb-drbar .hb-tmid .hb-drbadge { background: none !important; border: 0 !important; padding: 0 !important; font-size: 12.5px; display: inline-block; } .hb-staffhdr .hb-drbar .hb-tmid .hb-drbadge[hidden] { display: none !important; } .hb-staffhdr .hb-drbar .hb-tmid .hb-shbadge { margin: 0; font-size: 12px; }
+.hb-hcolbtn { display: none; position: absolute; bottom: -12px; right: 50%; margin-right: -20px; width: 40px; height: 22px; border: 1px solid #9fb6d6; border-radius: 0 0 12px 12px; background: #fff; color: #1f5aa6; font-size: 14px; line-height: 1; padding: 0; cursor: pointer; z-index: 5; } html.hb-dr .hb-hcolbtn { display: block; } .hb-staffhdr { position: relative; }
+body.hb-hcol .hb-staffhdr .hb-drbar { padding: 2px 8px !important; margin-top: 2px !important; min-height: 0; } body.hb-hcol .hb-staffhdr .hb-drbar .hb-clock, body.hb-hcol .hb-staffhdr .hb-drbar .hb-drbadge, body.hb-hcol .hb-staffhdr .hb-drbar .hb-drbtn, body.hb-hcol .hb-staffhdr .hb-drbar .hb-hmb { display: none !important; } body.hb-hcol .hb-staffhdr .hb-drbar .hb-ttl { font-size: 13px; } body.hb-hcol .hb-staffhdr .hb-drbar .hb-tmid { gap: 0; }
+body.hb-hcol .hb-staffhdr { padding-top: 3px !important; padding-bottom: 8px !important; margin-bottom: 14px !important; } body.hb-hcol .hb-staffhdr .hb-drbar { min-height: 0 !important; height: 30px; align-items: center; } body.hb-hcol .hb-staffhdr .hb-drbar .hb-tmid { flex-wrap: nowrap; }
+body.hb-hcol .hb-hcolbtn { bottom: -18px; } body.hb-hcol .hb-staffhdr { margin-bottom: 22px !important; }
+
+html.hb-dr [data-dview="cashall"] .hb-cashallbox { display: block; }
+html.hb-dr [data-dview]:not([data-dview="cashall"]) .hb-cashallbox, .hb-cashallbox:empty { display: none !important; }
+html.hb-dr [data-dview="cashall"] [data-hb-searchbox], html.hb-dr [data-dview="cashall"] [data-hb-verifybox], html.hb-dr [data-dview="cashall"] [data-hb-petform], html.hb-dr [data-dview="cashall"] [data-hb-main] { display: none !important; }
+html .hb-drnav [data-hb-dtab="cashall"] { display: none !important; }
+.hb-debtbn { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 0 0 10px; padding: 10px 14px; border: 2px solid #e57373; border-radius: 12px; background: #fff1f1; color: #b3261e; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; -webkit-animation: hbpulse 1.6s ease-in-out infinite; animation: hbpulse 1.6s ease-in-out infinite; } .hb-debtbn b { font-size: 13px; }
+.hb-cadate { margin-top: 14px; color: #1f3b63; }
