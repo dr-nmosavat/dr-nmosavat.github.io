@@ -3000,6 +3000,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var mode = b.getAttribute("data-hb-ptsavenew"), er = q("[data-hb-pterr]"), btn = b, id = ptIdVals(), vv = ptNewVals(); if (!id.name) { er.textContent = "نام پت را بنویسید."; er.hidden = false; ptF("name").focus(); return; }
       if (!id.species) { er.textContent = "نوع پت را انتخاب کنید (سگ، گربه، پرنده یا دیگر)."; er.hidden = false; try { q("[data-seg=\"hb-ptsp\"]").scrollIntoView({ block: "center" }); } catch (e8) {} return; }
       if (!vv.reason) { er.textContent = "دلیل مراجعه را انتخاب کنید."; er.hidden = false; return; }
+      if (!b._dc) { var bb1 = b; ptDupCheck(id, function (dup) { if (!dup) { bb1._dc = 1; bb1.click(); bb1._dc = 0; return; } er.hidden = true; var nm0 = dup.name + (dup.fno ? " · پروندهٔ " + dup.fno : "") + (dup.owner ? " · سرپرست: " + dup.owner : ""); hbChoice("⛔ برای این پت از قبل پرونده وجود دارد:\n" + nm0 + "\nپروندهٔ تکراری ساخته نمی‌شود. همان پرونده را باز کنید.", [{ t: "👁 باز کردن پرونده", cls: "primary", cb: function () { ptPre = null; ptMode = "file"; ptCur = dup.pkey; ptTab = ""; ptEditV = null; ptShow(); try { window.scrollTo(0, 0); } catch (e9) {} } }], "انصراف"); }); return; }
       er.hidden = true; [].forEach.call(box0(), function (x) { x.disabled = true; }); var smsBox = q("[data-hb-ptsms-cb]"), wantSms = !!(smsBox && smsBox.checked && id.phone), fa = ptFromAp, npk = "PT-" + Array.apply(null, Array(6)).map(function () { return "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".charAt(Math.floor(Math.random() * 32)); }).join(""); var v = { name: id.name, species: id.species, breed: id.breed, owner: id.owner, phone: id.phone, birth: id.birth, sex: id.sex, neut: id.neut, otitle: id.otitle, date: vv.date, reason: vv.reason, note: "", follow: "", pkey: npk };
       var tyS = { reg: wantSms ? "manual" : "off" }; BUSY.hold = "در حال تشکیل پرونده";
       api({ a: "msgFileSet", t: tokGet(), pkey: npk, types: tyS }).catch(function () { return {}; }).then(function () { return api({ a: "patSave", t: tokGet(), id: "", v: v }); }).then(function (j) { BUSY.hold = "";
@@ -3031,6 +3032,15 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   });
   // ---- جستجوی شماره تماس در سوابق (پرکردن خودکار فرم) ----
   var lkRes = {}, lkT = 0;
+  function dupNm(x) { return faDigits(String(x || "")).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[\s\u200c\u200f\u200e_ـ.\-]+/g, "").toLowerCase(); }
+  function ptDupFind(id) {
+    var n = dupNm(id.name), ph = phN(id.phone || ""), ow = dupNm(String(id.owner || "").replace(/^(خانم|آقای|آقا|دکتر)\s+/, "")); if (!n) return null;
+    return ptItems.filter(function (r) { if (dupNm(r.name) !== n) return false; var rp = phN(r.phone || ""), ro = dupNm(String(r.owner || "").replace(/^(خانم|آقای|آقا|دکتر)\s+/, "")); return (ph && rp && ph === rp) || (ow && ro && ow === ro); })[0] || null;
+  }
+  function ptDupCheck(id, cb) {
+    if (ptLoaded) return cb(ptDupFind(id));
+    api({ a: "patList", t: tokGet() }).then(function (j) { if (j && j.ok) { ptItems = j.items || []; ptLoaded = true; } cb(ptDupFind(id)); });
+  }
   function phN(v) { var d = faDigits(v).replace(/\D/g, ""); if (/^98\d{10}$/.test(d)) d = d.slice(2); return d.replace(/^0+/, ""); }
   function lkQuery(el) { var v = faDigits(el.value).trim(), ph = el.type === "tel"; return { ph: ph, q: ph ? phN(v) : v, ok: ph ? phN(v).length >= 3 : v.length >= 2 }; }
   function lkHit(o, Q) { return Q.ph ? phN(o.phone).indexOf(Q.q) > -1 : (String(o.name || "") + " " + String(o.owner || "")).toLowerCase().indexOf(Q.q.toLowerCase()) > -1; }
@@ -3955,8 +3965,10 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     m.innerHTML = '<div class="hb-usbox"><div class="hb-ush"><b>📤 ارجاع ' + esc(r.name) + '</b><button type="button" class="hb-mx" data-hb-rfx aria-label="بستن">✕</button></div><div class="hb-usf" data-hb-rfbody><p class="hb-qmsg">در حال بارگذاری…</p></div></div>';
     document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen");
     m._r = r; m._vid = vid;
-    Promise.all([refTg ? Promise.resolve(refTg) : api({ a: "refTargets", t: tokGet() }), api({ a: "cfgGet", t: tokGet() }), refSvcGet()]).then(function (a) {
+    Promise.all([refTg ? Promise.resolve(refTg) : api({ a: "refTargets", t: tokGet() }), api({ a: "cfgGet", t: tokGet() }), refSvcGet(), r.pkey ? api({ a: "refList", t: tokGet(), scope: "pkey", pkey: r.pkey }) : Promise.resolve(null)]).then(function (a) {
       var b = m.querySelector("[data-hb-rfbody]"); if (!b) return; var tg = a[0]; m._sv = a[2] || [];
+      var act = a[3] && a[3].ok ? (a[3].items || []).filter(function (x) { return x.status === "open" || x.status === "result"; }) : [];
+      if (act.length) { var x0 = act[0]; b.innerHTML = '<p class="hb-qmsg">⛔ «' + esc(r.name) + '» هم‌اکنون در «' + esc(x0.toName || "بخش") + '» است (' + esc(x0.status === "result" ? "نتیجه ثبت شده، در انتظار هزینه" : "در انتظار نتیجه") + (x0.date ? " · از " + esc(jLabel(x0.date)) : "") + ').<br>تا وقتی کار آن بخش تمام نشود (هزینه ثبت و پرونده برگردد) یا آن ارجاع لغو نشود، ارجاع دوباره به همان بخش یا بخش دیگر ممکن نیست.</p><div class="hb-btns hb-center"><button type="button" class="btn ghost" data-hb-rfx>بستن</button></div>'; return; }
       if (!tg.ok) { b.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(tg.err)) + "</p>"; return; } refTg = tg;
       m._rs = (a[1] && a[1].ok && a[1].cfg && a[1].cfg.ref_reasons) || {};
       var opts = tg.depts.map(function (d) { return '<option value="d:' + esc(d.key) + '">' + esc((deptIcon(d.name)) + " " + d.name) + "</option>"; }).join("");
