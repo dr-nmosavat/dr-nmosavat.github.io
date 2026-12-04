@@ -3362,3 +3362,24 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 .hb-bydiff { margin: 4px 0; font-size: 13px; font-weight: 700; } .hb-bydiff.ok { color: #14633a; } .hb-bydiff.bad { color: #b3261e; }
 .hb-expd[hidden] { display: none; }
 .hb-mhome { font-weight: 800; }
+/* screensaver: pets look at the viewer, tap the glass, sleep */
+.hb-ssrun { transition: opacity .6s; }
+.hb-ssfr { position: absolute; left: 50%; top: 56%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); display: flex; align-items: flex-end; gap: 14px; pointer-events: none; }
+.hb-ssfr[hidden] { display: none; }
+.hb-ssfc { width: min(40vw, 190px); } .hb-ssfc svg { display: block; width: 100%; height: auto; overflow: visible; }
+.hb-ssfr.hb-in { -webkit-animation: ssIn 2.4s ease-out both; animation: ssIn 2.4s ease-out both; }
+@-webkit-keyframes ssIn { from { opacity: 0; -webkit-transform: translate(-50%, -20%) scale(.2); } to { opacity: 1; -webkit-transform: translate(-50%, -50%) scale(1); } }
+@keyframes ssIn { from { opacity: 0; transform: translate(-50%, -20%) scale(.2); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+.hb-blink { -webkit-animation: ssBlink 3.6s infinite; animation: ssBlink 3.6s infinite; }
+@-webkit-keyframes ssBlink { 0%, 90%, 100% { -webkit-transform: scaleY(1); } 94% { -webkit-transform: scaleY(.08); } }
+@keyframes ssBlink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
+.hb-tpaw { -webkit-animation: ssTap .8s ease-in-out infinite; animation: ssTap .8s ease-in-out infinite; }
+@-webkit-keyframes ssTap { 0%, 100% { -webkit-transform: translate(0, 0) scale(1); } 45%, 55% { -webkit-transform: translate(-44px, 6px) scale(2.2); } }
+@keyframes ssTap { 0%, 100% { transform: translate(0, 0) scale(1); } 45%, 55% { transform: translate(-44px, 6px) scale(2.2); } }
+.hb-ssrip { position: absolute; left: 50%; top: 40%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border: 3px solid rgba(31,90,166,.55); border-radius: 50%; opacity: 0; -webkit-animation: ssRip .8s ease-out infinite; animation: ssRip .8s ease-out infinite; } .hb-ssr2 { -webkit-animation-delay: .1s; animation-delay: .1s; } .hb-ssr3 { -webkit-animation-delay: .2s; animation-delay: .2s; }
+@-webkit-keyframes ssRip { 0%, 40% { opacity: 0; -webkit-transform: scale(.4); } 50% { opacity: .9; -webkit-transform: scale(1); } 100% { opacity: 0; -webkit-transform: scale(5); } }
+@keyframes ssRip { 0%, 40% { opacity: 0; transform: scale(.4); } 50% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(5); } }
+.hb-ssz { -webkit-animation: ssZ 3s ease-in-out infinite; animation: ssZ 3s ease-in-out infinite; } .hb-ssz2 { -webkit-animation-delay: 1.2s; animation-delay: 1.2s; }
+@-webkit-keyframes ssZ { 0% { opacity: 0; -webkit-transform: translate(0, 10px); } 40% { opacity: 1; } 100% { opacity: 0; -webkit-transform: translate(8px, -14px); } }
+@keyframes ssZ { 0% { opacity: 0; transform: translate(0, 10px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -14px); } }
+.hb-ssfr.hb-sl { top: 62%; }
