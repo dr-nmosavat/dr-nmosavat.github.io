@@ -1490,9 +1490,21 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var one = function (g) { return toolFa(String(g[0]).replace(/:00$/, "")) + " تا " + toolFa(String(g[1]).replace(/:00$/, "")); };
     if (cur) return "شیفت " + shLabel(+cur[0].slice(0, 2)) + " شما: " + one(cur); if (nxt) return "شیفت امروز شما: " + one(nxt); return "شیفت امروز شما تمام شد";
   }
+  var TK = { i: 0, on: false, msgs: [{ t: "", hold: 1000 }] };
   function tickSet() {
-    var el = document.querySelector("[data-hb-tick]"); if (!el) return; var td = isoNow(), t = SHD[shDow(td)] + " " + jLabel(td) + " · " + toolFa(shNow()), sh = ""; try { sh = shNowText(); } catch (e) {}
-    var txt = t + (sh ? "   ◀   " + sh : ""); if (el.textContent !== txt) el.textContent = txt;
+    var td = isoNow(), t = SHD[shDow(td)] + " " + jLabel(td) + " · " + toolFa(shNow()), sh = ""; try { sh = shNowText(); } catch (e) {}
+    TK.msgs = [{ t: t, hold: 1000 }].concat(sh ? [{ t: sh, hold: 2000 }] : []);
+    if (!TK.on && document.querySelector("[data-hb-tick]")) { TK.on = true; tkStep(); }
+  }
+  function tkStep() {
+    var el = document.querySelector("[data-hb-tick]"); if (!el || !el.parentNode) { TK.on = false; return; }
+    var box = el.parentNode, W = box.clientWidth, m = TK.msgs[TK.i % TK.msgs.length]; if (!m || !m.t) { setTimeout(tkStep, 1000); return; }
+    el.textContent = m.t; if (!W) { setTimeout(tkStep, 1500); return; }
+    var w = el.offsetWidth, rest = Math.max(0, Math.round((W - w) / 2)), tf = function (x) { el.style.webkitTransform = "translateX(" + x + "px)"; el.style.transform = "translateX(" + x + "px)"; }, tr = function (v) { el.style.webkitTransition = v; el.style.transition = v; };
+    tr("none"); tf(-w - 6); void el.offsetWidth;
+    setTimeout(function () { tr("transform 1.5s ease-out"); tr("-webkit-transform 1.5s ease-out, transform 1.5s ease-out"); tf(rest); }, 30);
+    setTimeout(function () { tr("-webkit-transform 1.4s ease-in, transform 1.4s ease-in"); tf(W + 6); }, 1530 + m.hold);
+    setTimeout(function () { TK.i++; tkStep(); }, 1530 + m.hold + 1450);
   }
   setInterval(function () { try { tickSet(); } catch (e) {} }, 20000);
   function hdrInit() {
