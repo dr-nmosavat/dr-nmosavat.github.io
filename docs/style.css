@@ -3398,3 +3398,10 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 .hb-canetap { -webkit-animation: ssCane .9s ease-in-out infinite alternate; animation: ssCane .9s ease-in-out infinite alternate; }
 @-webkit-keyframes ssCane { from { -webkit-transform: rotate(-5deg); } to { -webkit-transform: rotate(5deg); } } @keyframes ssCane { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
 .hb-ssfr.hb-in { -webkit-animation-duration: 4s; animation-duration: 4s; }
+/* doctor work report */
+.hb-wsum b.hb-big { font-size: 17px; color: #14633a; } .hb-wsum > div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed #e1e8f1; } .hb-wsum > div:last-child { border-bottom: 0; }
+.hb-wbar { margin: 8px 0; } .hb-wv { display: flex; gap: 6px; margin: 8px 0; } .hb-wv .btn { flex: 1 1 0; }
+.hb-wr { background: #fff; border: 1px solid #e1e8f1; border-radius: 10px; padding: 8px 10px; margin: 6px 0; font-size: 13px; }
+.hb-wr1 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .hb-wr1 em { margin-inline-start: auto; font-style: normal; font-weight: 800; color: #1f3b63; } .hb-wr1 span { color: #5b6b80; font-size: 12px; }
+.hb-wr2 { color: #3a4a5e; margin: 4px 0; } .hb-wr3 { color: #5b6b80; font-size: 12px; } .hb-wdate { font-size: 12px; color: #1f5aa6; font-weight: 700; margin-top: 6px; }
+@media print { html.hb-printrep .hb-wdd > summary { font-weight: 800; } html.hb-printrep .hb-wbar, html.hb-printrep .hb-wv, html.hb-printrep [data-hb-wfile] { display: none !important; } }
