@@ -3268,3 +3268,20 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 .hb-fxon { font-weight: 800 !important; filter: brightness(.82); } .hb-fxdot { color: #35e07a; font-style: normal; font-size: 12px; }
 .hb-fxon { background: #1f3b63 !important; color: #fff !important; border-color: #1f3b63 !important; filter: none !important; font-weight: 800 !important; }
 .hb-fxon small { color: #dbe7f7; }
+/* v: today search, invoice-only view, big pay, flip card, discount modal */
+.hb-tdsrch { display: flex; gap: 8px; align-items: center; } .hb-tdsrch input { flex: 1 1 auto; min-width: 0; font-size: 16px; padding: 10px 12px; border: 1px solid #cfd8e3; border-radius: 12px; background: #fff; } .hb-tdsrch .btn { flex: 0 0 auto; }
+.hb-invonly > :not([data-hb-invpanel]) { display: none !important; }
+.hb-invbig { width: 100% !important; min-height: 56px !important; font-size: 19px !important; margin-top: 6px; }
+.hb-invlink { background: none; border: 0; color: #1f5aa6; text-decoration: underline; font-size: 13px; padding: 8px 0 0; cursor: pointer; display: block; margin: 0 auto; }
+.hb-invbar { margin-top: 10px; }
+.hb-rep.hb-repbtn, .hb-rcsum[data-hb-dayrep] { display: block; width: 100%; text-align: right; cursor: pointer; font-family: inherit; }
+.hb-rcsum[data-hb-dayrep] { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hb-dseg { display: flex; gap: 6px; margin: 8px 0; } .hb-dseg button { flex: 1 1 0; }
+.hb-dcode { opacity: .6; margin-top: 8px; }
+.hb-appnm { perspective: 300px; display: inline-block; }
+.hb-fl { display: inline-grid; transition: transform .6s; transform-style: preserve-3d; }
+.hb-ff, .hb-fb { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; text-align: center; white-space: nowrap; }
+.hb-fb { transform: rotateY(180deg); }
+.hb-appnm.hb-flip .hb-fl { transform: rotateY(180deg); }
+.hb-ssi .hb-sst { text-align: center; } .hb-ssi .hb-sst b { font-size: 40px !important; letter-spacing: 3px; line-height: 1.1; } .hb-ssi .hb-sst small { font-size: 13px !important; letter-spacing: 2px; margin: 2px 0 0 !important; direction: ltr; }
+.hb-invrc[hidden] { display: none !important; }
