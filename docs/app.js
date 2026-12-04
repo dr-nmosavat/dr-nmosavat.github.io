@@ -1480,13 +1480,27 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     if (!isDr() || !srvOn() || !tokGet() || SHM.busy || Date.now() - SHM.at < 10 * 60000) return; var me = meGet() || {}; if (!me.name) return; SHM.busy = 1;
     api({ a: "tblList", t: tokGet(), tbl: "shifts" }).then(function (j) { SHM.busy = 0; SHM.at = Date.now(); if (j && j.ok) { SH.plans = {}; SH.exc = []; (j.items || []).forEach(function (it) { var x = it.x || {}; x._id = it.id; if (x.k === "p" && x.n) SH.plans[x.n] = x; else if (x.k === "x" && x.n) SH.exc.push(x); }); greet(); } });
   }
-  function greet() { try { hdrTitleFix(); } catch (e0) {} var bd = q("[data-hb-drbadge]"); if (!bd) return; var nm = "", me = {}; try { me = meGet() || {}; nm = (me.name || "") || (SECP ? localStorage.getItem("dm_hb_user") || "" : ""); } catch (x) {} var shown = nm ? dispName(nm, me.roleName) : ""; bd.textContent = "✅ " + (shown ? shown + " " : "") + "خوش آمدید"; var st = ""; try { st = shMineText(); } catch (x2) {} if (st) { var sm = document.createElement("small"); sm.className = "hb-shbadge"; sm.textContent = " · " + st; bd.appendChild(sm); } try { shMineLoad(); } catch (x3) {} }
+  function greet() { try { hdrTitleFix(); } catch (e0) {} var bd = q("[data-hb-drbadge]"); if (!bd) return; var nm = "", me = {}; try { me = meGet() || {}; nm = (me.name || "") || (SECP ? localStorage.getItem("dm_hb_user") || "" : ""); } catch (x) {} var shown = nm ? dispName(nm, me.roleName) : ""; bd.textContent = "✅ " + (shown ? shown + " " : "") + "خوش آمدید"; try { shMineLoad(); tickSet(); } catch (x3) {} }
   var HC = { man: false };
+  function shLabel(h) { return h < 12 ? "صبح" : h < 16 ? "ظهر" : "عصر"; }
+  function shNowText() {
+    var me = meGet() || {}, n = me.name; if (!n || !SHM.at || (!SH.plans[n] && !shEff(n, isoNow()).exc)) return "";
+    var e = shEff(n, isoNow()); if (!e.segs.length) return "امروز شیفت ندارید";
+    var nw = shNow(), cur = e.segs.filter(function (g) { return g[0] <= nw && nw <= g[1]; })[0], nxt = e.segs.filter(function (g) { return g[0] > nw; })[0];
+    var one = function (g) { return toolFa(String(g[0]).replace(/:00$/, "")) + " تا " + toolFa(String(g[1]).replace(/:00$/, "")); };
+    if (cur) return "شیفت " + shLabel(+cur[0].slice(0, 2)) + " شما: " + one(cur); if (nxt) return "شیفت امروز شما: " + one(nxt); return "شیفت امروز شما تمام شد";
+  }
+  function tickSet() {
+    var el = document.querySelector("[data-hb-tick]"); if (!el) return; var td = isoNow(), t = SHD[shDow(td)] + " " + jLabel(td) + " · " + toolFa(shNow()), sh = ""; try { sh = shNowText(); } catch (e) {}
+    var txt = t + (sh ? "   ◀   " + sh : ""); if (el.textContent !== txt) el.textContent = txt;
+  }
+  setInterval(function () { try { tickSet(); } catch (e) {} }, 20000);
   function hdrInit() {
     var bar = document.querySelector(".hb-staffhdr .hb-drbar"); if (!bar || bar.getAttribute("data-hc")) return; bar.setAttribute("data-hc", "1");
     var mid = bar.querySelector(".hb-tmid"), bd = bar.querySelector("[data-hb-drbadge]"), ob = bar.querySelector(".hb-drbtn"), tt = bar.querySelector(".hb-ttl");
     if (tt && /کارتابل دکتر/.test(tt.firstChild && tt.firstChild.nodeValue || "")) tt.firstChild.nodeValue = "";
     var tag = bar.querySelector(".hb-appnm"); if (tag) { tag.textContent = "LOTUS"; tag.setAttribute("data-hb-appnm", ""); tag.setAttribute("role", "button"); tag.setAttribute("tabindex", "0"); }
+    var tk = document.createElement("div"); tk.className = "hb-tick"; tk.innerHTML = '<span class="hb-tickin" data-hb-tick></span>'; if (mid) mid.appendChild(tk);
     var rc = document.createElement("div"); rc.className = "hb-rcol"; if (bd) rc.appendChild(bd); if (ob) rc.appendChild(ob); bar.insertBefore(rc, bar.firstChild);
     var b = document.createElement("button"); b.type = "button"; b.className = "hb-hcolbtn"; b.setAttribute("data-hb-hcolbtn", ""); b.setAttribute("aria-label", "باز و بسته کردن نوار بالا"); b.textContent = "▾"; bar.appendChild(b);
   }

@@ -3228,3 +3228,18 @@ html body .hb-staffhdr .hb-drbar.hb-titlebar > .hb-tmid { order: 1; flex: 1 1 au
 html body .hb-staffhdr .hb-drbar.hb-titlebar > .hb-rcol { order: 2; }
 html body .hb-staffhdr .hb-drbar .hb-tmid .hb-ttl { text-align: center; }
 html body .hb-staffhdr .hb-drbar .hb-tmid .hb-clock { text-align: center; }
+
+/* LOTUS دقیقاً وسط؛ تاریخ و شیفت به‌صورت پیام متحرک (چپ به راست) در عرض محدود */
+html body .hb-staffhdr .hb-drbar.hb-titlebar { position: relative !important; min-height: 64px; }
+html body .hb-staffhdr .hb-drbar.hb-titlebar > .hb-tmid { position: absolute !important; left: 50%; top: 50%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); flex: none !important; width: auto; max-width: 46%; }
+html body .hb-staffhdr .hb-drbar .hb-tmid .hb-clock { display: none !important; }
+html body .hb-staffhdr .hb-drbar > .hb-hmb { align-self: center !important; margin: 0 !important; }
+.hb-tick { width: 230px; max-width: 100%; overflow: hidden; direction: ltr; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: #1f4f8f; border-radius: 8px; background: rgba(255,255,255,.55); padding: 2px 0; }
+.hb-tickin { display: inline-block; direction: rtl; -webkit-animation: hbtick 16s linear infinite; animation: hbtick 16s linear infinite; }
+@-webkit-keyframes hbtick { from { -webkit-transform: translateX(-100%); } to { -webkit-transform: translateX(230px); } }
+@keyframes hbtick { from { transform: translateX(-100%); } to { transform: translateX(230px); } }
+@media (max-width: 560px) { .hb-tick { width: 150px; } @-webkit-keyframes hbtick { from { -webkit-transform: translateX(-100%); } to { -webkit-transform: translateX(150px); } } @keyframes hbtick { from { transform: translateX(-100%); } to { transform: translateX(150px); } } }
+body.hb-hcol .hb-staffhdr .hb-drbar .hb-tick { display: none; }
+html body .hb-staffhdr .hb-drbar.hb-titlebar > .hb-hmb { -webkit-transform: none !important; transform: none !important; }
+html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staffhdr .hb-drbar .hb-rcol .hb-drbadge { white-space: normal !important; font-size: 11.5px; line-height: 1.5; text-align: center; }
+@media (max-width: 560px) { html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 32%; } .hb-tick { width: 118px; } html body .hb-staffhdr .hb-drbar.hb-titlebar > .hb-tmid { max-width: 40%; } @-webkit-keyframes hbtick { from { -webkit-transform: translateX(-100%); } to { -webkit-transform: translateX(118px); } } @keyframes hbtick { from { transform: translateX(-100%); } to { transform: translateX(118px); } } }
