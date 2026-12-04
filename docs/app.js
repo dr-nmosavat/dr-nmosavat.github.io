@@ -1490,7 +1490,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var me = meGet() || {}, n = me.name; if (!n || !SHM.at || (!SH.plans[n] && !shEff(n, isoNow()).exc)) return "";
     var e = shEff(n, isoNow()); if (!e.segs.length) return "امروز شیفت ندارید";
     var nw = shNow(), cur = e.segs.filter(function (g) { return g[0] <= nw && nw <= g[1]; })[0], nxt = e.segs.filter(function (g) { return g[0] > nw; })[0];
-    var one = function (g) { return toolFa(String(g[0]).replace(/:00$/, "")) + " تا " + toolFa(String(g[1]).replace(/:00$/, "")); };
+    var hh = function (x) { return toolFa(String(x).replace(/:00$/, "").replace(/^0(\d)/, "$1")); }, one = function (g) { return "از ساعت " + hh(g[0]) + " تا ساعت " + hh(g[1]); };
     if (cur) return "شیفت " + shLabel(+cur[0].slice(0, 2)) + " شما: " + one(cur); if (nxt) return "شیفت امروز شما: " + one(nxt); return "شیفت امروز شما تمام شد";
   }
   var TK = { i: 0, on: false, msgs: [{ t: "", hold: 1000 }] };
@@ -4471,7 +4471,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var pl = SH.plans[name]; if (!pl) return { segs: [], exc: null };
     var d = ((pl.w || {})[shType(pl, iso)] || [])[shDow(iso)] || []; return { segs: d.filter(function (g) { return g && g[0] && g[1]; }), exc: null };
   }
-  function shTxt(segs) { return segs.map(function (g) { return toolFa(g[0]) + " تا " + toolFa(g[1]); }).join(" و "); }
+  function shTxt(segs) { return segs.map(function (g) { return "از ساعت " + toolFa(g[0]) + " تا ساعت " + toolFa(g[1]); }).join(" و "); }
   function shNow() { var d = new Date(), p2 = function (n) { return (n < 10 ? "0" : "") + n; }; return p2(d.getHours()) + ":" + p2(d.getMinutes()); }
   function shLoad(cb) {
     var go = function () {
