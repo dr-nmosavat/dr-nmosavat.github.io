@@ -3285,3 +3285,5 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 .hb-appnm.hb-flip .hb-fl { transform: rotateY(180deg); }
 .hb-ssi .hb-sst { text-align: center; } .hb-ssi .hb-sst b { font-size: 40px !important; letter-spacing: 3px; line-height: 1.1; } .hb-ssi .hb-sst small { font-size: 13px !important; letter-spacing: 2px; margin: 2px 0 0 !important; direction: ltr; }
 .hb-invrc[hidden] { display: none !important; }
+@-webkit-keyframes hbHeart { 0%, 100% { opacity: .12; } 50% { opacity: .85; } } @keyframes hbHeart { 0%, 100% { opacity: .12; } 50% { opacity: .85; } }
+.hb-ssfh { position: absolute; color: #ef6a7e; pointer-events: none; opacity: .12; -webkit-animation: hbHeart 5s ease-in-out infinite; animation: hbHeart 5s ease-in-out infinite; }
