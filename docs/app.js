@@ -1364,9 +1364,9 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function tokSet(t) { try { if (t) localStorage.setItem("dm_hb_tok", JSON.stringify({ t: t, exp: (Number(String(t).split(".")[0]) || Date.now() + 3 * 86400000) - 60000 })); else localStorage.removeItem("dm_hb_tok"); } catch (e) {} }
   var DRPAGE = document.body.classList.contains("hb-drpage"), SECP = document.body.classList.contains("hb-secpage");
   var drListRun = null, pendingReq = "";
-  function grpOf(v) { if (/^dp_/.test(v)) return "clients"; return { buyc: "clients", cash: "clients", mine: "clients", msgs: "clients", pharm: "clients", store: "clients", equip: "clients", buy: "clients", refs: "clients", today: "clients", pt: "clients", list: "book", "new": "book", req: "book", code: "book", adopt: "more", svc: "more", rep: SECP ? "clients" : "more", appt: "clients" }[v]; }
+  function grpOf(v) { if (/^dp_/.test(v)) return "clients"; return { shift: "clients", buyc: "clients", cash: "clients", mine: "clients", msgs: "clients", pharm: "clients", store: "clients", equip: "clients", buy: "clients", refs: "clients", today: "clients", pt: "clients", list: "book", "new": "book", req: "book", code: "book", adopt: "more", svc: "more", rep: SECP ? "clients" : "more", appt: "clients" }[v]; }
   var lastView = "";
-  var SECMAP = [["today", "pt", "appt", "refs", "msgs"], ["cash", "rep"], ["pharm", "buy"], ["store", "equip", "buyc"], ["list", "req", "code", "new", "adopt"], ["svc"]];
+  var SECMAP = [["today", "pt", "appt", "refs", "msgs"], ["cash", "rep"], ["pharm", "buy"], ["store", "equip", "buyc"], ["list", "req", "code", "new", "adopt"], ["svc"], ["shift"]];
   var SEC_DEF_C = ["today", "patients", "pat_edit", "appts", "inv_view", "inv_pay", "rep_day", "inv_see", "msg_send"];
   function myPerms() { var m = null; try { m = JSON.parse(localStorage.getItem("dm_hb_me") || "null"); } catch (x) {} if (m && m.perms && m.v38) return m.perms; return SECP ? SEC_DEF_C : ["*"]; }
   function can(p) { var ps = myPerms(); return ps.indexOf("*") > -1 || ps.indexOf(p) > -1; }
@@ -1399,7 +1399,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var need = VIEW_PERM[v]; if (!need) return true; return need.some(function (p) { return p === "@dept" ? hasDept() : can(p); }); }
   function firstView() { var dv = deptViews().filter(viewOK); if (dv.length && !can("today")) return dv[0]; return ["today", "refs", "pharm", "pt", "appt", "rep", "svc", "list", "adopt"].filter(viewOK)[0] || "today"; }
   function secPages(v) { var g = SECMAP.filter(function (a) { return a.indexOf(v) > -1; })[0] || []; return g.filter(function (k) { return root.querySelector('[data-hb-dtab="' + k + '"]') && viewOK(k); }); }
-  function dview(v) { try { mkAct(""); } catch (e0) {} if (SECP && ["list", "new", "req", "code", "adopt", "pet"].indexOf(v) > -1) v = "today"; if (isDr() && (VIEW_PERM[v] || /^dp_/.test(v)) && !viewOK(v)) v = firstView(); if (v !== "pet") lastView = v; if (v !== "pt" && v !== "pet") refVisit = null; root.removeAttribute("data-dcollapsed"); root.setAttribute("data-dview", v); try { syncBillMode(); } catch (e9) {} var _g = grpOf(v); if (_g) { root.setAttribute("data-grp", _g); [].forEach.call(root.querySelectorAll("[data-hb-grp]"), function (gb) { gb.classList.toggle("on", gb.getAttribute("data-hb-grp") === _g); }); } try { var TT = { cash: "💰 صندوق · امروز", mine: "📂 بیماران من", msgs: "📩 پیام‌ها", pharm: "💊 داروخانه", store: "📦 انبار", equip: "🩺 تجهیزات", buy: "🧾 خرید دارو", buyc: "🧾 خرید انبار", refs: "📥 ارجاع‌های من", today: "📅 مراجعین امروز", pt: "👥 همه بیماران", appt: "🗓 نوبت‌ها", rep: "📊 گزارشات", svc: "💰 تعرفه‌ها", adopt: "🏡 واگذاری", list: "📒 شناسنامه‌ها", req: "📒 شناسنامه‌ها", code: "📒 شناسنامه‌ها", new: "📒 شناسنامه‌ها", pet: "📒 شناسنامه‌ها" }, g0 = root.querySelector('[data-hb-grp="clients"]'); if (/^dp_/.test(v)) TT[v] = deptIcon(deptName(dvKey(v))) + " " + deptName(dvKey(v)) + " · " + DSUBL[dvSub(v)]; if (g0 && TT[v]) { g0.textContent = TT[v]; g0.classList.add("on"); g0.setAttribute("data-multi", secPages(v).length > 1 ? "1" : ""); var sm0 = document.querySelector("[data-hb-secm]"); if (sm0) sm0.hidden = true; } } catch (e8) {} try { var inCl = secPages("today").indexOf(v) > -1, inCa = secPages("cash").indexOf(v) > -1, swOn = (inCl || inCa) && viewOK("today") && viewOK("cash"), sw = root.querySelector("[data-hb-tdswtop]"), g1 = root.querySelector('[data-hb-grp="clients"]'); if (sw) sw.hidden = !swOn; root.classList.toggle("hb-swmode", swOn); var pl0 = document.querySelector("[data-hb-plus]"); if (pl0) { pl0.style.visibility = can("appts") || can("pat_edit") || can("today") || can("patients") ? "" : "hidden"; pl0.style.display = ""; } if (swOn && g1) { if (!sw) { sw = document.createElement("div"); sw.className = "hb-tdswtop"; sw.setAttribute("data-hb-tdswtop", ""); g1.parentNode.insertBefore(sw, g1); } sw.innerHTML = '<button type="button" class="btn ' + (inCl ? "primary" : "ghost") + '" data-hb-fxg="today">👥 مراجعین ▾</button><button type="button" class="btn ' + (inCa ? "primary" : "ghost") + '" data-hb-fxg="cash">💰 صندوق ▾</button><button type="button" class="btn hb-fxplus" data-hb-fxg="add" aria-label="ثبت جدید">＋</button>'; } } catch (e7) {} if (v === "today" && isDr() && srvOn() && todayBox()) todayLoad(); if (v === "appt" && isDr() && srvOn() && apBox()) apEnter(); if (v === "svc" && isDr() && srvOn()) svcEnter(); if (v === "rep" && isDr() && srvOn()) repEnter(); if (v === "refs" && isDr() && srvOn()) { refDept = ""; refEnter(); } if (v === "msgs" && isDr() && srvOn()) msgsEnter(); if (v === "mine" && isDr() && srvOn()) { mnEmbed = ""; mineEnter(); } if (v === "cash" && isDr() && srvOn()) cashEnter(); if (/^dp_/.test(v) && isDr() && srvOn()) { refDept = dvKey(v); refSub = dvSub(v); refEnter(); } if (["pharm", "store", "equip", "buy", "buyc"].indexOf(v) > -1) { stkQ = ""; if (isDr() && srvOn()) stkEnter(v); } [].forEach.call(root.querySelectorAll("[data-hb-dtab]"), function (b) { b.classList.toggle("on", b.getAttribute("data-hb-dtab") === v); }); if (v === "list" && isDr() && srvOn() && drListRun) drListRun(); if (v === "adopt" && isDr() && srvOn()) adLoad(); if (v === "req" && isDr() && srvOn()) rqLoad(); if (v === "pt" && isDr() && srvOn() && ptBox() && !ptBox().hasAttribute("data-on")) { ptBox().setAttribute("data-on", "1"); ptEnter(); } if (v !== "pt" && ptBox()) ptBox().removeAttribute("data-on"); if (v === "list") tabCounts(); if (v !== "new" && v !== "pet") pendingReq = ""; }
+  function dview(v) { try { mkAct(""); } catch (e0) {} if (SECP && ["list", "new", "req", "code", "adopt", "pet"].indexOf(v) > -1) v = "today"; if (isDr() && (VIEW_PERM[v] || /^dp_/.test(v)) && !viewOK(v)) v = firstView(); if (v !== "pet") lastView = v; if (v !== "pt" && v !== "pet") refVisit = null; root.removeAttribute("data-dcollapsed"); root.setAttribute("data-dview", v); try { syncBillMode(); } catch (e9) {} var _g = grpOf(v); if (_g) { root.setAttribute("data-grp", _g); [].forEach.call(root.querySelectorAll("[data-hb-grp]"), function (gb) { gb.classList.toggle("on", gb.getAttribute("data-hb-grp") === _g); }); } try { var TT = { cash: "💰 صندوق · امروز", mine: "📂 بیماران من", msgs: "📩 پیام‌ها", pharm: "💊 داروخانه", store: "📦 انبار", equip: "🩺 تجهیزات", buy: "🧾 خرید دارو", buyc: "🧾 خرید انبار", refs: "📥 ارجاع‌های من", today: "📅 مراجعین امروز", pt: "👥 همه بیماران", appt: "🗓 نوبت‌ها", rep: "📊 گزارشات", svc: "💰 تعرفه‌ها", adopt: "🏡 واگذاری", list: "📒 شناسنامه‌ها", req: "📒 شناسنامه‌ها", code: "📒 شناسنامه‌ها", new: "📒 شناسنامه‌ها", pet: "📒 شناسنامه‌ها" }, g0 = root.querySelector('[data-hb-grp="clients"]'); if (/^dp_/.test(v)) TT[v] = deptIcon(deptName(dvKey(v))) + " " + deptName(dvKey(v)) + " · " + DSUBL[dvSub(v)]; if (g0 && TT[v]) { g0.textContent = TT[v]; g0.classList.add("on"); g0.setAttribute("data-multi", secPages(v).length > 1 ? "1" : ""); var sm0 = document.querySelector("[data-hb-secm]"); if (sm0) sm0.hidden = true; } } catch (e8) {} try { var inCl = secPages("today").indexOf(v) > -1, inCa = secPages("cash").indexOf(v) > -1, swOn = (inCl || inCa) && viewOK("today") && viewOK("cash"), sw = root.querySelector("[data-hb-tdswtop]"), g1 = root.querySelector('[data-hb-grp="clients"]'); if (sw) sw.hidden = !swOn; root.classList.toggle("hb-swmode", swOn); var pl0 = document.querySelector("[data-hb-plus]"); if (pl0) { pl0.style.visibility = can("appts") || can("pat_edit") || can("today") || can("patients") ? "" : "hidden"; pl0.style.display = ""; } if (swOn && g1) { if (!sw) { sw = document.createElement("div"); sw.className = "hb-tdswtop"; sw.setAttribute("data-hb-tdswtop", ""); g1.parentNode.insertBefore(sw, g1); } sw.innerHTML = '<button type="button" class="btn ' + (inCl ? "primary" : "ghost") + '" data-hb-fxg="today">👥 مراجعین ▾</button><button type="button" class="btn ' + (inCa ? "primary" : "ghost") + '" data-hb-fxg="cash">💰 صندوق ▾</button><button type="button" class="btn hb-fxplus" data-hb-fxg="add" aria-label="ثبت جدید">＋</button>'; } } catch (e7) {} if (v === "today" && isDr() && srvOn() && todayBox()) todayLoad(); if (v === "appt" && isDr() && srvOn() && apBox()) apEnter(); if (v === "svc" && isDr() && srvOn()) svcEnter(); if (v === "rep" && isDr() && srvOn()) repEnter(); if (v === "refs" && isDr() && srvOn()) { refDept = ""; refEnter(); } if (v === "msgs" && isDr() && srvOn()) msgsEnter(); if (v === "mine" && isDr() && srvOn()) { mnEmbed = ""; mineEnter(); } if (v === "cash" && isDr() && srvOn()) cashEnter(); if (v === "shift" && isDr() && srvOn()) shEnter(); if (/^dp_/.test(v) && isDr() && srvOn()) { refDept = dvKey(v); refSub = dvSub(v); refEnter(); } if (["pharm", "store", "equip", "buy", "buyc"].indexOf(v) > -1) { stkQ = ""; if (isDr() && srvOn()) stkEnter(v); } [].forEach.call(root.querySelectorAll("[data-hb-dtab]"), function (b) { b.classList.toggle("on", b.getAttribute("data-hb-dtab") === v); }); if (v === "list" && isDr() && srvOn() && drListRun) drListRun(); if (v === "adopt" && isDr() && srvOn()) adLoad(); if (v === "req" && isDr() && srvOn()) rqLoad(); if (v === "pt" && isDr() && srvOn() && ptBox() && !ptBox().hasAttribute("data-on")) { ptBox().setAttribute("data-on", "1"); ptEnter(); } if (v !== "pt" && ptBox()) ptBox().removeAttribute("data-on"); if (v === "list") tabCounts(); if (v !== "new" && v !== "pet") pendingReq = ""; }
   function purgeDrCache() { cClear(); db.pets = db.pets.filter(function (p) { return !srvOf(p); }); db.recs = db.recs.filter(function (r) { return db.pets.some(function (p) { return p.id === r.pet; }); }); db.cur = db.pets[0] ? db.pets[0].id : null; save(); }
   function drDrop(msg) { try { localStorage.removeItem("dm_hb_dr"); } catch (e) {} purgeDrCache(); tokSet(""); setTimeout(function () { applyRole(); render(); toast(msg); }, 0); }
   function hbAsk(msg, okText, cb) {
@@ -1559,7 +1559,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var bar = document.querySelector(".hb-drbar"); if (!bar) return;
     var hb = document.createElement("button"); hb.type = "button"; hb.className = "hb-hmb"; hb.setAttribute("data-hb-hmb", ""); hb.setAttribute("aria-label", "منو"); hb.textContent = "☰"; bar.insertBefore(hb, bar.firstChild);
     try { var lg = document.querySelector(".hb-staffhdr .brandcol .logo"), tt = bar.querySelector(".hb-ttl"); if (lg && tt && !tt.querySelector(".hb-ttlogo")) { var c2 = lg.cloneNode(true); c2.setAttribute("class", "logo hb-ttlogo"); tt.insertBefore(c2, tt.firstChild); } } catch (e5) {}
-    var MG = [["🩺", "مراجعین", ["today", "pt", "appt", "refs", "msgs"]], ["💰", "صندوق", ["cash", "rep"]], ["🏥", "بخش‌ها", "depts"], ["💊", "داروخانه", ["pharm", "buy"]], ["📦", "انبار", ["store", "equip", "buyc"]], ["📒", "شناسنامه‌ها", ["list", "req", "code", "new", "adopt"]], ["💰", "مالی", ["svc"]]];
+    var MG = [["🩺", "مراجعین", ["today", "pt", "appt", "refs", "msgs"]], ["💰", "صندوق", ["cash", "rep"]], ["🏥", "بخش‌ها", "depts"], ["💊", "داروخانه", ["pharm", "buy"]], ["📦", "انبار", ["store", "equip", "buyc"]], ["📒", "شناسنامه‌ها", ["list", "req", "code", "new", "adopt"]], ["💰", "مالی", ["svc"]], ["🗓", "شیفت‌ها", ["shift"]]];
     var MS = [];
     function fitM() { var m = document.querySelector("[data-hb-mnu]"), vv = window.visualViewport; if (!m || !vv) return; m.style.right = "auto"; m.style.bottom = "auto"; m.style.left = vv.offsetLeft + "px"; m.style.top = vv.offsetTop + "px"; m.style.width = vv.width + "px"; m.style.height = vv.height + "px"; }
     if (window.visualViewport) { window.visualViewport.addEventListener("resize", fitM); window.visualViewport.addEventListener("scroll", fitM); }
@@ -1779,7 +1779,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
           var openG = !!curK; items += hdr(String(gi), g[0] + " " + g[1], openG) + '<div class="hb-msub" data-hb-msub="' + gi + '"' + (openG ? "" : " hidden") + ">" + sub + "</div>"; return;
         }
         var av = g[2].filter(okv); if (g[1] === "مراجعین") { var recep = can("today") || can("appts"); av = av.filter(function (k) { return k === "pt" ? (recep || !internal) : k === "refs" ? (!internal && can("patients")) : true; }); } if (!av.length) return;
-        if (av.length === 1 && g[1] === "مالی") { items += leaf(av[0], ""); return; }
+        if (av.length === 1 && (g[1] === "مالی" || g[1] === "شیفت‌ها")) { items += leaf(av[0], ""); return; }
         var open2 = av.indexOf(cur) > -1, sn = 0; if (av.indexOf("pharm") > -1) sn = STK && STK.alerts ? STK.alerts.filter(function (z) { return z.kind === "drug" || z.t === "pending"; }).length : stn; else if (av.indexOf("store") > -1) sn = STK && STK.alerts ? STK.alerts.filter(function (z) { return z.kind === "cons" || z.kind === "equip"; }).length : 0;
         items += hdr(String(gi), g[0] + " " + g[1], open2, sn) + '<div class="hb-msub" data-hb-msub="' + gi + '"' + (open2 ? "" : " hidden") + ">" + av.map(function (k) { return leaf(k, "hb-mis"); }).join("") + "</div>";
       });
@@ -2263,7 +2263,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     }
     if (t.closest("[data-hb-share]")) return isDr() ? openShare() : undefined;
     if (t.closest("[data-hb-drbtn]")) {
-      if (isDr()) { hbAsk(SECP ? "از پنل منشی خارج می‌شوید؟" : "از پنل دکتر خارج می‌شوید؟", "بله، خروج", function () { try { localStorage.removeItem("dm_hb_dr"); localStorage.removeItem("dm_hb_me"); } catch (x) {} purgeDrCache(); tokSet(""); applyRole(); render(); }); return; }
+      if (isDr()) { hbAsk(SECP ? "از پنل منشی خارج می‌شوید؟" : "از پنل دکتر خارج می‌شوید؟", "بله، خروج", function () { try { attOut(); } catch (x0) {} try { localStorage.removeItem("dm_hb_dr"); localStorage.removeItem("dm_hb_me"); } catch (x) {} purgeDrCache(); tokSet(""); applyRole(); render(); }); return; }
       q("[data-hb-drm]").hidden = false; document.documentElement.classList.add("gift-open"); q("[data-hb-drpw]").value = ""; q("[data-hb-drpw]").type = "password"; q("[data-hb-drerr]").hidden = true; q("[data-hb-drpw]").focus(); loadSecNames(); return;
     }
     if (t.closest("[data-hb-dr-close]") || t === q("[data-hb-drm]")) return closeModal("[data-hb-drm]");
@@ -4275,6 +4275,151 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       else if (hide && (acc < -24 || y < 40)) { hd.classList.remove("hb-hide"); document.body.classList.remove("hb-hdrhidden"); acc = 0; }
     }, { passive: true });
   })();
+  // ===== شیفت‌ها و حضور (بدون تغییر اسکریپت: جدول‌های عمومی shifts و att) =====
+  var SH = { plans: {}, exc: [], names: [], ok: false, off: 0, tab: "today", edit: "", ab: "A", draft: null };
+  var SHD = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
+  function shBox() { return q("[data-hb-shiftbox]"); }
+  function shDn(iso) { var a = String(iso).split("-"); return Math.round(Date.UTC(+a[0], +a[1] - 1, +a[2]) / 864e5); }
+  function shIso(dn) { var d = new Date(dn * 864e5), p2 = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getUTCFullYear() + "-" + p2(d.getUTCMonth() + 1) + "-" + p2(d.getUTCDate()); }
+  function shDow(iso) { return (new Date(shDn(iso) * 864e5).getUTCDay() + 1) % 7; }
+  function shSat(iso) { return shDn(iso) - shDow(iso); }
+  function shType(pl, iso) { if (!pl || !pl.rot) return "A"; var an = shSat(pl.an || iso); return ((Math.floor((shSat(iso) - an) / 7) % 2) + 2) % 2 === 0 ? "A" : "B"; }
+  function shEff(name, iso) {
+    var x = null; SH.exc.forEach(function (e) { if (e.n === name && e.d === iso) x = e; });
+    if (x) return { segs: x.t === "off" ? [] : [[x.s || "", x.e || ""]], exc: x };
+    var pl = SH.plans[name]; if (!pl) return { segs: [], exc: null };
+    var d = ((pl.w || {})[shType(pl, iso)] || [])[shDow(iso)] || []; return { segs: d.filter(function (g) { return g && g[0] && g[1]; }), exc: null };
+  }
+  function shTxt(segs) { return segs.map(function (g) { return toolFa(g[0]) + " تا " + toolFa(g[1]); }).join(" و "); }
+  function shNow() { var d = new Date(), p2 = function (n) { return (n < 10 ? "0" : "") + n; }; return p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+  function shLoad(cb) {
+    var go = function () {
+      api({ a: "tblList", t: tokGet(), tbl: "shifts" }).then(function (j) {
+        if (j && j.ok) { SH.plans = {}; SH.exc = []; (j.items || []).forEach(function (it) { var x = it.x || {}; x._id = it.id; if (x.k === "p" && x.n) SH.plans[x.n] = x; else if (x.k === "x" && x.n) SH.exc.push(x); }); SH.ok = true; } else SH.ok = false;
+        cb();
+      });
+    };
+    Promise.all([api({ a: "userNames", kind: "dr" }), api({ a: "userNames", kind: "sec" })]).then(function (r) {
+      var o = {}; r.forEach(function (j) { if (j && j.ok) (j.names || []).forEach(function (n) { o[n] = 1; }); }); SH.names = Object.keys(o);
+      if (can("users")) shTables(go); else go();
+    });
+  }
+  function shTables(cb) {
+    api({ a: "cfgGet", t: tokGet() }).then(function (g) {
+      var tb = (g && g.cfg && g.cfg.tables) || {}, need = false;
+      if (!tb.shifts) { tb.shifts = { read: ["*"], write: [] }; need = true; } if (!tb.att) { tb.att = { read: [], write: ["*"] }; need = true; }
+      if (!need) return cb(); api({ a: "cfgSet", t: tokGet(), key: "tables", val: tb }).then(function () { cb(); });
+    });
+  }
+  function shEnter() { var bx = shBox(); if (!bx) return; SH.edit = ""; bx.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>'; shLoad(shRender); }
+  function shPeople() { var o = {}; SH.names.forEach(function (n) { o[n] = 1; }); Object.keys(SH.plans).forEach(function (n) { o[n] = 1; }); var me0 = meGet() || {}, me = me0.name || me0.roleName; if (me) o[me] = 1;  var arr = Object.keys(o).sort(); if (me && o[me]) arr = [me].concat(arr.filter(function (n) { return n !== me; })); return arr; }
+  function shTodayHtml() {
+    var td = isoNow(), me0 = meGet() || {}, me = me0.name || me0.roleName, h = '<h4 class="hb-tdsec">شیفت امروز · ' + esc(SHD[shDow(td)]) + " " + esc(jLabel(td)) + "</h4>";
+    var rows = shPeople().map(function (n) { var e = shEff(n, td); return { n: n, segs: e.segs, exc: e.exc, on: e.segs.length && e.segs.some(function (g) { return g[0] <= shNow() && shNow() <= g[1]; }) }; });
+    rows.sort(function (a, b) { return (b.on ? 2 : b.segs.length ? 1 : 0) - (a.on ? 2 : a.segs.length ? 1 : 0); });
+    return h + (rows.length ? rows.map(function (r) { return '<div class="hb-shr' + (r.segs.length ? " on" : " off") + (r.n === me ? " me" : "") + '"><b>' + esc(r.n) + (r.n === me ? " (شما)" : "") + "</b><span>" + (r.segs.length ? esc(shTxt(r.segs)) : "امروز شیفت ندارد") + (r.exc ? " · " + (r.exc.t === "off" ? "مرخصی" : "تغییر ویژه") + (r.exc.note ? " (" + esc(r.exc.note) + ")" : "") : "") + "</span>" + (r.on ? "<i>✅ الان در شیفت</i>" : "") + "</div>"; }).join("") : '<p class="hb-qmsg">هنوز شیفتی ثبت نشده است.</p>');
+  }
+  function shWeekHtml() {
+    var td = isoNow(), base = shSat(td) + 7 * SH.off, mgr = can("users"), days = []; for (var i = 0; i < 7; i++) days.push(shIso(base + i));
+    var h = '<div class="hb-shnav"><button type="button" class="btn small ghost" data-hb-shoff="-1">هفتهٔ قبل ▶</button><b>' + esc(jLabel(days[0])) + " تا " + esc(jLabel(days[6])) + '</b><button type="button" class="btn small ghost" data-hb-shoff="1">◀ هفتهٔ بعد</button></div>';
+    h += '<div class="hb-shgw"><table class="hb-shg"><tr><th></th>' + days.map(function (d) { return '<th class="' + (d === td ? "now" : "") + '">' + SHD[shDow(d)] + "<small>" + toolFa(g2j(d)[2]) + "</small></th>"; }).join("") + "</tr>";
+    shPeople().forEach(function (n) {
+      h += "<tr><th class=\"hb-shn\">" + (mgr ? '<button type="button" class="hb-shnm" data-hb-shedit="' + esc(n) + '">' + esc(n) + " ✏️</button>" : esc(n)) + "</th>" + days.map(function (d) {
+        var e = shEff(n, d); return "<td" + (mgr ? ' data-hb-shcell="' + esc(n) + "|" + d + '"' : "") + ' class="' + (e.segs.length ? "on" : "off") + (e.exc ? " exc" : "") + (d === td ? " now" : "") + '">' + (e.segs.length ? esc(shTxt(e.segs)).replace(" و ", "<br>") : (e.exc ? "مرخصی" : "—")) + "</td>";
+      }).join("") + "</tr>";
+    });
+    return h + "</table></div>" + (mgr ? '<p class="hb-mut">برنامهٔ هر نفر: روی نامش بزنید. تغییر یا مرخصی یک روز: روی همان خانه بزنید.</p>' : "");
+  }
+  function shEditHtml(n) {
+    var pl = SH.draft, ab = SH.ab, w = (pl.w[ab] = pl.w[ab] || []);
+    var h = '<h4 class="hb-tdsec">برنامهٔ شیفت «' + esc(n) + '»</h4><label class="hb-invtax"><input type="checkbox" data-hb-shrot' + (pl.rot ? " checked" : "") + '> هفته‌ها چرخشی است (هفتهٔ A و B یکی‌درمیان)</label>';
+    if (pl.rot) h += '<div class="seg hb-shtabs"><button type="button" class="btn small ' + (ab === "A" ? "primary" : "ghost") + '" data-hb-shab="A">هفتهٔ A</button><button type="button" class="btn small ' + (ab === "B" ? "primary" : "ghost") + '" data-hb-shab="B">هفتهٔ B</button></div><p class="hb-mut">هفتهٔ جاری برای این نفر: <label><input type="radio" name="hbshcur" value="A"' + (shType(pl, isoNow()) === "A" ? " checked" : "") + '> A</label> <label><input type="radio" name="hbshcur" value="B"' + (shType(pl, isoNow()) === "B" ? " checked" : "") + "> B</label></p>";
+    h += '<div class="hb-shdw">' + SHD.map(function (dn, i) {
+      var sg = w[i] || [], a = sg[0] || ["", ""], b = sg[1] || ["", ""], on = !!(a[0] && a[1]);
+      return '<div class="hb-shdr"><label><input type="checkbox" data-hb-shon="' + i + '"' + (on ? " checked" : "") + "> " + dn + '</label><span><input type="time" data-hb-shv="' + i + ',0,0" value="' + esc(a[0]) + '"> – <input type="time" data-hb-shv="' + i + ',0,1" value="' + esc(a[1]) + '"></span><span><input type="time" data-hb-shv="' + i + ',1,0" value="' + esc(b[0]) + '"> – <input type="time" data-hb-shv="' + i + ',1,1" value="' + esc(b[1]) + '"></span></div>';
+    }).join("") + '</div><p class="hb-mut">بازهٔ دوم برای روزهایی است که دو نوبت دارند (مثلاً صبح و عصر).</p><p class="hb-err" data-hb-sherr hidden></p><div class="hb-btns hb-center"><button type="button" class="btn primary" data-hb-shsave>ذخیره</button><button type="button" class="btn ghost" data-hb-shcancel>انصراف</button>' + (pl._id ? '<button type="button" class="btn ghost" data-hb-shdel>حذف برنامه</button>' : "") + "</div>";
+    return h;
+  }
+  function shReadDom() {
+    var bx = shBox(); if (!bx || !SH.draft) return; var pl = SH.draft, rt = bx.querySelector("[data-hb-shrot]"); if (rt) pl.rot = rt.checked ? 1 : 0;
+    var w = (pl.w[SH.ab] = []); for (var i = 0; i < 7; i++) { var on = bx.querySelector('[data-hb-shon="' + i + '"]'), seg = []; if (on && on.checked) for (var k = 0; k < 2; k++) { var s1 = bx.querySelector('[data-hb-shv="' + i + "," + k + ',0"]'), e1 = bx.querySelector('[data-hb-shv="' + i + "," + k + ',1"]'); if (s1 && e1 && s1.value && e1.value) seg.push([s1.value, e1.value]); } w[i] = seg; }
+  }
+  function shRender() {
+    var bx = shBox(); if (!bx) return; var mgr = can("users");
+    var tabs = [["today", "امروز"], ["week", "هفته"]].concat(mgr ? [["att", "حضور"]] : []);
+    var h = '<div class="hb-ptform hb-shift"><div class="seg hb-shtabs">' + tabs.map(function (t) { return '<button type="button" class="btn small ' + (SH.tab === t[0] && !SH.edit ? "primary" : "ghost") + '" data-hb-shtab="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>";
+    if (SH.edit) h += shEditHtml(SH.edit);
+    else if (!SH.ok && !mgr) h += '<p class="hb-qmsg">برنامهٔ شیفت هنوز تنظیم نشده است.</p>';
+    else if (SH.tab === "today") h += shTodayHtml(); else if (SH.tab === "week") h += shWeekHtml(); else h += '<div data-hb-shatt><p class="hb-qmsg">در حال بارگذاری…</p></div>';
+    bx.innerHTML = h + "</div>"; if (!SH.edit && SH.tab === "att" && mgr) shAttLoad();
+  }
+  function shMin(t) { var a = String(t || "").split(":"); return (+a[0] || 0) * 60 + (+a[1] || 0); }
+  function shAttLoad() {
+    api({ a: "tblList", t: tokGet(), tbl: "att" }).then(function (j) {
+      var el = q("[data-hb-shatt]"); if (!el) return; if (!j || !j.ok) { el.innerHTML = '<p class="hb-qmsg">هنوز حضوری ثبت نشده است.</p>'; return; }
+      var td = isoNow(), jt = g2j(td), mk = jt[0] * 100 + jt[1], by = {}, tdr = {};
+      (j.items || []).forEach(function (it) { var x = it.x || {}; if (!x.n || !x.d) return; var m = g2j(x.d), key = x.n + "|" + x.d, mins = Math.max(0, shMin(x.o || x.l) - shMin(x.i)); (by[key] = by[key] || { n: x.n, d: x.d, m: m[0] * 100 + m[1], mins: 0, first: "", last: "", out: false }); var r = by[key]; r.mins += mins; if (!r.first || x.i < r.first) r.first = x.i; var end = x.o || x.l || x.i; if (!r.last || end > r.last) { r.last = end; r.out = !!x.o; } });
+      var rows = Object.keys(by).map(function (k) { return by[k]; }), today = rows.filter(function (r) { return r.d === td; }), mon = {};
+      rows.filter(function (r) { return r.m === mk; }).forEach(function (r) { var o = mon[r.n] = mon[r.n] || { n: r.n, days: 0, mins: 0 }; o.days++; o.mins += r.mins; });
+      var hh = function (m) { return toolFa(Math.floor(m / 60)) + ":" + toolFa(("0" + (m % 60)).slice(-2)); };
+      el.innerHTML = '<h4 class="hb-tdsec">حضور امروز</h4>' + (today.length ? today.sort(function (a, b) { return a.first < b.first ? -1 : 1; }).map(function (r) { return '<div class="hb-shr on"><b>' + esc(r.n) + "</b><span>ورود " + toolFa(r.first) + " · " + (r.out ? "خروج " : "آخرین فعالیت ") + toolFa(r.last) + " · " + hh(r.mins) + " ساعت</span></div>"; }).join("") : '<p class="hb-qmsg">امروز کسی وارد نشده است.</p>')
+        + '<h4 class="hb-tdsec">جمع این ماه (' + esc(MON[jt[1] - 1]) + ")</h4>" + (Object.keys(mon).length ? Object.keys(mon).sort().map(function (k) { return '<div class="hb-shr"><b>' + esc(k) + "</b><span>" + toolFa(mon[k].days) + " روز · " + hh(mon[k].mins) + " ساعت</span></div>"; }).join("") : '<p class="hb-qmsg">در این ماه حضوری ثبت نشده است.</p>') + '<p class="hb-mut">ساعت حضور از ورود به پنل تا خروج (یا آخرین فعالیت، اگر «خروج» زده نشود) حساب می‌شود؛ این زمان ماندن در پنل است، نه ساعت دقیق کار.</p>';
+    });
+  }
+  function shExcForm(n, iso) {
+    var e = shEff(n, iso), x = e.exc, m = document.createElement("div"); m.className = "hb-bnm"; m.setAttribute("data-hb-ask", "");
+    m.innerHTML = '<div class="hb-bnbox"><label>' + esc(n) + " · " + esc(SHD[shDow(iso)]) + " " + esc(jLabel(iso)) + '</label><small class="hb-mut">شیفت فعلی: ' + (e.segs.length ? esc(shTxt(e.segs)) : "ندارد") + '</small><div class="hb-shex"><label><input type="radio" name="hbext" value="off"' + (!x || x.t === "off" ? " checked" : "") + '> مرخصی / بدون شیفت</label><label><input type="radio" name="hbext" value="on"' + (x && x.t === "on" ? " checked" : "") + '> ساعت ویژه</label></div><div class="hb-shex2"><input type="time" data-hb-exs value="' + esc(x && x.s || "") + '"> – <input type="time" data-hb-exe value="' + esc(x && x.e || "") + '"></div><input type="text" maxlength="60" data-hb-exn placeholder="توضیح (اختیاری)" value="' + esc(x && x.note || "") + '"><div class="hb-askb hb-askc"><button type="button" class="btn primary" data-hb-exok>ذخیره</button>' + (x ? '<button type="button" class="btn ghost" data-hb-exrm>برگرداندن به برنامهٔ هفتگی</button>' : "") + '<button type="button" class="btn ghost" data-hb-askno>انصراف</button></div></div>';
+    m.addEventListener("click", function (ev) {
+      var t = ev.target; if (!t.closest) return;
+      if (t.closest("[data-hb-askno]") || t === m) { m.remove(); return; }
+      if (t.closest("[data-hb-exrm]")) { m.remove(); api({ a: "tblDel", t: tokGet(), tbl: "shifts", id: x._id }).then(function () { SH.exc = SH.exc.filter(function (z) { return z !== x; }); shRender(); }); return; }
+      if (t.closest("[data-hb-exok]")) {
+        var ty = (m.querySelector("input[name=hbext]:checked") || {}).value || "off", s1 = m.querySelector("[data-hb-exs]").value, e1 = m.querySelector("[data-hb-exe]").value; if (ty === "on" && (!s1 || !e1)) return toast("⚠️ ساعت شروع و پایان را بنویسید.");
+        var row = { k: "x", n: n, d: iso, t: ty, s: ty === "on" ? s1 : "", e: ty === "on" ? e1 : "", note: m.querySelector("[data-hb-exn]").value.trim() };
+        m.remove(); api({ a: "tblSave", t: tokGet(), tbl: "shifts", id: x ? x._id : "", row: row }).then(function (j) { if (!j.ok) return toast("⚠️ " + errMsg(j.err)); row._id = j.item.id; SH.exc = SH.exc.filter(function (z) { return !(z.n === n && z.d === iso); }); SH.exc.push(row); shRender(); });
+      }
+    });
+    document.body.appendChild(m);
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target, b; if (!t.closest || !shBox() || !shBox().contains(t)) return;
+    if ((b = t.closest("[data-hb-shtab]"))) { if (SH.edit) shReadDom(); SH.edit = ""; SH.tab = b.getAttribute("data-hb-shtab"); shRender(); return; }
+    if ((b = t.closest("[data-hb-shoff]"))) { SH.off += +b.getAttribute("data-hb-shoff"); shRender(); return; }
+    if ((b = t.closest("[data-hb-shedit]"))) { var n = b.getAttribute("data-hb-shedit"), pl = SH.plans[n]; SH.draft = pl ? JSON.parse(JSON.stringify(pl)) : { k: "p", n: n, rot: 0, an: "", w: { A: [], B: [] } }; SH.draft.w = SH.draft.w || { A: [], B: [] }; SH.ab = "A"; SH.edit = n; shRender(); return; }
+    if ((b = t.closest("[data-hb-shcell]"))) { var pr = b.getAttribute("data-hb-shcell").split("|"); shExcForm(pr[0], pr[1]); return; }
+    if (t.closest("[data-hb-shcancel]")) { SH.edit = ""; shRender(); return; }
+    if (t.matches && t.matches("[data-hb-shrot]")) { shReadDom(); shRender(); return; }
+    if ((b = t.closest("[data-hb-shab]"))) { shReadDom(); SH.ab = b.getAttribute("data-hb-shab"); shRender(); return; }
+    if (t.closest("[data-hb-shdel]")) { hbAsk("برنامهٔ شیفت «" + SH.edit + "» حذف شود؟", "بله، حذف", function () { api({ a: "tblDel", t: tokGet(), tbl: "shifts", id: SH.draft._id }).then(function () { delete SH.plans[SH.edit]; SH.edit = ""; shRender(); }); }); return; }
+    if (t.closest("[data-hb-shsave]")) {
+      shReadDom(); var pl2 = SH.draft, cur = (shBox().querySelector("input[name=hbshcur]:checked") || {}).value;
+      if (pl2.rot) { var td0 = isoNow(), sat = shSat(td0); pl2.an = shIso((cur || "A") === "A" ? sat : sat - 7); } else pl2.an = "";
+      if (!pl2.rot) pl2.w.B = [];
+      var row2 = { k: "p", n: pl2.n, rot: pl2.rot ? 1 : 0, an: pl2.an, w: pl2.w }; t.disabled = true;
+      api({ a: "tblSave", t: tokGet(), tbl: "shifts", id: pl2._id || "", row: row2 }).then(function (j) { t.disabled = false; if (!j.ok) { var er = shBox().querySelector("[data-hb-sherr]"); er.textContent = errMsg(j.err); er.hidden = false; return; } row2._id = j.item.id; SH.plans[row2.n] = row2; SH.ok = true; SH.edit = ""; toast("✅ برنامهٔ شیفت ذخیره شد"); shRender(); });
+      return;
+    }
+  });
+  // حضور: ورود و خروج از روی کار با پنل
+  var ATT = { tk: "", id: "", row: null, busy: 0, bt: 0, fail: 0, tbl: 0 }, attLast = Date.now();
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, function () { attLast = Date.now(); }, true); });
+  window.addEventListener("scroll", function () { attLast = Date.now(); }, { passive: true });
+  function attStore() { try { localStorage.setItem("dm_hb_att", JSON.stringify({ tk: ATT.tk, id: ATT.id, row: ATT.row })); } catch (e) {} }
+  function attTick() {
+    if (!DRPAGE || !isDr() || !srvOn() || !tokGet()) return; var me = meGet(); if (!me || !(me.name || me.roleName) || ATT.busy) return;
+    if (can("users") && !ATT.tbl) { ATT.tbl = 1; ATT.busy = 1; shTables(function () { ATT.busy = 0; ATT.fail = 0; attTick(); }); return; }
+    var td = isoNow(), tk = cUser(); if (ATT.fail && Date.now() - ATT.fail < 5 * 60000) return;
+    if (!ATT.row || ATT.tk !== tk || ATT.row.d !== td) {
+      var st = null; try { st = JSON.parse(localStorage.getItem("dm_hb_att") || "null"); } catch (e) {}
+      if (st && st.tk === tk && st.id && st.row && st.row.d === td) { ATT.tk = tk; ATT.id = st.id; ATT.row = st.row; return; }
+      ATT.tk = tk; ATT.row = { n: me.name || me.roleName, d: td, i: shNow(), l: shNow(), o: "" }; ATT.id = ""; ATT.busy = 1;
+      api({ a: "tblSave", t: tokGet(), tbl: "att", row: ATT.row }).then(function (j) { ATT.busy = 0; if (j && j.ok) { ATT.id = j.item.id; ATT.fail = 0; attStore(); } else { ATT.row = null; ATT.fail = Date.now(); } }); return;
+    }
+    if (Date.now() - attLast > 10 * 60000 || Date.now() - ATT.bt < 4 * 60000 || !ATT.id) return;
+    ATT.bt = Date.now(); ATT.row.l = shNow(); attStore(); api({ a: "tblSave", t: tokGet(), tbl: "att", id: ATT.id, row: ATT.row });
+  }
+  function attOut() { if (!ATT.id || !ATT.row) return; ATT.row.o = shNow(); api({ a: "tblSave", t: tokGet(), tbl: "att", id: ATT.id, row: ATT.row }); try { localStorage.removeItem("dm_hb_att"); } catch (e) {} ATT = { tk: "", id: "", row: null, busy: 0, bt: 0, fail: 0, tbl: 1 }; }
+  setTimeout(attTick, 4000); setInterval(attTick, 30000);
   // محافظ صفحه: اگر چند دقیقه کاری نشد، آرم و نام کلینیک روی صفحه می‌چرخد؛ با لمس هر جا برمی‌گردد
   (function () {
     if (!DRPAGE) return; var last = Date.now(), ss = null, tm = 0, IDLE = 3 * 60 * 1000;
