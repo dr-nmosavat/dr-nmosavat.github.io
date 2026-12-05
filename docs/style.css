@@ -3441,3 +3441,11 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 .hb-sscri img { width: 68px; height: 68px; } .hb-sscri b { display: block; font-size: 38px; letter-spacing: 4px; color: #1f3b63; } .hb-sscri small { display: block; letter-spacing: 2px; color: #5b7494; direction: ltr; }
 .hb-sscri h3 { margin: 34px 0 8px; font-size: 19px; color: #1f5aa6; } .hb-sscri p { max-width: 520px; margin: 0 auto 6px; font-size: 16px; line-height: 2; color: #2d3d52; }
 .hb-sscre { margin: 60px 0 40vh; font-size: 30px; font-weight: 900; letter-spacing: 6px; color: #1f3b63; }
+/* desktop: narrower staff layout, smaller controls */
+@media (min-width: 1000px) {
+  body.hb-drpage .wrap { max-width: 880px; }
+  html body .hb-tdswtop .btn:not(.hb-fxplus) { min-height: 46px; height: 46px !important; font-size: 15px; }
+  html body .hb-tdswtop button.hb-fxplus { width: 46px !important; height: 46px !important; min-width: 46px !important; max-width: 46px !important; flex-basis: 46px !important; font-size: 24px !important; }
+  .hb-tdsrch input { padding: 8px 12px; font-size: 15px; height: 44px; box-sizing: border-box; } .hb-tdsrch .btn { height: 44px; }
+  .hb-dbb .btn { max-width: 160px; }
+}
