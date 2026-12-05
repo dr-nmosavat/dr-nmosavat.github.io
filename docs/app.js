@@ -1543,6 +1543,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var prods = [["🩺", "Vet Assist", "مدیریت کلینیک و بیمارستان دامپزشکی", 1], ["🧪", "Lab Assist", "مدیریت آزمایشگاه: پذیرش نمونه، نتیجه و چاپ", 0], ["🍽", "Food Assist", "مدیریت رستوران، آشپزخانه و مواد اولیه", 0], ["🏋️", "Gym Assist", "مدیریت باشگاه: اعضا، اشتراک و حضور", 0]];
     m.innerHTML = '<div class="hb-bnbox hb-appinfo"><div class="hb-aih"><img src="favicon.svg" alt=""><span><b>LOTUS</b><small>Technology for your business</small></span></div>'
       + '<p class="hb-aip">Lotus مجموعه‌ای از نرم‌افزارهای تخصصی مدیریت کسب‌وکار است. هر نرم‌افزار برای یک صنف ساخته شده، با زبان و فرایند کار همان صنف، تا کار روزانهٔ شما ساده‌تر، دقیق‌تر و قابل گزارش‌گیری شود.</p>'
+      + '<p class="hb-aiurl"><a href="https://lotusassist.ir" target="_blank" rel="noopener" dir="ltr">lotusassist.ir</a></p>'
       + '<h5 class="hb-aih5">نرم‌افزارهای Lotus</h5><div class="hb-aprods">' + prods.map(function (x) { return '<div class="hb-apr' + (x[3] ? " on" : "") + '"><span class="hb-api">' + x[0] + "</span><div><b>" + x[1] + (x[3] ? '<em>همین برنامه</em>' : "") + "</b><small>" + x[2] + "</small></div></div>"; }).join("") + "</div>"
       + '<h5 class="hb-aih5">چرا Lotus</h5><ul class="hb-afe"><li><b>🎛 شخصی‌سازی کامل</b><span>بخش‌ها، نقش‌ها و دسترسی‌ها، فرم‌ها، تعرفه‌ها، گزارش‌ها و چاپ‌ها مطابق فرایند کار هر مجموعه تنظیم می‌شود.</span></li><li><b>🕒 پشتیبانی شبانه‌روزی</b><span>تیم پشتیبانی Lotus ۲۴ ساعته و در تمام روزهای هفته کنار شماست.</span></li><li><b>🔐 امنیت و ردیابی</b><span>ورود با نام و رمز شخصی، دسترسی بر اساس نقش، و ثبت همهٔ تغییرات مهم.</span></li><li><b>🖥 آنلاین یا روی سرور داخلی</b><span>می‌تواند آنلاین و از هر دستگاه استفاده شود، یا روی سرور محلی خود مجموعه نصب شود و فقط در شبکهٔ داخلی کار کند.</span></li><li><b>☁️ همیشه به‌روز، از هر دستگاه</b><span>روی گوشی، تبلت و رایانه کار می‌کند و تغییرات همان لحظه به‌روز می‌شود.</span></li></ul>'
       + (vv ? '<p class="hb-aif" dir="ltr">' + esc(vv) + "</p>" : "") + '<p class="hb-aif">این نرم‌افزار توسط تیم <bdi dir="ltr">Lotus</bdi> طراحی و ساخته شده است. برای دیدن نسخهٔ نمایشی (دمو) با تیم Lotus در تماس باشید.</p><p class="hb-aif">کلیه حقوق برنامه <bdi dir="ltr">Vet Assist</bdi> برای شرکت <bdi dir="ltr">Lotus</bdi> محفوظ است.</p><div class="hb-askb"><button type="button" class="btn primary" data-hb-askno>بستن</button></div></div>';
@@ -4835,6 +4836,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
           + h("پشتیبانی شبانه‌روزی") + pp("تیم پشتیبانی Lotus ۲۴ ساعته و در همهٔ روزهای هفته در کنار شماست.")
           + h("طراحی و توسعه") + pp("این نرم‌افزار توسط تیم <bdi dir=\"ltr\">Lotus</bdi> طراحی و ساخته شده است.")
           + h("درخواست دمو") + pp("برای دیدن نسخهٔ نمایشی و گفتگو دربارهٔ نیاز مجموعهٔ شما، با تیم Lotus در تماس باشید.")
+          + pp("<bdi dir=\"ltr\">lotusassist.ir</bdi>")
           + '<div class="hb-sscre">Lotus</div></div></div>';
       };
       var si = 0, sStart = Date.now(), scTick = null, card = ss.querySelector(".hb-ssi0");

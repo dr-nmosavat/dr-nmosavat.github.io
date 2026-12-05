@@ -3464,3 +3464,4 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 .hb-mnu .hb-misoon { opacity: .6; } .hb-mnu .hb-misoon small { background: #eef1f6; color: #5b6b80; }
 .hb-mnu .hb-mx { background: #f2f5fa; color: #243b5e; }
 .hb-mnu .hb-mxout { border-color: #d4dae4; color: #8a2f27; background: #fff; }
+.hb-aiurl { text-align: center; margin: 4px 0 10px; } .hb-aiurl a { color: #14284b; font-weight: 800; font-size: 15px; letter-spacing: .4px; text-decoration: none; border-bottom: 1px solid #c9d3e2; }
