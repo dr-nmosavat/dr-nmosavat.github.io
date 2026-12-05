@@ -1394,6 +1394,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function dvSub(v) { return String(v).slice(3).split("__")[1] || ""; }
   var DSUBL = { "": "📅 امروز", a: "👥 همه بیماران", r: "🔁 ارجاعات" };
   function viewOK(v) {
+    if (SECP && v === "refs") return false;
     if (/^dp_/.test(v)) {
       var k = dvKey(v); if (!can("d_" + k)) return false; var ps = myPerms(); if (ps.indexOf("*") > -1) return true;
       var t = "c_t_" + k, a = "c_a_" + k, r = "c_r_" + k, any = ps.indexOf(t) > -1 || ps.indexOf(a) > -1 || ps.indexOf(r) > -1; if (!any) return true;
@@ -1531,7 +1532,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function hdrInit() {
     var bar = document.querySelector(".hb-staffhdr .hb-drbar"); if (!bar || bar.getAttribute("data-hc")) return; bar.setAttribute("data-hc", "1");
     var mid = bar.querySelector(".hb-tmid"), bd = bar.querySelector("[data-hb-drbadge]"), ob = bar.querySelector(".hb-drbtn"), tt = bar.querySelector(".hb-ttl");
-    if (tt && /کارتابل دکتر/.test(tt.firstChild && tt.firstChild.nodeValue || "")) tt.firstChild.nodeValue = "";
+    if (tt && /کارتابل دکتر|میز پذیرش/.test(tt.firstChild && tt.firstChild.nodeValue || "")) tt.firstChild.nodeValue = "";
     var tag = bar.querySelector(".hb-appnm"); if (tag) { tag.innerHTML = '<span class="hb-fl"><span class="hb-ff">LOTUS</span><span class="hb-fb">Vet Assist</span></span>'; tag.setAttribute("data-hb-appnm", ""); tag.setAttribute("role", "button"); tag.setAttribute("tabindex", "0"); }
     var tk = document.createElement("div"); tk.className = "hb-tick"; tk.innerHTML = '<span class="hb-tickin" data-hb-tick></span>'; if (mid) mid.appendChild(tk);
     var rc = document.createElement("div"); rc.className = "hb-rcol"; if (bd) rc.appendChild(bd); if (ob) rc.appendChild(ob); bar.insertBefore(rc, bar.firstChild);
@@ -1545,7 +1546,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   }
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-hb-appnm]")) appInfo(); });
   setInterval(function () { var t = document.querySelector("[data-hb-appnm]"); if (!t || document.hidden) return; t.classList.add("hb-flip"); setTimeout(function () { t.classList.remove("hb-flip"); }, 2300); }, 20000);
-  function hdrTitleFix() { var tt = document.querySelector(".hb-staffhdr .hb-drbar .hb-ttl"); if (!tt) return; [].forEach.call(tt.childNodes, function (n) { if (n.nodeType === 3 && /کارتابل دکتر/.test(n.nodeValue)) n.nodeValue = ""; }); }
+  function hdrTitleFix() { var tt = document.querySelector(".hb-staffhdr .hb-drbar .hb-ttl"); if (!tt) return; [].forEach.call(tt.childNodes, function (n) { if (n.nodeType === 3 && /کارتابل دکتر|میز پذیرش/.test(n.nodeValue)) n.nodeValue = ""; }); }
   function hdrSet(c) { document.body.classList.toggle("hb-hcol", !!c); var b = document.querySelector("[data-hb-hcolbtn]"); if (b) b.textContent = c ? "▾" : "▴"; }
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hb-hcolbtn]"); if (!b) return; HC.man = true; hdrSet(!document.body.classList.contains("hb-hcol")); });
   function applyRole() { try { hdrInit(); } catch (e0) {} greet(); document.documentElement.classList.toggle("hb-dr", isDr()); drLanding(); [].forEach.call(document.querySelectorAll("[data-hb-drbtn]"), function (b) { b.textContent = isDr() ? "خروج" : (SECP ? "ورود" : "ورود دکتر"); }); var bd = q("[data-hb-drbadge]"); if (bd) bd.hidden = !isDr(); if (!editId) { var nw = srvOn() && isDr(); q("[data-hb-pf-title]").textContent = nw ? "صدور شناسنامهٔ جدید" : "شناسنامهٔ پت"; q("[data-hb-save-pet]").textContent = nw ? "صدور شناسنامه" : "ذخیره"; } var nb = q("[data-hb-newbox]"); if (nb) nb.hidden = !(srvOn() && isDr()); var sb = q("[data-hb-searchbox]"); if (sb) sb.hidden = !(srvOn() && isDr()); var vb = q("[data-hb-verifybox]"); if (vb) vb.hidden = !(srvOn() && isDr()); }

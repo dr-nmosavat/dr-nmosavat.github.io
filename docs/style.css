@@ -3405,3 +3405,8 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 .hb-wr1 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .hb-wr1 em { margin-inline-start: auto; font-style: normal; font-weight: 800; color: #1f3b63; } .hb-wr1 span { color: #5b6b80; font-size: 12px; }
 .hb-wr2 { color: #3a4a5e; margin: 4px 0; } .hb-wr3 { color: #5b6b80; font-size: 12px; } .hb-wdate { font-size: 12px; color: #1f5aa6; font-weight: 700; margin-top: 6px; }
 @media print { html.hb-printrep .hb-wdd > summary { font-weight: 800; } html.hb-printrep .hb-wbar, html.hb-printrep .hb-wv, html.hb-printrep [data-hb-wfile] { display: none !important; } }
+@media (max-width: 600px) {
+  html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 26% !important; }
+  html body .hb-staffhdr .hb-drbar.hb-titlebar > .hb-tmid { max-width: 44% !important; }
+  .hb-rcol [data-hb-drbadge] { font-size: 10px !important; }
+}
