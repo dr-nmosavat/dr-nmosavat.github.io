@@ -1887,6 +1887,18 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         var re = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{2714}\u{2716}-\u{27BF}\uFE0F\u200D]/gu, w = document.createTreeWalker(m.querySelector(".hb-mnup"), NodeFilter.SHOW_TEXT, null), n, l = [];
         while ((n = w.nextNode())) l.push(n);
         l.forEach(function (t) { if (t.parentNode && t.parentNode.closest && t.parentNode.closest(".hb-mx")) return; var v = t.nodeValue.replace(re, "").replace(/^\s+/, ""); if (v !== t.nodeValue) t.nodeValue = v; });
+        var IC = { "خانه": "M3 11l9-8 9 8M5 10v10h14V10", "مراجعین": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8", "صندوق": "M2 6h20v12H2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6", "بخش": "M4 21V5l8-2 8 2v16M9 21v-4h6v4M9 9h.01M15 9h.01M9 13h.01M15 13h.01", "داروخانه": "M10.5 20.5l-7-7a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7zM8.5 8.5l7 7", "انبار": "M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8", "شناسنامه": "M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3zM4 17a3 3 0 0 1 3-3h12", "تعرفه": "M3 12V3h9l9 9-9 9zM7.5 7.5h.01", "تنظیمات": "M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4", "پروفایل": "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8" };
+        var tg = m.querySelectorAll(".hb-mhome,[data-hb-musers],[data-hb-mprof],.hb-mg:not(.hb-misoon),.hb-mi[data-hb-mgo]:not(.hb-mis)");
+        Array.prototype.forEach.call(tg, function (b) {
+          if (b.closest(".hb-msub") || b.querySelector(".hb-mic")) return;
+          var lab = b.textContent.replace(/[▾▴]/g, "").trim(), d = null;
+          Object.keys(IC).forEach(function (k) { if (!d && lab.indexOf(k) === 0) d = IC[k]; });
+          if (!d) return;
+          var ic = document.createElement("span"); ic.className = "hb-mic"; ic.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+          var sp = b.querySelector(":scope > span:not(.hb-arw):not(.hb-refn)");
+          if (!sp) { sp = document.createElement("span"); Array.prototype.slice.call(b.childNodes).forEach(function (n) { if (!(n.nodeType === 1 && n.classList.contains("hb-arw"))) sp.appendChild(n); }); b.insertBefore(sp, b.firstChild); }
+          sp.insertBefore(ic, sp.firstChild);
+        });
       } catch (e) {}
     }
     document.addEventListener("click", function (e) {
