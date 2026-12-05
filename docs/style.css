@@ -3410,3 +3410,12 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
   html body .hb-staffhdr .hb-drbar.hb-titlebar > .hb-tmid { max-width: 44% !important; }
   .hb-rcol [data-hb-drbadge] { font-size: 10px !important; }
 }
+/* about Lotus */
+.hb-appinfo { max-height: 86vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.hb-appinfo .hb-aih span { display: flex; flex-direction: column; text-align: center; } .hb-appinfo .hb-aih small { font-size: 11px; letter-spacing: 1.5px; color: #5b7494; direction: ltr; margin-top: 2px; }
+.hb-aip { font-size: 13.5px; line-height: 1.9; color: #3a4a5e; margin: 6px 0; }
+.hb-aih5 { margin: 14px 0 6px; font-size: 14px; color: #1f3b63; border-right: 4px solid #1f5aa6; padding-right: 8px; }
+.hb-aprods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } @media (max-width: 420px) { .hb-aprods { grid-template-columns: 1fr; } }
+.hb-apr { display: flex; gap: 8px; align-items: center; background: #f3f6fb; border: 1px solid #d7e0ec; border-radius: 12px; padding: 8px; } .hb-apr.on { background: linear-gradient(180deg, #2f6fc4, #17407a); border-color: #17407a; color: #fff; } .hb-apr.on small { color: #d6e6fb; }
+.hb-api { font-size: 24px; flex: 0 0 auto; } .hb-apr b { display: block; font-size: 14px; direction: ltr; text-align: right; } .hb-apr b em { font-style: normal; font-size: 10px; background: #35e07a; color: #0d3b21; border-radius: 999px; padding: 1px 7px; margin-inline-start: 6px; direction: rtl; } .hb-apr small { display: block; font-size: 11.5px; color: #5b6b80; line-height: 1.6; }
+.hb-afe { list-style: none; margin: 0; padding: 0; } .hb-afe li { margin: 8px 0; padding: 8px 10px; background: #fff; border: 1px solid #e1e8f1; border-radius: 10px; } .hb-afe b { display: block; font-size: 13.5px; color: #1f3b63; } .hb-afe span { display: block; font-size: 12.5px; line-height: 1.8; color: #4a5a6e; margin-top: 2px; }
