@@ -1879,7 +1879,14 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var m = document.createElement("div"); m.className = "hb-mnu"; m.setAttribute("data-hb-mnu", "");
       m.innerHTML = '<div class="hb-mnuov" data-hb-mclose></div><div class="hb-mnup"><div class="hb-mnuh"><b>منو</b><span class="hb-mnuhr"><button type="button" class="hb-mxout" data-hb-mout>🚪 خروج</button><button type="button" class="hb-mx" data-hb-mclose aria-label="بستن">✕</button></span></div><button type="button" class="hb-mi hb-mhome" data-hb-mhome>🏠 خانه</button><div class="hb-mnus">بخش‌ها</div>' + items
         + '<div class="hb-mnus">حساب</div>' + (canUsers ? '<button type="button" class="hb-mi" data-hb-musers>⚙️ تنظیمات</button>' : "") + '<button type="button" class="hb-mi" data-hb-mprof>👤 پروفایل <span class="hb-arw">▾</span></button><div class="hb-mprof" data-hb-mprofbox hidden><div><span>سمت</span><b>' + esc(me.roleName || (SECP ? "منشی پذیرش" : "دکتر")) + "</b></div><div><span>نام</span><b>" + esc(me.name || (SECP ? (function () { try { return localStorage.getItem("dm_hb_user") || ""; } catch (x) { return ""; } })() || "پذیرش کلینیک" : "دکتر نیلوفر مساوات")) + "</b></div><div><span>کلینیک</span><b>کلینیک دکتر مساوات</b></div><div><span>امروز</span><b>" + esc(wdOf(isoNow()) + " " + jLabel(isoNow())) + "</b></div>" + (ver ? "<div><span>نسخه</span><b dir=\"ltr\">" + esc(ver) + "</b></div>" : "") + '<button type="button" class="btn small ghost" data-hb-mchpw>🔑 تغییر رمز</button><button type="button" class="btn small ghost hb-danger" data-hb-mout>خروج از حساب</button></div></div>';
-      document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen"); fitM();
+      document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen"); menuPlain(m); fitM();
+    }
+    function menuPlain(m) {
+      try {
+        var re = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{2714}\u{2716}-\u{27BF}\uFE0F\u200D]/gu, w = document.createTreeWalker(m.querySelector(".hb-mnup"), NodeFilter.SHOW_TEXT, null), n, l = [];
+        while ((n = w.nextNode())) l.push(n);
+        l.forEach(function (t) { if (t.parentNode && t.parentNode.closest && t.parentNode.closest(".hb-mx")) return; var v = t.nodeValue.replace(re, "").replace(/^\s+/, ""); if (v !== t.nodeValue) t.nodeValue = v; });
+      } catch (e) {}
     }
     document.addEventListener("click", function (e) {
       var t = e.target; if (!t.closest) return;
