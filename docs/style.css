@@ -3495,3 +3495,9 @@ html body.hb-hcol .hb-staffhdr .hb-drbar .hb-hmb, html body.hb-hcol .hb-staffhdr
 .hb-mnu .hb-mout2 { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 42px; margin-top: 8px; border: 1.5px solid #e1c3bf; border-radius: 10px; background: #fff; color: #9a3329; font-size: 14.5px; font-weight: 700; font-family: inherit; cursor: pointer; }
 .hb-mnu .hb-mnuft .hb-mprof { margin: 0 0 8px; }
 .hb-appinfo .hb-aihl { justify-content: center; } .hb-appinfo .hb-aihl img { width: min(78%, 260px); height: auto; }
+/* phone-safe: tiny header logo; one-line user bar with small red logout */
+.hb-fl .hb-ff .hb-lg { height: 32px; }
+.hb-mnu .hb-mufrow { display: flex; align-items: center; gap: 8px; }
+.hb-mnu .hb-mufoot { flex: 1 1 auto; width: auto; min-width: 0; }
+.hb-mnu .hb-mav { width: 34px; height: 34px; font-size: 15px; }
+.hb-mnu .hb-mout2 { width: auto; min-height: 0; height: 32px; margin: 0; padding: 0 14px; border: 0; border-radius: 8px; background: #c0392b; color: #fff; font-size: 13px; }
