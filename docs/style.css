@@ -3484,3 +3484,14 @@ html body.hb-hcol .hb-staffhdr .hb-drbar .hb-hmb, html body.hb-hcol .hb-staffhdr
 .hb-ssi .hb-sslg img { height: 74px; width: auto; display: block; }
 .hb-ssi .hb-sstv { display: block; margin-top: 6px; }
 .hb-sscri .hb-sscl { width: 230px; height: auto; display: block; margin: 0 auto 4px; }
+/* sidebar: scroll area + fixed bottom user bar */
+.hb-mnu .hb-mnup { display: flex; flex-direction: column; padding: 14px 0 0; overflow: hidden; }
+.hb-mnu .hb-mnuh { margin: 0 14px 4px; flex: 0 0 auto; }
+.hb-mnu .hb-mnuscr { flex: 1 1 auto; overflow-y: auto; padding: 4px 14px 12px; -webkit-overflow-scrolling: touch; }
+.hb-mnu .hb-mnuft { flex: 0 0 auto; border-top: 1px solid #e3e8ef; padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px)); background: #fafbfd; }
+.hb-mnu .hb-mufoot { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 4px; border: 0; background: transparent; cursor: pointer; text-align: right; color: #243b5e; font-family: inherit; }
+.hb-mnu .hb-mav { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: #14284b; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; }
+.hb-mnu .hb-mun { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; } .hb-mnu .hb-mun b { font-size: 14.5px; color: #14284b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hb-mnu .hb-mun small { font-size: 12px; color: #6b7a90; }
+.hb-mnu .hb-mout2 { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 42px; margin-top: 8px; border: 1.5px solid #e1c3bf; border-radius: 10px; background: #fff; color: #9a3329; font-size: 14.5px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.hb-mnu .hb-mnuft .hb-mprof { margin: 0 0 8px; }
+.hb-appinfo .hb-aihl { justify-content: center; } .hb-appinfo .hb-aihl img { width: min(78%, 260px); height: auto; }
