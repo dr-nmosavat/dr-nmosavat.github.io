@@ -3515,3 +3515,15 @@ html body .hb-ssi.hb-ssi0 { z-index: 6; }
 /* family scene sits below the logo; flip back uses logo purple */
 .hb-ssfam { padding-top: 250px; }
 .hb-fl .hb-fb, html body .hb-fl .hb-fb { background: linear-gradient(180deg, #8a4de8 0%, #3c1f94 100%) !important; border-color: rgba(255,255,255,.55); box-shadow: 0 4px 10px rgba(60,31,148,.35), inset 0 2px 3px rgba(255,255,255,.4), inset 0 -3px 4px rgba(0,0,0,.25); }
+/* message center */
+.hb-mcsr { margin: 6px 0 8px; } .hb-mcq { width: 100%; box-sizing: border-box; height: 46px; padding: 0 14px; border: 1.5px solid #c5d3e6; border-radius: 12px; font-size: 15px; font-family: inherit; background: #fff; }
+.hb-mcit { display: block; width: 100%; text-align: right; margin: 4px 0; } .hb-mcit.on { border-color: #14284b; background: #eef3fb; }
+.hb-mcit small { display: block; color: #6b7a90; font-size: 12.5px; margin-top: 2px; }
+.hb-mcc2 { margin-top: 10px; border: 1.5px solid #d3deec; border-radius: 14px; padding: 10px; background: #fbfcfe; }
+.hb-mcnm { padding: 4px 4px 8px; border-bottom: 1px solid #e3e8ef; margin-bottom: 8px; } .hb-mcnm b { display: block; font-size: 16px; color: #14284b; } .hb-mcnm small { color: #6b7a90; }
+.hb-mcl { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px solid #d9e2ef; border-radius: 12px; padding: 10px; margin: 6px 0; background: #fff; }
+.hb-mcl.done { opacity: .55; } .hb-mcl1 { flex: 1 1 160px; min-width: 0; } .hb-mcl1 b { color: #14284b; } .hb-mcl1 small { display: block; color: #6b7a90; font-size: 12.5px; margin-top: 2px; }
+.hb-mcl2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .hb-mctel { text-decoration: none; white-space: nowrap; letter-spacing: .3px; } .hb-mcdn { font-size: 13px; color: #44566f; display: inline-flex; align-items: center; gap: 4px; }
+.hb-mcw > div > small.hb-mut, .hb-mcw [data-hb-mcpane] > small.hb-mut { display: block; margin: 4px 0 10px; line-height: 1.8; }
+.hb-mcw .hb-ptsec { display: block; width: 100%; box-sizing: border-box; text-align: right; margin: 14px 0 6px; padding: 6px 10px; background: #eef3fb; color: #14284b; border-radius: 8px; font-size: 14px; }
+.hb-mcw .hb-pth { color: #14284b; }

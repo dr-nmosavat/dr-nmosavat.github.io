@@ -4414,7 +4414,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function msgTabOK() { return srvOn() && (can("msg_send") || can("msg_cfg")); }
   function msgFileLoad(pk) {
     var el = q("[data-hb-msgfile]"); if (!el) return; el.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>';
-    api({ a: "msgFile", t: tokGet(), pkey: pk }).then(function (j) { if (ptCur !== pk) return; msgFileData = j; msgFileRender(); });
+    api({ a: "msgFile", t: tokGet(), pkey: pk }).then(function (j) { if (ptCur !== pk && MCPK !== pk) return; msgFileData = j; msgFileRender(); });
   }
   function msgLast(l) { if (!l) return "هنوز نرفته"; var d = String(l.time).slice(0, 10); return (l.ok ? "✅ " : "❌ ") + (/^\d{4}-\d\d-\d\d$/.test(d) ? jLabel(d) : ""); }
   function msgFileRender() {
@@ -4435,13 +4435,65 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   }
   // --- صفحهٔ «📩 پیام‌ها»: آمادهٔ ارسال امروز + تنظیمات کلی ---
   function msgBox() { return q("[data-hb-msgbox]"); }
-  function msgsEnter() {
-    var bx = msgBox(); if (!bx) return; bx.innerHTML = '<div class="hb-ptform"><p class="hb-qmsg">در حال بارگذاری…</p></div>';
+  function mcPane() { return q("[data-hb-mcpane]"); }
+  function msgDueEnter() {
+    var bx = mcPane(); if (!bx) return; bx.innerHTML = '<div class="hb-ptform"><p class="hb-qmsg">در حال بارگذاری…</p></div>';
     api({ a: "msgDueList", t: tokGet() }).then(function (j) {
-      bx = msgBox(); if (!bx) return; if (!j.ok) { bx.innerHTML = '<div class="hb-ptform"><p class="hb-qmsg">' + esc(j.err === "auth" ? "دسترسی ندارید." : "برای پیام‌ها اسکریپت v45 لازم است.") + "</p></div>"; return; }
+      bx = mcPane(); if (!bx) return; if (!j.ok) { bx.innerHTML = '<div class="hb-ptform"><p class="hb-qmsg">' + esc(j.err === "auth" ? "دسترسی ندارید." : "برای پیام‌ها اسکریپت v45 لازم است.") + "</p></div>"; return; }
       msgDue = j.items || []; var by = {}; msgDue.forEach(function (x) { (by[x.typeName] = by[x.typeName] || []).push(x); });
-      bx.innerHTML = '<div class="hb-ptform"><h3 class="hb-pth">📩 پیام‌های آمادهٔ ارسال</h3>' + (can("msg_cfg") ? '<div class="hb-btns hb-center"><button type="button" class="btn small ghost" data-hb-msgcfg>⚙️ تنظیم پیام‌ها (دستی، خودکار، خاموش)</button></div>' : "")
+      bx.innerHTML = '<div class="hb-ptform"><h4 class="hb-ptsec">پیام‌های آمادهٔ ارسال</h4>' + (can("msg_cfg") ? '<div class="hb-btns hb-center"><button type="button" class="btn small ghost" data-hb-msgcfg>⚙️ تنظیم پیام‌ها (دستی، خودکار، خاموش)</button></div>' : "")
         + (msgDue.length ? Object.keys(by).map(function (k) { return '<h4 class="hb-ptsec">' + esc(k) + " (" + toolFa(by[k].length) + ')</h4>' + by[k].map(function (x, i) { return '<div class="hb-msgd" data-hb-msgdi="' + esc(x.type + "|" + x.ref) + '"><div><b>' + esc(x.name) + "</b>" + (x.fno ? " · پروندهٔ " + esc(x.fno) : "") + '<small class="hb-mut"> · ' + esc(jLabel(x.eventDate)) + '</small><div class="hb-msgt">' + esc(x.text) + '</div></div><button type="button" class="btn small primary" data-hb-msgsend="' + esc(x.type + "|" + x.ref) + '">📩 ارسال</button></div>'; }).join(""); }).join("") : '<p class="hb-qmsg">پیامی برای ارسال دستی آماده نیست. 👌</p>') + "</div>";
+    });
+  }
+  // ---- مرکز پیام: جستجو و ارسال / مراجعین احتمالی / آمادهٔ ارسال ----
+  var MCTAB = "find", MCPK = "", MCQ = "", MCT = 0, MCSEQ = 0, MCNM = "";
+  document.addEventListener("input", function (e) { var i = e.target; if (!i || !i.hasAttribute || !i.hasAttribute("data-hb-mcq")) return; MCQ = i.value; MCPK = ""; MCNM = ""; var cd = q("[data-hb-mccard]"); if (cd) cd.innerHTML = ""; clearTimeout(MCT); MCT = setTimeout(mcRun, 350); });
+  var MCCK = "dm_hb_called";
+  function mcCalled() { try { var m = JSON.parse(localStorage.getItem(MCCK) || "{}") || {}, t = isoNow(); Object.keys(m).forEach(function (k) { if (m[k] !== t) delete m[k]; }); return m; } catch (e) { return {}; } }
+  function mcCallMark(k, on) { var m = mcCalled(); if (on) m[k] = isoNow(); else delete m[k]; try { localStorage.setItem(MCCK, JSON.stringify(m)); } catch (e) {} }
+  function msgsEnter() {
+    var bx = msgBox(); if (!bx) return;
+    var tabs = [["find", "🔎 جستجو و ارسال"], ["likely", "📞 مراجعین احتمالی"], ["due", "📩 آمادهٔ ارسال"]];
+    bx.innerHTML = '<div class="hb-ptform hb-mcw"><h3 class="hb-pth hb-ctr">مرکز پیام</h3><div class="hb-ftabs three">' + tabs.map(function (t) { return '<button type="button" class="btn ' + (MCTAB === t[0] ? "primary" : "ghost") + '" data-hb-mctab="' + t[0] + '">' + t[1] + "</button>"; }).join("") + '</div><div data-hb-mcpane></div></div>';
+    if (MCTAB === "due") msgDueEnter(); else if (MCTAB === "likely") mcLikely(); else mcFind();
+  }
+  function mcFind() {
+    var pn = mcPane(); if (!pn) return;
+    pn.innerHTML = '<div class="hb-mcsr"><input type="search" class="hb-mcq" data-hb-mcq placeholder="🔎 جستجو: نام بیمار، سرپرست یا تلفن" value="' + esc(MCQ) + '" autocomplete="off"></div><div data-hb-mcres></div><div data-hb-mccard></div>';
+    if (MCPK) mcCard(MCPK); else if (MCQ) mcRun();
+  }
+  function mcRun() {
+    var rs = q("[data-hb-mcres]"); if (!rs) return; var qq = MCQ.trim(), seq = ++MCSEQ;
+    if (qq.length < 2) { rs.innerHTML = '<p class="hb-qmsg">حداقل دو حرف یا سه رقم بنویسید.</p>'; return; }
+    rs.innerHTML = '<p class="hb-qmsg">در حال جستجو…</p>';
+    api({ a: "lookup", t: tokGet(), q: /^[\d\s+-]+$/.test(qq) ? phN(qq) : qq }).then(function (j) {
+      if (seq !== MCSEQ || !(rs = q("[data-hb-mcres]"))) return;
+      var it = ((j && j.ok && j.items) || []).filter(function (x) { return x.pkey; });
+      rs.innerHTML = it.length ? it.slice(0, 12).map(function (x) { return '<button type="button" class="hb-usr hb-mcit' + (MCPK === x.pkey ? " on" : "") + '" data-hb-mcpick="' + esc(x.pkey) + '"><span><b>' + esc(x.name || "—") + "</b>" + (x.owner ? " · " + esc(x.owner) : "") + "<small>" + (x.phone ? esc(x.phone) : "بدون تلفن") + (x.last ? " · آخرین مراجعه " + esc(fd(x.last)) : "") + "</small></span></button>"; }).join("") : '<p class="hb-qmsg">موردی پیدا نشد.</p>';
+    });
+  }
+  function mcCard(pk) {
+    MCPK = pk; var cd = q("[data-hb-mccard]"); if (!cd) return;
+    cd.innerHTML = '<div class="hb-mcc2"><div class="hb-mcnm" data-hb-mcnm></div><div data-hb-msgfile></div></div>';
+    var sel = q('[data-hb-mcpick="' + pk + '"]'); if (sel) MCNM = "<b>" + esc((sel.querySelector("b") || {}).textContent || "") + "</b><small>" + esc((sel.querySelector("small") || {}).textContent || "") + "</small>";
+    var nmE = q("[data-hb-mcnm]"); if (nmE) nmE.innerHTML = MCNM;
+    [].forEach.call(document.querySelectorAll("[data-hb-mcpick]"), function (e) { e.classList.toggle("on", e.getAttribute("data-hb-mcpick") === pk); });
+    msgFileLoad(pk); cd.scrollIntoView({ block: "nearest" });
+  }
+  function mcLikely() {
+    var pn = mcPane(); if (!pn) return; pn.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>';
+    var wantRep = can("rep_dr");
+    Promise.all([api({ a: "apList", t: tokGet() }), wantRep ? api({ a: "repList", t: tokGet() }) : Promise.resolve(null)]).then(function (r) {
+      if (!(pn = mcPane())) return; var aj = r[0] || {}, rj = r[1];
+      if (!aj.ok) { pn.innerHTML = '<p class="hb-qmsg">' + esc(aj.err === "auth" ? "دسترسی ندارید." : "بارگذاری نشد. دوباره امتحان کنید.") + "</p>"; return; }
+      var td = aj.today || isoNow(), tm = addDays(td, 1), t2 = addDays(td, 2), ago = addDays(td, -7), called = mcCalled(), rows = [], seen = {};
+      (aj.items || []).forEach(function (x) { if ((x.status || "booked") !== "booked" || x.date < td || x.date > tm) return; rows.push({ id: "a" + x.id, when: x.date, kind: "نوبت", name: x.name, owner: x.owner, phone: x.phone, what: (x.time ? "ساعت " + x.time : "") + (x.reason ? (x.time ? " · " : "") + x.reason : "") }); });
+      var repOk = !!(rj && rj.ok);
+      if (repOk) (rj.items || []).forEach(function (x) { if (!x.date || x.date < ago || x.date > t2) return; rows.push({ id: "r" + x.id, when: x.date, kind: "واکسن / تکرار", name: x.name, owner: x.owner, phone: x.phone, what: x.service || "" }); });
+      function grp(title, f) { var l = rows.filter(f); if (!l.length) return ""; return '<h4 class="hb-ptsec">' + title + " (" + toolFa(l.length) + ")</h4>" + l.map(function (x) { var ph = String(x.phone || "").replace(/[^\d+]/g, ""), dn = !!called[x.id]; return '<div class="hb-mcl' + (dn ? " done" : "") + '"><div class="hb-mcl1"><b>' + esc(x.name || "—") + "</b>" + (x.owner ? " · " + esc(x.owner) : "") + "<small>" + esc(x.kind) + (x.what ? " · " + esc(x.what) : "") + (x.when !== td && x.when !== tm ? " · " + esc(jLabel(x.when)) : "") + '</small></div><div class="hb-mcl2">' + (ph ? '<a class="btn small primary hb-mctel" href="tel:' + esc(ph) + '" dir="ltr">📞 ' + esc(x.phone) + "</a>" : '<span class="hb-mut">بدون تلفن</span>') + '<label class="hb-mcdn"><input type="checkbox" data-hb-mcdone="' + esc(x.id) + '"' + (dn ? " checked" : "") + "> تماس گرفتم</label></div></div>"; }).join(""); }
+      rows.sort(function (x, y) { return (x.when + x.name) < (y.when + y.name) ? -1 : 1; });
+      var html = grp("🔔 فردا (" + esc(jLabel(tm)) + ")", function (x) { return x.when === tm; }) + grp("📅 امروز", function (x) { return x.when === td; }) + grp("⏭ پس‌فردا", function (x) { return x.when === t2; }) + grp("⏪ عقب‌افتاده (تا ۷ روز)", function (x) { return x.when < td; });
+      pn.innerHTML = '<small class="hb-mut">نوبت‌های امروز و فردا' + (repOk ? "، و واکسن/تکرارهای امروز تا پس‌فردا و عقب‌افتادهٔ هفتهٔ گذشته" : " (لیست واکسن/تکرار فقط برای کسی که «گزارش پزشک» دارد دیده می‌شود)") + ". روی شماره بزنید تا تماس بگیرید؛ بعد «تماس گرفتم» را تیک بزنید (فقط روی همین دستگاه و برای همین امروز می‌ماند).</small>" + (html || '<p class="hb-qmsg">موردی برای یادآوری نیست. 👌</p>');
     });
   }
   // --- تنظیمات کلی پیام‌ها (مدیر و دکتر ارشد) ---
@@ -4492,6 +4544,9 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     if ((b = t.closest("[data-hb-msgnow]"))) { var pn = b.getAttribute("data-hb-msgnow").split("|"); b.disabled = true; msgSendNow(pn[0], pn[1], function () { msgFileLoad(msgFileData.pkey); }); return; }
     if (t.closest("[data-hb-msgfree]")) { var tx = q("[data-hb-msgftx]"), txt = tx ? tx.value.trim() : ""; if (txt.length < 3) return toast("⚠️ متن پیام را بنویسید."); hbAsk("این پیام برای صاحب پت فرستاده شود؟\n«" + txt.slice(0, 80) + "»", "ارسال", function () { api({ a: "msgFree", t: tokGet(), pkey: msgFileData.pkey, text: txt }).then(function (j) { toast(j.ok ? "📩 پیام فرستاده شد." : "⚠️ " + msgErr(j)); if (j.ok && tx) tx.value = ""; }); }); return; }
     // صفحهٔ پیام‌ها
+    if ((b = t.closest("[data-hb-mctab]"))) { MCTAB = b.getAttribute("data-hb-mctab"); msgsEnter(); return; }
+    if ((b = t.closest("[data-hb-mcpick]"))) { mcCard(b.getAttribute("data-hb-mcpick")); return; }
+    if ((b = t.closest("[data-hb-mcdone]"))) { mcCallMark(b.getAttribute("data-hb-mcdone"), b.checked); var rw = b.closest(".hb-mcl"); if (rw) rw.classList.toggle("done", b.checked); return; }
     if ((b = t.closest("[data-hb-msgsend]"))) { var ps = b.getAttribute("data-hb-msgsend").split("|"); b.disabled = true; msgSendNow(ps[0], ps[1], function (j) { if (j.ok) { var row = b.closest(".hb-msgd"); if (row) row.remove(); } else b.disabled = false; }); return; }
     if (t.closest("[data-hb-msgcfg]")) { msgCfgOpen(); return; }
     // تنظیمات کلی
