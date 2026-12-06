@@ -3501,3 +3501,14 @@ html body.hb-hcol .hb-staffhdr .hb-drbar .hb-hmb, html body.hb-hcol .hb-staffhdr
 .hb-mnu .hb-mufoot { flex: 1 1 auto; width: auto; min-width: 0; }
 .hb-mnu .hb-mav { width: 34px; height: 34px; font-size: 15px; }
 .hb-mnu .hb-mout2 { width: auto; min-height: 0; height: 32px; margin: 0; padding: 0 14px; border: 0; border-radius: 8px; background: #c0392b; color: #fff; font-size: 13px; }
+/* screensaver: large bare logo that flips to "Vet Assist" */
+html body .hb-ssi.hb-ssi0 { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; top: 7% !important; }
+.hb-ssfl { display: grid; width: min(74vw, 320px); -webkit-transform-style: preserve-3d; transform-style: preserve-3d; -webkit-animation: ssLogoFlip 16s ease-in-out infinite; animation: ssLogoFlip 16s ease-in-out infinite; }
+.hb-ssff, .hb-ssfb { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.hb-ssff img { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 14px rgba(70,40,140,.22)); margin: 0 !important; }
+.hb-ssfb { -webkit-transform: rotateY(180deg); transform: rotateY(180deg); direction: ltr; }
+.hb-ssfb b { font-size: 46px; font-weight: 900; letter-spacing: 3px; line-height: 1.2; background: linear-gradient(90deg, #1b2a5c, #6d35d8); -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; text-shadow: none !important; }
+.hb-ssfb small { font-size: 14px; letter-spacing: 5px; color: #5d6b8a !important; text-shadow: none !important; margin-top: 4px; text-transform: uppercase; }
+@-webkit-keyframes ssLogoFlip { 0%, 40% { -webkit-transform: rotateY(0); transform: rotateY(0); } 48%, 88% { -webkit-transform: rotateY(180deg); transform: rotateY(180deg); } 96%, 100% { -webkit-transform: rotateY(360deg); transform: rotateY(360deg); } }
+@keyframes ssLogoFlip { 0%, 40% { transform: rotateY(0); } 48%, 88% { transform: rotateY(180deg); } 96%, 100% { transform: rotateY(360deg); } }
+html body .hb-ssi.hb-ssi0 { z-index: 6; }
