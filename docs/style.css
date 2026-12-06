@@ -3476,3 +3476,11 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 .hb-mnu .hb-msub, .hb-mnu .hb-msub2 { border-right-color: #b9cde8; }
 /* collapsed header keeps the menu button */
 html body.hb-hcol .hb-staffhdr .hb-drbar .hb-hmb, html body.hb-hcol .hb-staffhdr .hb-drbar.hb-titlebar > .hb-hmb { display: inline-flex !important; position: absolute !important; right: 16px !important; left: auto !important; top: 22px !important; bottom: auto !important; transform: translateY(-50%) !important; width: 28px; height: 28px; min-height: 0; font-size: 16px; border-radius: 9px; border-width: 1.2px; z-index: 8; }
+/* Lotus Assist logo */
+.hb-fl .hb-ff { padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; text-shadow: none !important; display: flex; align-items: center; justify-content: center; }
+.hb-fl .hb-ff .hb-lg { height: 40px; width: auto; display: block; filter: drop-shadow(0 1px 2px rgba(31,59,99,.25)); }
+.hb-fl .hb-fb { align-self: center; }
+.hb-ssi .hb-sslg { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.94); border-radius: 22px; padding: 10px 22px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.hb-ssi .hb-sslg img { height: 74px; width: auto; display: block; }
+.hb-ssi .hb-sstv { display: block; margin-top: 6px; }
+.hb-sscri .hb-sscl { width: 230px; height: auto; display: block; margin: 0 auto 4px; }
