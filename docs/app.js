@@ -4855,7 +4855,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var si = 0, sStart = Date.now(), scTick = null, card = ss.querySelector(".hb-ssi0");
       var sceneGo = function (i) {
         [].slice.call(ss.children).forEach(function (c) { if (!c.classList.contains("hb-ssfh") && !c.classList.contains("hb-ssi")) c.remove(); });
-        si = i % 5; sStart = Date.now(); scTick = null; card.style.display = (si === 1 || si === 4) ? "none" : "";
+        si = i % 5; sStart = Date.now(); scTick = null; card.style.display = si === 4 ? "none" : "";
         if (si === 0) { scTick = petsInit(); }
         else if (si === 1) { ss.insertAdjacentHTML("beforeend", FAMILY()); }
         else if (si === 2) { ss.insertAdjacentHTML("beforeend", '<div class="hb-ssslg hb-scn"><span data-hb-slg></span></div>'); var sl = ss.querySelector("[data-hb-slg]"), li = -1; scTick = function () { var k = Math.floor((Date.now() - sStart) / 6000) % SLG.length; if (k !== li) { li = k; sl.textContent = SLG[k]; sl.className = "hb-slgin"; void sl.offsetWidth; sl.className = "hb-slgin hb-slgrun"; } }; }
