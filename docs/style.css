@@ -3475,4 +3475,4 @@ html body .hb-staffhdr .hb-drbar .hb-rcol { max-width: 30%; } html body .hb-staf
 .hb-mnu .hb-mhome { border-radius: 12px; min-height: 48px; }
 .hb-mnu .hb-msub, .hb-mnu .hb-msub2 { border-right-color: #b9cde8; }
 /* collapsed header keeps the menu button */
-html body.hb-hcol .hb-staffhdr .hb-drbar .hb-hmb, html body.hb-hcol .hb-staffhdr .hb-drbar.hb-titlebar > .hb-hmb { display: inline-flex !important; position: absolute !important; left: 12px !important; right: auto !important; top: 50% !important; bottom: auto !important; transform: translateY(-50%) !important; width: 36px; height: 36px; min-height: 0; font-size: 20px; z-index: 8; }
+html body.hb-hcol .hb-staffhdr .hb-drbar .hb-hmb, html body.hb-hcol .hb-staffhdr .hb-drbar.hb-titlebar > .hb-hmb { display: inline-flex !important; position: absolute !important; right: 16px !important; left: auto !important; top: 22px !important; bottom: auto !important; transform: translateY(-50%) !important; width: 28px; height: 28px; min-height: 0; font-size: 16px; border-radius: 9px; border-width: 1.2px; z-index: 8; }
