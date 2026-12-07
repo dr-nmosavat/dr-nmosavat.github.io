@@ -4224,7 +4224,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   }
   // ---- فروش دارو (بدون نسخه، آزاد یا به پرونده) و گزارش فروش ----
   var SALE = { mode: "walk", pk: "", name: "", owner: "", phone: "", pick: [], pays: "نقد" }, SALEQ = 0;
-  function saleLine() { return '<div class="hb-byl hb-sl"><div class="hb-bylr"><select data-sl="item"><option value="">— دارو را انتخاب کنید —</option>' + SALE.pick.map(function (i) { return '<option value="' + esc(i.id) + '" data-p="' + (Number(i.sell) || 0) + '" data-st="' + i.stock + '">' + esc(i.name) + " · " + toolFa(i.stock) + " " + esc(i.unit || "") + "</option>"; }).join("") + '</select><button type="button" class="hb-qb" data-hb-sldel aria-label="حذف">✕</button></div><div class="hb-bylg"><label>تعداد<input type="text" inputmode="decimal" dir="ltr" data-sl="qty" value="1"></label><label>قیمت واحد<input type="text" inputmode="numeric" dir="ltr" data-sl="price" placeholder="۰"></label><div class="hb-bylt"><span>جمع</span><b data-sl-sum>۰</b></div></div></div>'; }
+  function saleLine() { return rowHtml("sl", SALE.pick.map(function (i) { return '<option value="' + esc(i.id) + '" data-p="' + (Number(i.sell) || 0) + '" data-st="' + i.stock + '">' + esc(i.name) + " · " + toolFa(i.stock) + " " + esc(i.unit || "") + "</option>"; }).join("")); }
   function saleEnter() {
     var bx = stkBox(); if (!bx) return; stkMsg('<p class="hb-qmsg">در حال بارگذاری…</p>');
     api({ a: "drugPick", t: tokGet() }).then(function (j) { if (!j.ok) { stkMsg('<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"); return; } SALE.pick = j.items || []; saleRender(); });
@@ -4339,11 +4339,11 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     });
   }
   function itemNeedExp(it) { if (!it) return false; if (it.x && it.x.needExp !== undefined && it.x.needExp !== null) return !!it.x.needExp; return it.kind === "drug"; }
-  function buyLine() {
-    return '<div class="hb-byl"><div class="hb-bylr"><select data-bl="item" aria-label="کالا"><option value="">— کالا را انتخاب کنید —</option>' + stkOpts(buyKind) + '</select><button type="button" class="hb-qb" data-hb-bldel aria-label="حذف">✕</button></div>'
-      + '<div class="hb-bylg"><label>تعداد<input type="text" inputmode="decimal" dir="ltr" data-bl="qty" placeholder="۰"></label><label>قیمت خرید واحد<input type="text" inputmode="numeric" dir="ltr" data-bl="cost" placeholder="۰"></label><div class="hb-bylt"><span>جمع ردیف</span><b data-bl-sum>۰</b></div></div>'
-      + '<div class="hb-byx" data-bl-x hidden><label>تاریخ انقضا' + expSel("") + '</label><label>سری (لات)<input type="text" dir="ltr" maxlength="30" data-bl="lot" placeholder="اختیاری"></label></div></div>';
+  function rowHtml(k, opts, extra) {
+    return '<div class="hb-byl' + (k === "sl" ? " hb-sl" : "") + '"><div class="hb-byt1"><span class="hb-bn"></span><label class="hb-bc hb-bsel">کالا<select data-' + (k === "sl" ? "sl" : "bl") + '="item"' + (k === "sl" ? "" : ' aria-label="کالا"') + '><option value="">— انتخاب کنید —</option>' + opts + '</select></label><button type="button" class="hb-qb" data-hb-' + (k === "sl" ? "sldel" : "bldel") + '" aria-label="حذف">✕</button></div>'
+      + '<div class="hb-byt2"><label class="hb-bc">تعداد<input type="text" inputmode="decimal" dir="ltr" data-' + (k === "sl" ? "sl" : "bl") + '="qty" ' + (k === "sl" ? 'value="1"' : 'placeholder="۰"') + '></label><label class="hb-bc">' + (k === "sl" ? "قیمت واحد" : "قیمت خرید واحد") + '<input type="text" inputmode="numeric" dir="ltr" data-' + (k === "sl" ? "sl" : "bl") + '="' + (k === "sl" ? "price" : "cost") + '" placeholder="۰"></label><label class="hb-bc">جمع ردیف<div class="hb-bbox"><b data-' + (k === "sl" ? "sl-sum" : "bl-sum") + '>۰</b></div></label></div>' + (extra || "") + "</div>";
   }
+  function buyLine() { return rowHtml("bl", stkOpts(buyKind), '<div class="hb-byx" data-bl-x hidden><label>تاریخ انقضا' + expSel("") + '</label><label>سری (لات)<input type="text" dir="ltr" maxlength="30" data-bl="lot" placeholder="اختیاری"></label></div>'); }
   function buyForm() {
     if (!STK.items.some(function (i) { return i.kind === buyKind && i.active; })) { stkMsg('<button type="button" class="btn small ghost hb-ptbk" data-hb-stback>→ برگشت</button><p class="hb-qmsg">اول باید کالاها در ' + (buyKind === "cons" ? "انبار" : "داروخانه") + ' تعریف شوند' + (STK.can.mgr ? " (＋ کالای جدید)." : "؛ از انباردار بخواهید.") + "</p>"); return; }
     stkMsg('<button type="button" class="btn small ghost hb-ptbk" data-hb-stback>→ برگشت</button><div class="hb-usf hb-stf" data-hb-buyform><h4 class="hb-pth2">🧾 فاکتور خرید ورودی · ' + (buyKind === "cons" ? "انبار" : "دارو") + '</h4>'
@@ -5022,7 +5022,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       if (ss || !tokGet()) return;
       ss = document.createElement("div"); ss.className = "hb-ss"; document.body.appendChild(ss); document.body.classList.add("hb-sson");
       var hs = "", PC = ["#2f9e8f", "#e0709a", "#e9a23b", "#5b7fd6", "#8a63c9", "#3fae5c", "#ef6a7e"], PAW = function (c) { return '<svg viewBox="0 0 64 64" width="100%" height="100%"><g fill="' + c + '"><ellipse cx="32" cy="42" rx="15" ry="12"/><ellipse cx="12" cy="27" rx="6.5" ry="9"/><ellipse cx="25" cy="15" rx="6.5" ry="9"/><ellipse cx="39" cy="15" rx="6.5" ry="9"/><ellipse cx="52" cy="27" rx="6.5" ry="9"/></g></svg>'; }; var GC = 5, GR = 6; for (var hi = 0; hi < GC * GR; hi++) { var gx = hi % GC, gy = Math.floor(hi / GC), px = (gx + 0.15 + Math.random() * 0.7) / GC * 100, py = (gy + 0.15 + Math.random() * 0.7) / GR * 100, sz = hi % 8 === 0 ? 20 + Math.random() * 10 : 26 + Math.random() * 22, dur = (3 + Math.random() * 5).toFixed(1), dl = (Math.random() * 8).toFixed(1); hs += '<span class="hb-ssfh' + (hi % 8 === 0 ? "" : " hb-ssfp") + '" style="left:' + px.toFixed(1) + "%;top:" + py.toFixed(1) + "%;font-size:" + sz.toFixed(0) + "px;width:" + sz.toFixed(0) + "px;height:" + sz.toFixed(0) + "px;-webkit-animation-duration:" + dur + "s;animation-duration:" + dur + "s;-webkit-animation-delay:-" + dl + "s;animation-delay:-" + dl + 's">' + (hi % 8 === 0 ? "❤" : '<i style="display:block;width:100%;height:100%;-webkit-transform:rotate(' + Math.round(Math.random() * 70 - 35) + "deg);transform:rotate(" + Math.round(Math.random() * 70 - 35) + 'deg)">' + PAW(PC[hi % PC.length]) + "</i>") + "</span>"; }
-      ss.innerHTML = hs + '<div class="hb-ssi hb-ssi0"><div class="hb-ssfl"><div class="hb-ssff"><img src="lotus-logo-full.png" alt="Lotus Assist"></div><div class="hb-ssfb"><b>Vet Assist</b><small>Lotus Assist</small></div></div></div>';
+      ss.innerHTML = hs + '<div class="hb-ssi hb-ssi0"><div class="hb-ssfl"><div class="hb-ssff"><img src="lotus-logo-full.png" alt="Lotus Assist"></div><div class="hb-ssfb"><img class="hb-ssfi" src="lotus-icon.png" alt=""><b>Vet Assist</b></div></div></div>';
       var petsInit = function () {
         ss.insertAdjacentHTML("beforeend", '<div class="hb-ssrun hb-sscat">' + CAT() + '</div><div class="hb-ssfr" data-hb-ssfr hidden></div><div class="hb-ssrun hb-ssdog">' + DOG() + '</div><div class="hb-ssheart" data-hb-hh>♥</div>');
       var cat = ss.querySelector(".hb-sscat"), dog = ss.querySelector(".hb-ssdog"), hh = ss.querySelector("[data-hb-hh]"), t = 0, dir = 1, cx = -200, lane = 0.62, vx = 6;
@@ -5058,7 +5058,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var SLG = ["شخصی‌سازی برای کسب‌وکار شما", "پشتیبانی شبانه‌روزی Lotus", "همه‌چیز در یک جا", "همیشه به‌روز، از هر دستگاه", "آنلاین، یا نصب روی سرور داخلی خودتان", "طراحی‌شده توسط تیم Lotus"];
       var CREDITS = function () {
         var h = function (t) { return '<h3>' + t + "</h3>"; }, pp = function (t) { return "<p>" + t + "</p>"; };
-        return '<div class="hb-sscr hb-scn"><div class="hb-sscri"><img class="hb-sscl" src="lotus-logo-full.png" alt="Lotus Assist">'
+        return '<div class="hb-sscr hb-scn"><div class="hb-sscfix"><img class="hb-sscl" src="lotus-logo-full.png" alt="Lotus Assist"></div><div class="hb-sscroll"><div class="hb-sscri">'
           + h("درباره Lotus") + pp("Lotus مجموعه‌ای از نرم‌افزارهای تخصصی مدیریت کسب‌وکار است؛ هر نرم‌افزار برای یک صنف، با زبان و فرایند کار همان صنف.")
           + h("نرم‌افزارها") + pp("<bdi dir=\"ltr\">Vet Assist</bdi> · مدیریت کلینیک و بیمارستان دامپزشکی") + pp("<bdi dir=\"ltr\">Lab Assist</bdi> · مدیریت آزمایشگاه") + pp("<bdi dir=\"ltr\">Food Assist</bdi> · مدیریت رستوران و آشپزخانه") + pp("<bdi dir=\"ltr\">Gym Assist</bdi> · مدیریت باشگاه و اعضا")
           + h("شخصی‌سازی") + pp("بخش‌ها، نقش‌ها و دسترسی‌ها، فرم‌ها، تعرفه‌ها، گزارش‌ها و چاپ‌ها مطابق کار هر مجموعه ساخته می‌شود.")
@@ -5067,7 +5067,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
           + h("طراحی و توسعه") + pp("این نرم‌افزار توسط تیم <bdi dir=\"ltr\">Lotus</bdi> طراحی و ساخته شده است.")
           + h("درخواست دمو") + pp("برای دیدن نسخهٔ نمایشی و گفتگو دربارهٔ نیاز مجموعهٔ شما، با تیم Lotus در تماس باشید.")
           + pp("<bdi dir=\"ltr\">lotusassist.ir</bdi>")
-          + '<div class="hb-sscre">Lotus</div></div></div>';
+          + '<div class="hb-sscre">Lotus</div></div></div></div>';
       };
       var si = 0, sStart = Date.now(), scTick = null, card = ss.querySelector(".hb-ssi0");
       var sceneGo = function (i) {
