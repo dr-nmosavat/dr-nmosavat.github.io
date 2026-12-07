@@ -1651,18 +1651,25 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     function closeM() { var m = document.querySelector("[data-hb-mnu]"); if (m) m.remove(); document.documentElement.classList.remove("hb-mnuopen"); }
     // ---- منوی ثابت کناری در لپ‌تاپ ----
     function sbWide() { try { return DRPAGE && window.matchMedia("(min-width:1000px)").matches; } catch (x) { return false; } }
+    function sbHidden() { try { return localStorage.getItem("dm_hb_sbh") === "1"; } catch (x) { return false; } }
     function closeMenu() { if (document.documentElement.classList.contains("hb-sidebar")) return; closeM(); }
     function sbSync(force) {
-      var h = document.documentElement, want = sbWide() && !!tokGet() && isDr(), has = !!document.querySelector("[data-hb-mnu]");
+      var h = document.documentElement, want = sbWide() && !!tokGet() && isDr() && !sbHidden(), has = !!document.querySelector("[data-hb-mnu]");
       if (!want) { if (h.classList.contains("hb-sidebar")) { h.classList.remove("hb-sidebar"); closeM(); } return; }
       if (has && h.classList.contains("hb-sidebar") && !force) return;
       var sc = document.querySelector(".hb-mnuscr"), top = sc ? sc.scrollTop : 0;
       h.classList.add("hb-sidebar"); openM();
       sc = document.querySelector(".hb-mnuscr"); if (sc) sc.scrollTop = top;
     }
+    function sbMark() {
+      var m = document.querySelector("[data-hb-mnu]"); if (!m) return; var cur = root.getAttribute("data-dview") || "";
+      [].forEach.call(m.querySelectorAll("[data-hb-mgo]"), function (b) { b.classList.toggle("on", b.getAttribute("data-hb-mgo") === cur); });
+      var on = m.querySelector("[data-hb-mgo].on"); if (!on) return; var el = on.closest("[data-hb-msub]");
+      while (el) { el.hidden = false; var id = el.getAttribute("data-hb-msub"), hd = m.querySelector('[data-hb-mg="' + id + '"]'); if (hd) { hd.classList.add("open"); var aw = hd.querySelector(".hb-arw"); if (aw) aw.textContent = "▴"; } el = el.parentElement ? el.parentElement.closest("[data-hb-msub]") : null; }
+    }
     window.__hbSb = sbSync;
     try { var sbMq = window.matchMedia("(min-width:1000px)"); (sbMq.addEventListener ? sbMq.addEventListener("change", function () { sbSync(true); }) : sbMq.addListener(function () { sbSync(true); })); } catch (x) {}
-    try { new MutationObserver(function () { setTimeout(function () { if (document.documentElement.classList.contains("hb-sidebar")) sbSync(true); }, 30); }).observe(root, { attributes: true, attributeFilter: ["data-dview"] }); } catch (x) {}
+    try { new MutationObserver(function () { setTimeout(function () { if (document.documentElement.classList.contains("hb-sidebar")) sbMark(); }, 30); }).observe(root, { attributes: true, attributeFilter: ["data-dview"] }); } catch (x) {}
     setInterval(function () { try { sbSync(); } catch (x) {} }, 3000);
 
     // ---- پنل مدیریت کاربران ----
@@ -1921,7 +1928,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     }
     document.addEventListener("click", function (e) {
       var t = e.target; if (!t.closest) return;
-      if (t.closest("[data-hb-hmb]")) { e.preventDefault(); if (document.querySelector("[data-hb-mnu]")) closeM(); else openM(); return; }
+      if (t.closest("[data-hb-hmb]")) { e.preventDefault(); if (sbWide()) { try { localStorage.setItem("dm_hb_sbh", sbHidden() ? "0" : "1"); } catch (x1) {} sbSync(true); return; } if (document.querySelector("[data-hb-mnu]")) closeM(); else openM(); return; }
       if (!t.closest("[data-hb-mnu]")) return;
       if (t.closest("[data-hb-mclose]")) { closeMenu(); return; }
       var gb = t.closest("[data-hb-mg]"); if (gb) { var id = gb.getAttribute("data-hb-mg"), sub = document.querySelector('[data-hb-msub="' + id + '"]'), was = sub && !sub.hidden, pp = id.split("."), anc = [], keep = function (x) { var i2 = x.getAttribute("data-hb-msub") || x.getAttribute("data-hb-mg"); return anc.indexOf(i2) > -1; }; for (var ak = 1; ak < pp.length; ak++) anc.push(pp.slice(0, ak).join(".")); [].forEach.call(document.querySelectorAll("[data-hb-msub]"), function (x) { if (!keep(x)) x.hidden = true; }); [].forEach.call(document.querySelectorAll("[data-hb-mg]"), function (x) { if (keep(x)) return; x.classList.remove("open"); var w = x.querySelector(".hb-arw"); if (w) w.textContent = "▾"; }); if (sub && !was) { sub.hidden = false; gb.classList.add("open"); var aw = gb.querySelector(".hb-arw"); if (aw) aw.textContent = "▴"; } return; }
