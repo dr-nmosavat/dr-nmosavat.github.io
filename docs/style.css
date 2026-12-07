@@ -3561,3 +3561,15 @@ html.hb-dr .hb-staffhdr .hb-drbtn { display: none !important; }
 .hb-mnu .hb-mg.open { box-shadow: inset -3px 0 0 #14284b; border-radius: 10px; }
 .hb-mnu .hb-msub .hb-mi .hb-refn { margin-inline-start: auto; }
 body.hb-hcol .hb-fl .hb-ff .hb-lg { height: 22px; } body.hb-hcol .hb-fl .hb-fb { padding: 2px 14px; font-size: 12px; line-height: 1.5; }
+/* search results: expandable rows, calmer owner button, readable active tab label */
+.hb-tdw { margin: 6px 0; } .hb-tdw .hb-tdr { margin: 0; }
+.hb-tdrt { display: block; text-align: right; background: none; border: 0; padding: 4px 2px; cursor: pointer; font-family: inherit; color: inherit; width: 100%; }
+.hb-tdw.open > .hb-tdr { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-color: #14284b; }
+.hb-tdex { display: none; border: 1px solid #14284b; border-top: 0; border-radius: 0 0 12px 12px; background: #fbfcfe; padding: 8px 12px 10px; }
+.hb-tdw.open > .hb-tdex { display: block; }
+.hb-tdex > div:not(.hb-tdexb) { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dashed #e3e8ef; font-size: 13.5px; } .hb-tdex span { color: #6b7a90; } .hb-tdex b { color: #14284b; } .hb-tdex a { color: #14284b; font-weight: 800; text-decoration: none; }
+.hb-tdexb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .hb-tdexb .btn { flex: 1 1 28%; min-height: 38px; justify-content: center; }
+.hb-newowns { margin-top: 12px; } .hb-newown { width: 100%; background: #fff !important; border: 1.5px solid #14284b !important; color: #14284b !important; font-weight: 700; min-height: 42px; border-radius: 10px; }
+.hb-tdswtop [data-hb-fxg] small { font-size: 12px !important; color: #fff !important; opacity: .95; font-weight: 700; line-height: 1.4; }
+html body .hb-tdswtop .btn small, html body .hb-tdswtop [data-hb-fxg] small { font-size: 12px !important; font-weight: 700 !important; color: #fff !important; opacity: 1; line-height: 1.35 !important; margin-top: 1px !important; }
+html body .hb-tdswtop [data-hb-fxg]:not(.hb-fxon) small { color: #4a5f7d !important; }

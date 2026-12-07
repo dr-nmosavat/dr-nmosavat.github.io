@@ -3000,7 +3000,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       toast("✅ «" + o.name + "» به لیست امروز دکتر اضافه شد"); if (ptBox() && ptMode === "list") ptRenderList(); if (todayBox()) todayRender();
     });
   }
-  function ownBtns(l) { var seen = {}, out = ""; l.forEach(function (r) { var k = (r.owner || "") + "|" + (r.phone || ""); if ((!r.owner && !r.phone) || seen[k] || Object.keys(seen).length >= 3) return; seen[k] = 1; out += '<button type="button" class="btn small ghost hb-newown" data-hb-ptnewown data-o="' + esc(r.owner || "") + '" data-p="' + esc(r.phone || "") + '">＋ پت جدید برای «' + esc(r.owner || r.phone) + "»</button>"; }); return out ? '<div class="hb-newowns">' + out + "</div>" : ""; }
+  function ownBtns(l) { var seen = {}, out = ""; l.forEach(function (r) { var k = (r.owner || "") + "|" + (r.phone || ""); if ((!r.owner && !r.phone) || seen[k] || Object.keys(seen).length >= 3) return; seen[k] = 1; out += '<button type="button" class="btn small ghost hb-newown" data-hb-ptnewown data-o="' + esc(r.owner || "") + '" data-p="' + esc(r.phone || "") + '">＋ ثبت پت دیگر برای «' + esc(r.owner || r.phone) + "»</button>"; }); return out ? '<div class="hb-newowns">' + out + "</div>" : ""; }
   var PTBO = {};
   function ptBucket(groups, qs, rows) {
     if (SECP || qs || groups.length < 8) return rows.join("");
@@ -5122,10 +5122,23 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function tdNewBtn() { return '<div class="hb-btns hb-center"><button type="button" class="btn primary small" data-hb-tdnew>＋ تشکیل پرونده' + (tdQ && !/^[\d\s+-]+$/.test(tdQ) ? " «" + esc(tdQ) + "»" : "") + "</button></div>"; }
   function tdResHtml() {
     if (!tdQ) return ""; if (!tdRes.length) return '<p class="hb-qmsg">موردی یافت نشد.</p>' + tdNewBtn();
-    var row = function (it, k) { return '<div class="hb-tdr"><div class="hb-tdri"><b>' + esc(it.name) + "</b><small>" + esc(it.species || "") + (it.breed ? " · " + esc(it.breed) : "") + (it.owner ? " · " + esc(it.owner) : "") + (it.phone ? ' · <span dir="ltr">' + esc(it.phone) + "</span>" : "") + '</small></div>' + (can("refer") && it.pkey ? '<button type="button" class="btn small primary" data-hb-tdsend="' + k + '">📤 ارسال به بخش</button>' : '<button type="button" class="btn small primary" data-hb-tdtoday="' + k + '">' + (it.pkey && ptInToday(it.pkey) ? "✅ امروز" : "📅 به امروز") + "</button>") + '<button type="button" class="btn small ghost" data-hb-tdnap="' + k + '">🗓 نوبت</button></div>'; };
+    var row = function (it, k) {
+      var quick = (can("refer") && it.pkey ? '<button type="button" class="btn small primary" data-hb-tdsend="' + k + '">📤 ارسال به بخش</button>' : '<button type="button" class="btn small primary" data-hb-tdtoday="' + k + '">' + (it.pkey && ptInToday(it.pkey) ? "✅ امروز" : "📅 به امروز") + "</button>") + '<button type="button" class="btn small ghost" data-hb-tdnap="' + k + '">🗓 نوبت</button>';
+      var info = function (l, v) { return v ? "<div><span>" + l + "</span><b>" + v + "</b></div>" : ""; };
+      var det = '<div class="hb-tdex">' + info("نام", esc(it.name || "")) + info("گونه", esc(it.species || "")) + info("نژاد", esc(it.breed || "")) + info("سرپرست", esc(it.owner || "")) + info("تلفن", it.phone ? '<a href="tel:' + esc(String(it.phone).replace(/[^\d+]/g, "")) + '" dir="ltr">' + esc(it.phone) + "</a>" : "") + info("شمارهٔ پرونده", esc(it.fno || "")) + info("آخرین مراجعه", it.last ? esc(fd(it.last)) : "")
+        + '<div class="hb-tdexb">' + (it.pkey ? '<button type="button" class="btn small ghost" data-hb-tdedit="' + k + '">✏️ ویرایش</button>' : "") + quick + "</div></div>";
+      return '<div class="hb-tdw"><div class="hb-tdr"><button type="button" class="hb-tdri hb-tdrt" data-hb-tdtog="' + k + '"><b>' + esc(it.name) + '</b><small>' + esc(it.species || "") + (it.breed ? " · " + esc(it.breed) : "") + (it.owner ? " · " + esc(it.owner) : "") + (it.phone ? ' · <span dir="ltr">' + esc(it.phone) + "</span>" : "") + '</small></button>' + quick + "</div>" + det + "</div>";
+    };
     var td = [], all = []; tdRes.forEach(function (it, k) { (it.pkey && ptInToday(it.pkey) ? td : all).push(row(it, k)); });
-    return (td.length ? '<h4 class="hb-tdsec">📅 در امروز (' + toolFa(td.length) + ")</h4>" + td.join("") : "") + (all.length ? '<h4 class="hb-tdsec">👥 همهٔ بیماران (' + toolFa(all.length) + ")</h4>" + all.join("") : "") + ownBtns(tdRes) + tdNewBtn();
+    return (td.length ? '<h4 class="hb-tdsec">📅 در امروز (' + toolFa(td.length) + ")</h4>" + td.join("") : "") + (all.length ? '<h4 class="hb-tdsec">👥 همهٔ بیماران (' + toolFa(all.length) + ")</h4>" + all.join("") : "") + ownBtns(tdRes);
   }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-hb-tdtog],[data-hb-tdedit]"); if (!b) return;
+    if (b.hasAttribute("data-hb-tdtog")) { var w = b.closest(".hb-tdw"); if (w) w.classList.toggle("open"); return; }
+    var it = tdRes[+b.getAttribute("data-hb-tdedit")]; if (!it || !it.pkey) return;
+    if (SECP) { tdQ = ""; tdRes = []; secOpenFile(it.pkey); return; }
+    ptJump(it.pkey, false); var pk = it.pkey; setTimeout(function () { if (ptCur === pk && ptMode === "file") { ptTab = "ops"; ptOpenEdit = true; ptShow(); } }, 700);
+  });
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hb-tdnew]"); if (!b) return; var t0 = tdQ; ptPre = { name: /^[\d\s+-]+$/.test(t0) ? "" : t0, phone: /^[\d\s+-]+$/.test(t0) ? faDigits(t0).replace(/\D/g, "") : "" }; ptFromAp = ""; tdQ = ""; tdRes = []; dview("pt"); ptMode = "new"; ptShow(); mkAct("pt"); });
   document.addEventListener("input", function (e) {
     if (!(e.target && e.target.matches && e.target.matches("[data-hb-tdq]"))) return;
