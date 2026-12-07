@@ -3548,3 +3548,5 @@ html.hb-sidebar .hb-mnu .hb-mnuh { justify-content: center; }
 html.hb-sidebar .hb-mnu .hb-mnuh b { display: block; text-align: center; } .hb-sblogo { height: 38px; width: auto; display: block; margin: 0 auto; }
 html.hb-sidebar body.hb-drpage { padding-right: 280px; }
 html.hb-sidebar.hb-mnuopen body { overflow: auto; }
+/* logout lives only in the menu */
+html.hb-dr .hb-staffhdr .hb-drbtn { display: none !important; }
