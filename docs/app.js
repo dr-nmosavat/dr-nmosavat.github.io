@@ -1555,7 +1555,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function hdrTitleFix() { var tt = document.querySelector(".hb-staffhdr .hb-drbar .hb-ttl"); if (!tt) return; [].forEach.call(tt.childNodes, function (n) { if (n.nodeType === 3 && /کارتابل دکتر|میز پذیرش/.test(n.nodeValue)) n.nodeValue = ""; }); }
   function hdrSet(c) { document.body.classList.toggle("hb-hcol", !!c); var b = document.querySelector("[data-hb-hcolbtn]"); if (b) b.textContent = c ? "▾" : "▴"; }
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hb-hcolbtn]"); if (!b) return; HC.man = true; hdrSet(!document.body.classList.contains("hb-hcol")); });
-  function applyRole() { try { hdrInit(); } catch (e0) {} greet(); document.documentElement.classList.toggle("hb-dr", isDr()); drLanding(); [].forEach.call(document.querySelectorAll("[data-hb-drbtn]"), function (b) { b.textContent = isDr() ? "خروج" : (SECP ? "ورود" : "ورود دکتر"); }); var bd = q("[data-hb-drbadge]"); if (bd) bd.hidden = !isDr(); if (!editId) { var nw = srvOn() && isDr(); q("[data-hb-pf-title]").textContent = nw ? "صدور شناسنامهٔ جدید" : "شناسنامهٔ پت"; q("[data-hb-save-pet]").textContent = nw ? "صدور شناسنامه" : "ذخیره"; } var nb = q("[data-hb-newbox]"); if (nb) nb.hidden = !(srvOn() && isDr()); var sb = q("[data-hb-searchbox]"); if (sb) sb.hidden = !(srvOn() && isDr()); var vb = q("[data-hb-verifybox]"); if (vb) vb.hidden = !(srvOn() && isDr()); }
+  function applyRole() { try { hdrInit(); } catch (e0) {} try { if (window.__hbSb) setTimeout(window.__hbSb, 50); } catch (e1) {} greet(); document.documentElement.classList.toggle("hb-dr", isDr()); drLanding(); [].forEach.call(document.querySelectorAll("[data-hb-drbtn]"), function (b) { b.textContent = isDr() ? "خروج" : (SECP ? "ورود" : "ورود دکتر"); }); var bd = q("[data-hb-drbadge]"); if (bd) bd.hidden = !isDr(); if (!editId) { var nw = srvOn() && isDr(); q("[data-hb-pf-title]").textContent = nw ? "صدور شناسنامهٔ جدید" : "شناسنامهٔ پت"; q("[data-hb-save-pet]").textContent = nw ? "صدور شناسنامه" : "ذخیره"; } var nb = q("[data-hb-newbox]"); if (nb) nb.hidden = !(srvOn() && isDr()); var sb = q("[data-hb-searchbox]"); if (sb) sb.hidden = !(srvOn() && isDr()); var vb = q("[data-hb-verifybox]"); if (vb) vb.hidden = !(srvOn() && isDr()); }
   function checkDrPass(pw) {
     if (!window.crypto || !crypto.subtle) return Promise.resolve(false);
     var s = atob(DR_SALT), salt = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) salt[i] = s.charCodeAt(i);
@@ -1646,9 +1646,25 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     try { var lg = document.querySelector(".hb-staffhdr .brandcol .logo"), tt = bar.querySelector(".hb-ttl"); if (lg && tt && !tt.querySelector(".hb-ttlogo")) { var c2 = lg.cloneNode(true); c2.setAttribute("class", "logo hb-ttlogo"); tt.insertBefore(c2, tt.firstChild); } } catch (e5) {}
     var MG = [["🩺", "مراجعین", ["today", "pt", "appt", "refs", "msgs"]], ["💰", "صندوق", ["cash", "cashall", "rep"]], ["🏥", "بخش‌ها", "depts"], ["💊", "داروخانه", ["pharm", "buy"]], ["📦", "انبار", ["store", "equip", "buyc"]], ["📒", "شناسنامه‌ها", ["list", "req", "code", "new", "adopt"]], ["💰", "مالی", ["svc"]]]; 
     var MS = [];
-    function fitM() { var m = document.querySelector("[data-hb-mnu]"), vv = window.visualViewport; if (!m || !vv) return; m.style.right = "auto"; m.style.bottom = "auto"; m.style.left = vv.offsetLeft + "px"; m.style.top = vv.offsetTop + "px"; m.style.width = vv.width + "px"; m.style.height = vv.height + "px"; }
+    function fitM() { var m = document.querySelector("[data-hb-mnu]"), vv = window.visualViewport; if (!m || !vv || document.documentElement.classList.contains("hb-sidebar")) return; m.style.right = "auto"; m.style.bottom = "auto"; m.style.left = vv.offsetLeft + "px"; m.style.top = vv.offsetTop + "px"; m.style.width = vv.width + "px"; m.style.height = vv.height + "px"; }
     if (window.visualViewport) { window.visualViewport.addEventListener("resize", fitM); window.visualViewport.addEventListener("scroll", fitM); }
     function closeM() { var m = document.querySelector("[data-hb-mnu]"); if (m) m.remove(); document.documentElement.classList.remove("hb-mnuopen"); }
+    // ---- منوی ثابت کناری در لپ‌تاپ ----
+    function sbWide() { try { return DRPAGE && window.matchMedia("(min-width:1000px)").matches; } catch (x) { return false; } }
+    function closeMenu() { if (document.documentElement.classList.contains("hb-sidebar")) return; closeM(); }
+    function sbSync(force) {
+      var h = document.documentElement, want = sbWide() && !!tokGet() && isDr(), has = !!document.querySelector("[data-hb-mnu]");
+      if (!want) { if (h.classList.contains("hb-sidebar")) { h.classList.remove("hb-sidebar"); closeM(); } return; }
+      if (has && h.classList.contains("hb-sidebar") && !force) return;
+      var sc = document.querySelector(".hb-mnuscr"), top = sc ? sc.scrollTop : 0;
+      h.classList.add("hb-sidebar"); openM();
+      sc = document.querySelector(".hb-mnuscr"); if (sc) sc.scrollTop = top;
+    }
+    window.__hbSb = sbSync;
+    try { var sbMq = window.matchMedia("(min-width:1000px)"); (sbMq.addEventListener ? sbMq.addEventListener("change", function () { sbSync(true); }) : sbMq.addListener(function () { sbSync(true); })); } catch (x) {}
+    try { new MutationObserver(function () { setTimeout(function () { if (document.documentElement.classList.contains("hb-sidebar")) sbSync(true); }, 30); }).observe(root, { attributes: true, attributeFilter: ["data-dview"] }); } catch (x) {}
+    setInterval(function () { try { sbSync(); } catch (x) {} }, 3000);
+
     // ---- پنل مدیریت کاربران ----
     var US = null;
     function usFix(j) { if (j && Array.isArray(j.roles)) { var seen = {}; j.roles = j.roles.filter(function (r) { var k = r.key || r.name; if (seen[k]) return false; seen[k] = 1; return true; }); } return j; }
@@ -1884,6 +1900,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen"); menuPlain(m); fitM();
     }
     function menuPlain(m) {
+      try { if (document.documentElement.classList.contains("hb-sidebar")) { document.documentElement.classList.remove("hb-mnuopen"); var nm0 = m.querySelector(".hb-mnuh b"); if (nm0) nm0.innerHTML = '<img class="hb-sblogo" src="lotus-logo.png" alt="Lotus Assist">'; } } catch (e0) {}
       try {
         var re = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{2714}\u{2716}-\u{27BF}\uFE0F\u200D]/gu, w = document.createTreeWalker(m.querySelector(".hb-mnup"), NodeFilter.SHOW_TEXT, null), n, l = [];
         while ((n = w.nextNode())) l.push(n);
@@ -1906,9 +1923,9 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var t = e.target; if (!t.closest) return;
       if (t.closest("[data-hb-hmb]")) { e.preventDefault(); if (document.querySelector("[data-hb-mnu]")) closeM(); else openM(); return; }
       if (!t.closest("[data-hb-mnu]")) return;
-      if (t.closest("[data-hb-mclose]")) { closeM(); return; }
+      if (t.closest("[data-hb-mclose]")) { closeMenu(); return; }
       var gb = t.closest("[data-hb-mg]"); if (gb) { var id = gb.getAttribute("data-hb-mg"), sub = document.querySelector('[data-hb-msub="' + id + '"]'), was = sub && !sub.hidden, pp = id.split("."), anc = [], keep = function (x) { var i2 = x.getAttribute("data-hb-msub") || x.getAttribute("data-hb-mg"); return anc.indexOf(i2) > -1; }; for (var ak = 1; ak < pp.length; ak++) anc.push(pp.slice(0, ak).join(".")); [].forEach.call(document.querySelectorAll("[data-hb-msub]"), function (x) { if (!keep(x)) x.hidden = true; }); [].forEach.call(document.querySelectorAll("[data-hb-mg]"), function (x) { if (keep(x)) return; x.classList.remove("open"); var w = x.querySelector(".hb-arw"); if (w) w.textContent = "▾"; }); if (sub && !was) { sub.hidden = false; gb.classList.add("open"); var aw = gb.querySelector(".hb-arw"); if (aw) aw.textContent = "▴"; } return; }
-      var b; if ((b = t.closest("[data-hb-mgo]"))) { var gv = b.getAttribute("data-hb-mgo"), tb = root.querySelector('[data-hb-dtab="' + gv + '"]'); closeM(); if (gv === root.getAttribute("data-dview")) { root.removeAttribute("data-dcollapsed"); if (gv === "pt" && ptMode !== "list") { ptMode = "list"; ptEditV = null; ptShow(); } else dview(gv); } else if (tb) tb.click(); try { window.scrollTo(0, 0); } catch (er) {} return; }
+      var b; if ((b = t.closest("[data-hb-mgo]"))) { var gv = b.getAttribute("data-hb-mgo"), tb = root.querySelector('[data-hb-dtab="' + gv + '"]'); closeMenu(); if (gv === root.getAttribute("data-dview")) { root.removeAttribute("data-dcollapsed"); if (gv === "pt" && ptMode !== "list") { ptMode = "list"; ptEditV = null; ptShow(); } else dview(gv); } else if (tb) tb.click(); try { window.scrollTo(0, 0); } catch (er) {} return; }
       if ((b = t.closest("[data-hb-msoon]"))) { toast("🔜 " + b.getAttribute("data-hb-msoon") + " به‌زودی اضافه می‌شود.", 2600); return; }
       if (t.closest("[data-hb-musers]")) { closeM(); usersPanel(); return; }
       if (t.closest("[data-hb-msec]")) {
@@ -1920,10 +1937,10 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         });
         return;
       }
-      if (t.closest("[data-hb-mhome]")) { closeM(); homeGo(); return; }
+      if (t.closest("[data-hb-mhome]")) { closeMenu(); homeGo(); return; }
       if (t.closest("[data-hb-mchpw]")) { closeM(); askChangePass(); return; }
       if (t.closest("[data-hb-mprof]")) { var pb = document.querySelector("[data-hb-mprofbox]"); if (pb) pb.hidden = !pb.hidden; return; }
-      if (t.closest("[data-hb-mout]")) { closeM(); var ob = document.querySelector(".hb-staffhdr [data-hb-drbtn]"); if (ob) ob.click(); }
+      if (t.closest("[data-hb-mout]")) { closeMenu(); var ob = document.querySelector(".hb-staffhdr [data-hb-drbtn]"); if (ob) ob.click(); }
     });
     document.addEventListener("change", function (e) {
       var sl = e.target; if (sl.matches && sl.matches("[data-hb-uspk]")) { var fp = sl.closest("[data-hb-usid]"), pk = usPacks()[+sl.getAttribute("data-hb-uspk")]; if (fp && pk) { pk[1].forEach(function (k) { var c = fp.querySelector('[data-hb-usxp="' + k + '"]'); if (c) { c.checked = sl.checked; c.dispatchEvent(new Event("change", { bubbles: true })); } }); var bx2 = fp.querySelector("[data-hb-uspks]"); if (bx2) bx2.innerHTML = usPackHtml(fp); } return; }

@@ -3539,3 +3539,12 @@ html body .hb-ssi.hb-ssi0 { z-index: 6; }
   .hb-dbpane .hb-invtot { background: #14284b; color: #fff; border-radius: 12px; padding: 10px 12px; }
 }
 @media (min-width: 1000px) { body.hb-drpage .hb-split .hb-dbr.open > .hb-usr { border: 2px solid #14284b !important; background: #eef3fb !important; } }
+/* fixed sidebar on laptop */
+html.hb-sidebar .hb-hmb { display: none !important; }
+html.hb-sidebar .hb-mnu { position: fixed; top: 0; right: 0; bottom: 0; left: auto !important; width: 280px !important; height: auto !important; z-index: 40; }
+html.hb-sidebar .hb-mnuov, html.hb-sidebar .hb-mnuh .hb-mx { display: none !important; }
+html.hb-sidebar .hb-mnu .hb-mnup { width: 280px; right: 0; box-shadow: none; border-left: 1px solid #dfe5ee; }
+html.hb-sidebar .hb-mnu .hb-mnuh { justify-content: center; }
+html.hb-sidebar .hb-mnu .hb-mnuh b { display: block; text-align: center; } .hb-sblogo { height: 38px; width: auto; display: block; margin: 0 auto; }
+html.hb-sidebar body.hb-drpage { padding-right: 280px; }
+html.hb-sidebar.hb-mnuopen body { overflow: auto; }
