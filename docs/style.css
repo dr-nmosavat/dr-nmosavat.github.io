@@ -3527,3 +3527,15 @@ html body .hb-ssi.hb-ssi0 { z-index: 6; }
 .hb-mcw > div > small.hb-mut, .hb-mcw [data-hb-mcpane] > small.hb-mut { display: block; margin: 4px 0 10px; line-height: 1.8; }
 .hb-mcw .hb-ptsec { display: block; width: 100%; box-sizing: border-box; text-align: right; margin: 14px 0 6px; padding: 6px 10px; background: #eef3fb; color: #14284b; border-radius: 8px; font-size: 14px; }
 .hb-mcw .hb-pth { color: #14284b; }
+/* two-pane invoices on laptop / wide tablets */
+@media (min-width: 1000px) {
+  body.hb-drpage .hb-ptform.hb-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 18px; align-items: start; }
+  body.hb-drpage .hb-ptform.hb-split > * { grid-column: 1; }
+  body.hb-drpage .hb-ptform.hb-split > .hb-dbpane { grid-column: 2; grid-row: 1 / span 60; position: sticky; top: 96px; background: #fff; border: 1px solid #dbe3ee; border-radius: 16px; padding: 14px; box-shadow: 0 6px 18px rgba(20,40,75,.08); min-height: 180px; }
+  body.hb-drpage .hb-split .hb-dbr.open > .hb-usr { border-color: #14284b; background: #eef3fb; border-radius: 12px; }
+  body.hb-drpage .hb-split .hb-dbr .hb-arw { display: none; }
+  .hb-dbph { margin: 0 0 6px; font-size: 15px; color: #14284b; } .hb-dbpn { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid #e3e8ef; } .hb-dbpn b { font-size: 16px; color: #14284b; } .hb-dbpn small { display: block; color: #6b7a90; margin-top: 2px; }
+  .hb-dbpane .hb-dbd { border: 0; padding: 0; margin: 0; background: none; }
+  .hb-dbpane .hb-invtot { background: #14284b; color: #fff; border-radius: 12px; padding: 10px 12px; }
+}
+@media (min-width: 1000px) { body.hb-drpage .hb-split .hb-dbr.open > .hb-usr { border: 2px solid #14284b !important; background: #eef3fb !important; } }

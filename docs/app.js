@@ -3325,9 +3325,18 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     return '<div class="hb-dbd" data-hb-dbd="' + esc(v.id) + '"><p class="hb-dbi">' + (nm.slice(0, 5).join("، ") + (nm.length > 5 ? " و …" : "")) + '</p><p class="hb-invl"><span>مبلغ کل</span><span>' + money(v.total) + '</span></p><p class="hb-invl"><span>پرداخت‌شده</span><span>' + money(v.paid || 0) + '</span></p><p class="hb-invl hb-invtot"><span>' + (rest > 0 ? "مانده" : "تسویه شد ✅") + '</span><span>' + (rest > 0 ? money(rest) : "") + '</span></p><div class="hb-dbb" data-hb-dbb>' + (rest > 0 ? '<button type="button" class="btn small primary" data-hb-dbpay>💰 دریافت</button>' : "") + '' + ((!SECP || (can("c_debtedit") && rest > 0)) ? '<button type="button" class="btn small ghost" data-hb-dbedit>✏️ ویرایش</button>' : "") + '<button type="button" class="btn small ghost" data-hb-dbview>👁 مشاهده</button></div></div>';
   }
   function dbWrap(id) { var l = document.querySelectorAll('[data-hb-dbr="' + id + '"]'), i; for (i = 0; i < l.length; i++) if (l[i].offsetParent !== null) return l[i]; return null; }
+  function dbWide() { try { return window.matchMedia("(min-width:1000px)").matches && /^(cash|cashall)$/.test(root.getAttribute("data-dview")); } catch (e) { return false; } }
+  function dbPane(fm, html) {
+    fm.classList.add("hb-split"); var pn = fm.querySelector("[data-hb-dbpane]");
+    if (!pn) { pn = document.createElement("div"); pn.className = "hb-dbpane"; pn.setAttribute("data-hb-dbpane", ""); fm.appendChild(pn); }
+    pn.innerHTML = html || '<p class="hb-qmsg">یک صورتحساب را از لیست انتخاب کنید تا جزئیاتش اینجا نمایش داده شود.</p>';
+  }
+  function dbPaneInit() { if (!dbWide()) return; var l = document.querySelectorAll("[data-hb-dbr]"), i, fm = null; for (i = 0; i < l.length; i++) if (l[i].offsetParent !== null) { fm = l[i].closest(".hb-ptform"); break; } if (!fm) { var bx = root.getAttribute("data-dview") === "cash" ? cashBox() : cashallBox(); fm = bx && bx.querySelector(".hb-ptform"); } if (fm && !DBX) dbPane(fm, ""); }
   function dbOpen(id) {
     [].forEach.call(document.querySelectorAll("[data-hb-dbd]"), function (e) { e.remove(); }); [].forEach.call(document.querySelectorAll("[data-hb-dbr].open"), function (e) { e.classList.remove("open"); });
-    DBX = ""; var w = dbWrap(id), v = dbFind(id); if (!w || !v) return; w.insertAdjacentHTML("beforeend", dbDetail(v)); w.classList.add("open"); DBX = id;
+    DBX = ""; var w = dbWrap(id), v = dbFind(id);
+    if (dbWide()) { var fm0 = (w && w.closest(".hb-ptform")) || document.querySelector(".hb-split"); if (fm0) { if (!w || !v) { dbPane(fm0, ""); return; } dbPane(fm0, '<h4 class="hb-dbph">جزئیات صورتحساب</h4><p class="hb-dbpn"><b>' + esc(v.name || "—") + "</b>" + (v.owner ? " · " + esc(v.owner) : "") + "<small>" + esc(fd(v.date)) + "</small></p>" + dbDetail(v)); w.classList.add("open"); DBX = id; return; } }
+    if (!w || !v) return; w.insertAdjacentHTML("beforeend", dbDetail(v)); w.classList.add("open"); DBX = id;
   }
   function dbReopen() { if (DBX) { var k = DBX; DBX = ""; if (dbWrap(k)) dbOpen(k); } }
   function dbRerender() { var d = root.getAttribute("data-dview"); if (d === "today") todayRender(); else if (d === "cash") cashRender(); else if (d === "cashall") cashallRender(); if (DBX) { var k = DBX; DBX = ""; if (dbWrap(k)) dbOpen(k); } }
@@ -4650,7 +4659,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     bx.innerHTML = '<div class="hb-ptform"><div class="hb-cabk"><button type="button" class="btn small ghost" data-hb-caback>→ برگشت</button></div><div class="seg hb-shtabs">' + [[7, "۷ روز"], [30, "۳۰ روز"], [90, "۹۰ روز"]].map(function (r) { return '<button type="button" class="btn small ' + (CA.range === r[0] ? "primary" : "ghost") + '" data-hb-carange="' + r[0] + '">' + r[1] + " اخیر</button>"; }).join("") + '</div><div class="hb-rcsum"><span>جمع بدهی همهٔ روزها · ' + toolFa(debts.length) + " مورد</span><b>" + money(sum(debts, rest)) + "</b></div>"
       + '<h4 class="hb-tdsec hb-tdsecp">💳 بدهی‌ها (' + toolFa(debts.length) + ")</h4>" + (debts.length ? grp(debts, true) : '<p class="hb-qmsg">بدهی‌ای نیست.</p>')
       + '<hr class="hb-rfline"><h4 class="hb-tdsec">✅ تسویه‌شده‌ها در ' + toolFa(CA.range) + " روز اخیر (" + toolFa(ok.length) + " · " + money(sum(ok, function (x) { return Number(x.total) || 0; })) + ")</h4>" + (ok.length ? grp(ok, false) : '<p class="hb-qmsg">موردی نیست.</p>') + "</div>";
-    dbReopen();
+    dbPaneInit(); dbReopen();
   }
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hb-carange]"); if (!b) return; CA.range = +b.getAttribute("data-hb-carange"); cashallEnter(); });
   function cashEnter() {
@@ -4664,7 +4673,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     bx.innerHTML = '<div class="hb-ptform">' + tdSwitch("cash") + debtBanner() + '<button type="button" class="hb-rcsum" data-hb-dayrep><span>امروز: ' + toolFa(cashItems.length) + " فاکتور · صادرشده " + money(tot) + " · دریافت‌شده</span><b>" + money(got) + " ◀</b></button>"
       + '<h4 class="hb-tdsec hb-tdsecp">💳 در انتظار پرداخت (' + toolFa(due.length) + ")</h4>" + (due.length ? due.map(function (x) { return dbRow(x); }).join("") : '<p class="hb-qmsg">پرونده‌ای در انتظار پرداخت نیست.</p>')
       + '<hr class="hb-rfline"><h4 class="hb-tdsec">✅ تسویه‌شده امروز (' + toolFa(ok.length) + ")</h4>" + (ok.length ? ok.map(function (x) { return dbRow(x, false, true); }).join("") : '<p class="hb-qmsg">هنوز پروندهٔ تسویه‌شده‌ای نیست.</p>') + "</div>";
-    dbReopen();
+    dbPaneInit(); dbReopen();
   }
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hb-cashopen]"); if (!b) return; invOpenId = b.getAttribute("data-hb-cashopen"); invFrom = root.getAttribute("data-dview"); dview("today"); });
   (function () {
@@ -5122,7 +5131,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       })();
     var sp0 = q("[data-hb-tdap]"); if (sp0) sp0.innerHTML = "";
     if (invOpenId) { box.insertAdjacentHTML("afterbegin", '<div data-hb-invpanel></div>'); invPanel(); }
-    dbReopen();
+    dbPaneInit(); dbReopen();
   }
   // نوبت‌های امروز داخل خود کارت‌ها نشان داده می‌شوند («⏳ در انتظار ویزیت»)
   function todayApStrip() { if (todayBox()) todayRender(); }
