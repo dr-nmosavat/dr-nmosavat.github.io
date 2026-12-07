@@ -1903,7 +1903,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var mRole = me.roleName || (SECP ? "منشی پذیرش" : "دکتر"), mName = me.name || (SECP ? (function () { try { return localStorage.getItem("dm_hb_user") || ""; } catch (x) { return ""; } })() || "پذیرش کلینیک" : "دکتر نیلوفر مساوات");
       var m = document.createElement("div"); m.className = "hb-mnu"; m.setAttribute("data-hb-mnu", "");
       m.innerHTML = '<div class="hb-mnuov" data-hb-mclose></div><div class="hb-mnup"><div class="hb-mnuh"><b>منو</b><span class="hb-mnuhr"><button type="button" class="hb-mx" data-hb-mclose aria-label="بستن">✕</button></span></div><div class="hb-mnuscr"><button type="button" class="hb-mi hb-mhome" data-hb-mhome>🏠 خانه</button><div class="hb-mnus">بخش‌ها</div>' + items
-        + (canUsers ? '<div class="hb-mnus">مدیریت</div><button type="button" class="hb-mi" data-hb-musers>⚙️ تنظیمات</button>' : "") + '</div><div class="hb-mnuft"><div class="hb-mprof" data-hb-mprofbox hidden><div><span>سمت</span><b>' + esc(me.roleName || (SECP ? "منشی پذیرش" : "دکتر")) + "</b></div><div><span>نام</span><b>" + esc(me.name || (SECP ? (function () { try { return localStorage.getItem("dm_hb_user") || ""; } catch (x) { return ""; } })() || "پذیرش کلینیک" : "دکتر نیلوفر مساوات")) + "</b></div><div><span>کلینیک</span><b>کلینیک دکتر مساوات</b></div><div><span>امروز</span><b>" + esc(wdOf(isoNow()) + " " + jLabel(isoNow())) + "</b></div>" + (ver ? "<div><span>نسخه</span><b dir=\"ltr\">" + esc(ver) + "</b></div>" : "") + '<button type="button" class="btn small ghost" data-hb-mchpw>🔑 تغییر رمز</button><button type="button" class="btn small ghost" data-hb-mss>🌙 فعال‌کردن محافظ صفحه</button></div><div class="hb-mufrow" style="display:flex;align-items:center;gap:8px"><button type="button" class="hb-mufoot" data-hb-mprof style="flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:transparent;border:0;padding:4px 2px;text-align:right;font-family:inherit;color:#243b5e"><span class="hb-mav">' + esc(String(mName).trim().charAt(0) || "؟") + '</span><span class="hb-mun"><b>' + esc(mName) + '</b><small>' + esc(mRole) + '</small></span><span class="hb-arw">▴</span></button><button type="button" class="hb-mout2" data-hb-mout style="flex:0 0 auto;height:32px;min-height:0;width:auto;padding:0 14px;margin:0;border:0;border-radius:8px;background:#c0392b;color:#fff;font-size:13px;font-weight:700;font-family:inherit">خروج</button></div></div></div>';
+        + (canUsers ? '<div class="hb-mnus">مدیریت</div><button type="button" class="hb-mi" data-hb-musers>⚙️ تنظیمات</button>' : "") + '</div><div class="hb-mnuft"><div class="hb-mprof" data-hb-mprofbox hidden><div><span>سمت</span><b>' + esc(me.roleName || (SECP ? "منشی پذیرش" : "دکتر")) + "</b></div><div><span>نام</span><b>" + esc(me.name || (SECP ? (function () { try { return localStorage.getItem("dm_hb_user") || ""; } catch (x) { return ""; } })() || "پذیرش کلینیک" : "دکتر نیلوفر مساوات")) + "</b></div><div><span>کلینیک</span><b>کلینیک دکتر مساوات</b></div><div><span>امروز</span><b>" + esc(wdOf(isoNow()) + " " + jLabel(isoNow())) + "</b></div>" + (ver ? "<div><span>نسخه</span><b dir=\"ltr\">" + esc(ver) + "</b></div>" : "") + '<button type="button" class="btn small ghost" data-hb-mchpw>🔑 تغییر رمز</button><button type="button" class="btn small ghost" data-hb-mss>🌙 فعال‌کردن محافظ صفحه</button><button type="button" class="btn small ghost" data-hb-mss="pv">🎞 پیش‌نمایش محافظ‌ها (قبلی/بعدی)</button></div><div class="hb-mufrow" style="display:flex;align-items:center;gap:8px"><button type="button" class="hb-mufoot" data-hb-mprof style="flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:transparent;border:0;padding:4px 2px;text-align:right;font-family:inherit;color:#243b5e"><span class="hb-mav">' + esc(String(mName).trim().charAt(0) || "؟") + '</span><span class="hb-mun"><b>' + esc(mName) + '</b><small>' + esc(mRole) + '</small></span><span class="hb-arw">▴</span></button><button type="button" class="hb-mout2" data-hb-mout style="flex:0 0 auto;height:32px;min-height:0;width:auto;padding:0 14px;margin:0;border:0;border-radius:8px;background:#c0392b;color:#fff;font-size:13px;font-weight:700;font-family:inherit">خروج</button></div></div></div>';
       document.body.appendChild(m); document.documentElement.classList.add("hb-mnuopen"); menuPlain(m); fitM();
     }
     function menuPlain(m) {
@@ -1946,7 +1946,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       }
       if (t.closest("[data-hb-mhome]")) { closeMenu(); homeGo(); return; }
       if (t.closest("[data-hb-mchpw]")) { closeM(); askChangePass(); return; }
-      if (t.closest("[data-hb-mss]")) { closeMenu(); setTimeout(function () { if (window.__hbSsStart) window.__hbSsStart(); }, 150); return; }
+      if ((b = t.closest("[data-hb-mss]"))) { var pvm = b.getAttribute("data-hb-mss") === "pv"; closeMenu(); setTimeout(function () { if (window.__hbSsStart) window.__hbSsStart(pvm); }, 150); return; }
       if (t.closest("[data-hb-mprof]")) { var pb = document.querySelector("[data-hb-mprofbox]"); if (pb) pb.hidden = !pb.hidden; return; }
       if (t.closest("[data-hb-mout]")) { closeMenu(); var ob = document.querySelector(".hb-staffhdr [data-hb-drbtn]"); if (ob) ob.click(); }
     });
@@ -4984,12 +4984,12 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   setTimeout(attTick, 4000); setInterval(attTick, 30000);
   // محافظ صفحه: اگر چند دقیقه کاری نشد، آرم و نام کلینیک روی صفحه می‌چرخد؛ با لمس هر جا برمی‌گردد
   (function () {
-    if (!DRPAGE) return; var last = Date.now(), ss = null, tm = 0, IDLE = 3 * 60 * 1000;
+    if (!DRPAGE) return; var last = Date.now(), ss = null, tm = 0, IDLE = 3 * 60 * 1000, PVON = false;
     var bump = function () { last = Date.now(); };
-    ["pointerdown", "touchstart", "mousedown", "keydown", "wheel"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (ss) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} stop(); } bump(); }, true); });
+    ["pointerdown", "touchstart", "mousedown", "keydown", "wheel"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (ss && PVON) { if (e.type === "keydown" && e.key === "Escape") { stop(); return; } if (e.target && e.target.closest && e.target.closest(".hb-sspv")) return; try { e.preventDefault(); e.stopPropagation(); } catch (x) {} return; } if (ss) { try { e.preventDefault(); e.stopPropagation(); } catch (x) {} stop(); } bump(); }, true); });
     window.addEventListener("scroll", bump, { passive: true });
-    function stop() { if (ss) { clearInterval(tm); ss.remove(); ss = null; document.body.classList.remove("hb-sson"); } last = Date.now(); }
-    window.__hbSsStart = function () { if (!ss) start(); };
+    function stop() { if (ss) { clearInterval(tm); ss.remove(); ss = null; document.body.classList.remove("hb-sson"); } PVON = false; last = Date.now(); }
+    window.__hbSsStart = function (pv) { if (!ss) start(pv); };
     var leg = function (x, y, dur, a0, a1, begin) { return '<g><animateTransform attributeName="transform" type="rotate" values="' + a0 + " " + x + " " + y + ";" + a1 + " " + x + " " + y + ";" + a0 + " " + x + " " + y + '" dur="' + dur + 's" begin="' + begin + 's" repeatCount="indefinite"/><rect x="' + (x - 5) + '" y="' + y + '" width="10" height="26" rx="5" fill="CLR"/><ellipse cx="' + x + '" cy="' + (y + 26) + '" rx="8" ry="5" fill="PAW"/></g>'; };
     var CAT = function () {
       var c = "#f2a65a", d = "#d9823a";
@@ -5026,8 +5026,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         + '<circle cx="142" cy="56" r="28" fill="' + c + '" stroke="#dde2ea" stroke-width="2"/><g><animateTransform attributeName="transform" type="rotate" values="-14 126 44;14 126 44;-14 126 44" dur="0.22s" repeatCount="indefinite"/><ellipse cx="122" cy="62" rx="12" ry="24" fill="' + d + '" transform="rotate(14 122 62)"/></g><g><animateTransform attributeName="transform" type="rotate" values="12 160 40;-12 160 40;12 160 40" dur="0.22s" repeatCount="indefinite"/><ellipse cx="160" cy="52" rx="10" ry="20" fill="' + d + '" transform="rotate(-18 160 52)"/></g>'
         + '<ellipse cx="160" cy="66" rx="16" ry="12" fill="#f6f7fa" stroke="#e3e7ee" stroke-width="1.5"/><ellipse cx="172" cy="62" rx="6.5" ry="5" fill="#3b2a22"/><circle cx="146" cy="52" r="5" fill="#222"/><circle cx="163" cy="50" r="5" fill="#222"/><circle cx="147.6" cy="50.4" r="1.7" fill="#fff"/><circle cx="164.6" cy="48.4" r="1.7" fill="#fff"/><path d="M168 74 q-6 4 -14 0" stroke="#7a4a2a" stroke-width="1.8" fill="none"/><ellipse cx="160" cy="80" rx="7" ry="10" fill="#f4838f"><animate attributeName="ry" values="8;13;8" dur="0.3s" repeatCount="indefinite"/></ellipse><ellipse cx="136" cy="66" rx="6" ry="3.4" fill="#f4a0a0" opacity=".65"/></svg>';
     };
-    function start() {
-      if (ss || !tokGet()) return;
+    function start(pv) {
+      if (ss || !tokGet()) return; PVON = !!pv;
       ss = document.createElement("div"); ss.className = "hb-ss"; document.body.appendChild(ss); document.body.classList.add("hb-sson");
       var hs = "", PC = ["#2f9e8f", "#e0709a", "#e9a23b", "#5b7fd6", "#8a63c9", "#3fae5c", "#ef6a7e"], PAW = function (c) { return '<svg viewBox="0 0 64 64" width="100%" height="100%"><g fill="' + c + '"><ellipse cx="32" cy="42" rx="15" ry="12"/><ellipse cx="12" cy="27" rx="6.5" ry="9"/><ellipse cx="25" cy="15" rx="6.5" ry="9"/><ellipse cx="39" cy="15" rx="6.5" ry="9"/><ellipse cx="52" cy="27" rx="6.5" ry="9"/></g></svg>'; }; var GC = 5, GR = 6; for (var hi = 0; hi < GC * GR; hi++) { var gx = hi % GC, gy = Math.floor(hi / GC), px = (gx + 0.15 + Math.random() * 0.7) / GC * 100, py = (gy + 0.15 + Math.random() * 0.7) / GR * 100, sz = hi % 8 === 0 ? 20 + Math.random() * 10 : 26 + Math.random() * 22, dur = (3 + Math.random() * 5).toFixed(1), dl = (Math.random() * 8).toFixed(1); hs += '<span class="hb-ssfh' + (hi % 8 === 0 ? "" : " hb-ssfp") + '" style="left:' + px.toFixed(1) + "%;top:" + py.toFixed(1) + "%;font-size:" + sz.toFixed(0) + "px;width:" + sz.toFixed(0) + "px;height:" + sz.toFixed(0) + "px;-webkit-animation-duration:" + dur + "s;animation-duration:" + dur + "s;-webkit-animation-delay:-" + dl + "s;animation-delay:-" + dl + 's">' + (hi % 8 === 0 ? "❤" : '<i style="display:block;width:100%;height:100%;-webkit-transform:rotate(' + Math.round(Math.random() * 70 - 35) + "deg);transform:rotate(" + Math.round(Math.random() * 70 - 35) + 'deg)">' + PAW(PC[hi % PC.length]) + "</i>") + "</span>"; }
       ss.innerHTML = hs + '<div class="hb-ssi hb-ssi0"><div class="hb-ssfl"><div class="hb-ssff"><img src="lotus-logo-full.png" alt="Lotus Assist"></div><div class="hb-ssfb"><img class="hb-ssfi" src="lotus-icon.png" alt=""><b>Vet Assist</b></div></div></div>';
@@ -5090,7 +5090,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       };
       var si = 0, sStart = Date.now(), scTick = null, card = ss.querySelector(".hb-ssi0");
       var sceneGo = function (i) {
-        [].slice.call(ss.children).forEach(function (c) { if (!c.classList.contains("hb-ssfh") && !c.classList.contains("hb-ssi")) c.remove(); });
+        [].slice.call(ss.children).forEach(function (c) { if (!c.classList.contains("hb-ssfh") && !c.classList.contains("hb-ssi") && !c.classList.contains("hb-sspv")) c.remove(); });
         si = i % 6; sStart = Date.now(); scTick = null; card.style.display = (si === 4 || si === 5) ? "none" : "";
         if (si === 0) { scTick = petsInit(); }
         else if (si === 1) { ss.insertAdjacentHTML("beforeend", FAMILY()); }
@@ -5100,7 +5100,13 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         else if (si === 5) { ss.insertAdjacentHTML("beforeend", LOTUS()); }
       };
       sceneGo(0);
-      tm = setInterval(function () { if (Date.now() - sStart > 180000) { sceneGo(si + 1); return; } if (scTick) scTick(); }, 40);
+      if (pv) {
+        var SN = ["🐾 ماجرای حیوان‌ها", "🏢 خانواده Lotus", "💬 شعارها", "📊 آمار", "🎬 تیتراژ", "🪷 نیلوفر آبی"];
+        ss.insertAdjacentHTML("beforeend", '<div class="hb-sspv" dir="rtl"><button type="button" data-pv="next" aria-label="بعدی">◀ بعدی</button><b data-pv-n></b><button type="button" data-pv="prev" aria-label="قبلی">قبلی ▶</button><button type="button" class="hb-sspvx" data-pv="x">✕ خروج</button></div>');
+        var pb = ss.querySelector(".hb-sspv"), pn = pb.querySelector("[data-pv-n]"), lab = function () { pn.textContent = SN[si] + " · " + (si + 1) + "/" + SN.length; };
+        lab(); pb.addEventListener("click", function (e) { var b = e.target.closest("[data-pv]"); if (!b) return; var k = b.getAttribute("data-pv"); if (k === "x") { stop(); return; } sceneGo(si + (k === "next" ? 1 : SN.length - 1)); lab(); });
+      }
+      tm = setInterval(function () { if (!PVON && Date.now() - sStart > 180000) { sceneGo(si + 1); return; } if (scTick) scTick(); }, 40);
     }
     setInterval(function () { if (!ss && Date.now() - last > IDLE) start(); }, 15000);
   })();
