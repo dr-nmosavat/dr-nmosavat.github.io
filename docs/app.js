@@ -4210,24 +4210,40 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     });
   }
   function stkNextBarcode() { var mx = 2000000000000; (STK && STK.items || []).forEach(function (i) { var b = i.x && i.x.barcode; if (/^2\d{12}$/.test(String(b || ""))) mx = Math.max(mx, Number(b)); }); return String(mx + 1); }
+  function stkCombo(attr, label, list, cur, nw) {
+    var l = list.slice(); if (cur && l.indexOf(cur) < 0) l.push(cur);
+    return '<label class="hb-cmb">' + label + '<select data-sf="' + attr + '" data-combo><option value="">— انتخاب —</option>' + l.sort().map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? " selected" : "") + ">" + esc(k) + "</option>"; }).join("") + '<option value="__new">＋ ' + nw + "</option></select><input type=\"text\" maxlength=\"40\" data-sf=\"" + attr + "new\" placeholder=\"نام جدید\" hidden></label>";
+  }
+  function stkLnkHtml(it, nm) {
+    var words = String(nm || "").split(/\s+/).filter(function (w) { return w.length > 2; }), cur = {}; if (it) (svcItems || []).forEach(function (sv) { (sv.stock || []).forEach(function (r) { if (r.item === it.id) cur[sv.id] = r.qty; }); });
+    var score = function (sv) { var n = 0; words.forEach(function (w) { if (String(sv.name).indexOf(w) > -1) n++; }); return n; };
+    var l = (svcItems || []).filter(function (sv) { return sv.id; }).sort(function (a, b) { return (cur[b.id] ? 9 : 0) + score(b) - ((cur[a.id] ? 9 : 0) + score(a)) || (a.name < b.name ? -1 : 1); });
+    return l.length ? '<small class="hb-mut">این کالا هنگام ثبت کدام خدمات خودکار از موجودی کم شود؟ (مقدار برای هر بار)</small><div class="hb-lnkl">' + l.map(function (sv) { var on = cur[sv.id] != null; return '<label class="hb-lnki"><input type="checkbox" data-lnk="' + esc(sv.id) + '"' + (on ? " checked" : "") + '><span>' + esc(sv.name) + '</span><input type="text" inputmode="decimal" dir="ltr" data-lnkq="' + esc(sv.id) + '" value="' + (on ? cur[sv.id] : 1) + '" aria-label="مقدار"></label>'; }).join("") + "</div>" : '<small class="hb-mut">خدمتی در تعرفه‌ها نیست.</small>';
+  }
   function stkItemFormNew(x, kind) {
     x = x || { name: "", unit: "", cat: "", min: "", expDays: "", note: "", active: true }; var ex = x.x || {}, drug = kind === "drug", isNew = !x.id;
-    var cats = {}; STK.items.forEach(function (i) { if (i.kind === kind && i.cat) cats[i.cat] = 1; });
-    var g2 = function (inner) { return '<div class="hb-stg2">' + inner + "</div>"; };
+    var cats = [], mk = [], seenC = {}, seenM = {}; STK.items.forEach(function (i) { if (i.kind === kind && i.cat && !seenC[i.cat]) { seenC[i.cat] = 1; cats.push(i.cat); } var m = i.x && i.x.maker; if (m && !seenM[m]) { seenM[m] = 1; mk.push(m); } });
     var h = '<button type="button" class="btn small ghost hb-ptbk" data-hb-stback>→ برگشت</button><div class="hb-usf hb-stf hb-stn" data-hb-stform="' + esc(x.id || "") + '" data-kind="' + kind + '"><h4 class="hb-pth2">' + (isNew ? "＋ تعریف کالای جدید" : "✏️ ویرایش کالا") + "</h4>"
-      + '<section class="hb-stsec"><h5>۱ · مشخصات</h5><label>نام کالا<input type="text" maxlength="60" data-sf="name" value="' + esc(x.name) + '" placeholder="' + (drug ? "مثلاً واکسن سگانه" : "مثلاً سرنگ ۵ سی‌سی") + '"></label>'
-      + '<label>بارکد<span class="hb-bcrow"><input type="text" dir="ltr" inputmode="numeric" maxlength="30" data-sf="barcode" value="' + esc(ex.barcode || "") + '" placeholder="اسکن کنید یا بنویسید؛ خالی = خودکار"><button type="button" class="btn small ghost" data-hb-bcgen>🔢 خودکار</button></span></label>'
-      + g2('<label>شرکت سازنده<input type="text" maxlength="40" data-sf="maker" value="' + esc(ex.maker || "") + '" placeholder="اختیاری"></label><label>گروه<input type="text" maxlength="30" data-sf="cat" list="hb-stcats" value="' + esc(x.cat || "") + '" placeholder="مثلاً واکسن"><datalist id="hb-stcats">' + Object.keys(cats).map(function (k) { return '<option value="' + esc(k) + '">'; }).join("") + "</datalist></label>")
-      + '<label>واحد شمارش<select data-sf="unit">' + STK_UNITS.concat(x.unit && STK_UNITS.indexOf(x.unit) < 0 ? [x.unit] : []).map(function (u) { return "<option" + (u === (x.unit || "عدد") ? " selected" : "") + ">" + esc(u) + "</option>"; }).join("") + "</select></label></section>"
-      + '<section class="hb-stsec"><h5>۲ · قیمت</h5>' + g2('<label>قیمت خرید پیش‌فرض<input type="text" inputmode="numeric" dir="ltr" data-sf="buyPrice" value="' + esc(ex.buyPrice ? grp3(ex.buyPrice) : "") + '" placeholder="اختیاری"></label>' + (drug ? '<label>قیمت فروش ثابت<input type="text" inputmode="numeric" dir="ltr" data-sf="sell" value="' + esc(ex.sell ? grp3(ex.sell) : "") + '" placeholder="خالی = خرید + ٪' + toolFa((STK && STK.margin != null) ? STK.margin : 30) + ' سود"></label>' : "")) + '<small class="hb-mut">قیمت خرید فقط پیشنهاد است و در فاکتور خرید خودکار می‌آید؛ همان‌جا قابل تغییر است.</small></section>'
-      + '<section class="hb-stsec"><h5>۳ · موجودی و هشدار</h5><label>نقطه سفارش<input type="text" inputmode="decimal" dir="ltr" data-sf="min" value="' + esc(x.min || "") + '" placeholder="مثلاً ۱۰؛ ۰ = بدون هشدار"></label><small class="hb-mut">وقتی موجودی به این عدد یا کمتر برسد، هشدار کم‌موجودی می‌آید.</small>'
-      + '<label class="hb-usck hb-needexp"><input type="checkbox" data-sf="needexp"' + (itemNeedExp(Object.assign({ kind: kind }, x)) ? " checked" : "") + '> این کالا تاریخ انقضا دارد (تاریخ را موقع ثبت فاکتور خرید می‌زنید)</label>'
-      + '<label class="hb-expd">هشدار انقضا چند روز قبل<input type="text" inputmode="numeric" dir="ltr" data-sf="expDays" value="' + esc(x.expDays || "") + '" placeholder="خالی = پیش‌فرض"></label>'
-      + (drug ? '<label class="hb-usck"><input type="checkbox" data-sf="auto"' + (ex.auto ? " checked" : "") + '> خودکار با خدمات (مثل واکسن؛ فقط با ثبت خدمت کم می‌شود)</label>' : "") + "</section>"
+      + '<section class="hb-stsec"><div class="hb-stg3"><label>نام کالا<input type="text" maxlength="60" data-sf="name" value="' + esc(x.name) + '" placeholder="' + (drug ? "مثلاً واکسن سگانه" : "مثلاً سرنگ ۵ سی‌سی") + '"></label><label>واحد<select data-sf="unit">' + STK_UNITS.concat(x.unit && STK_UNITS.indexOf(x.unit) < 0 ? [x.unit] : []).map(function (u) { return "<option" + (u === (x.unit || "عدد") ? " selected" : "") + ">" + esc(u) + "</option>"; }).join("") + "</select></label></div>"
+      + '<label>بارکد<span class="hb-bcrow"><input type="text" dir="ltr" inputmode="numeric" maxlength="30" data-sf="barcode" value="' + esc(ex.barcode || "") + '" placeholder="اسکن یا تایپ؛ خالی = خودکار"><button type="button" class="btn small ghost" data-hb-bcgen>🔢 خودکار</button></span></label>'
+      + '<div class="hb-stg2">' + stkCombo("maker", "شرکت سازنده", mk, ex.maker || "", "شرکت جدید…") + stkCombo("cat", "گروه", cats, x.cat || "", "گروه جدید…") + "</div>"
+      + '<div class="hb-stg2 hb-stsm"><label>نقطه سفارش<input type="text" inputmode="decimal" dir="ltr" data-sf="min" value="' + esc(x.min || "") + '" placeholder="مثلاً ۱۰"></label><label class="hb-expd">هشدار انقضا (روز قبل)<input type="text" inputmode="numeric" dir="ltr" data-sf="expDays" value="' + esc(x.expDays || "") + '" placeholder="پیش‌فرض"></label></div>'
+      + '<label class="hb-usck hb-needexp"><input type="checkbox" data-sf="needexp"' + (itemNeedExp(Object.assign({ kind: kind }, x)) ? " checked" : "") + '> تاریخ انقضا دارد (در فاکتور خرید پرسیده می‌شود)</label></section>'
+      + '<section class="hb-stsec"><h5>قیمت</h5>' + '<div class="hb-stg2 hb-stpr"><label>قیمت خرید پیش‌فرض<input type="text" inputmode="numeric" dir="ltr" data-sf="buyPrice" value="' + esc(ex.buyPrice ? grp3(ex.buyPrice) : "") + '" placeholder="اختیاری"></label>' + (drug ? '<label>قیمت فروش ثابت<input type="text" inputmode="numeric" dir="ltr" data-sf="sell" value="' + esc(ex.sell ? grp3(ex.sell) : "") + '" placeholder="خالی = خرید + ٪' + toolFa((STK && STK.margin != null) ? STK.margin : 30) + ' سود"></label>' : "") + "</div></section>"
+      + (drug ? '<section class="hb-stsec"><label class="hb-usck"><input type="checkbox" data-sf="auto"' + (ex.auto ? " checked" : "") + '> کسر خودکار با خدمات (مثل واکسن)</label><div class="hb-stlnk" data-hb-stlnk hidden></div></section>' : "")
       + '<label>توضیح<textarea rows="2" maxlength="300" data-sf="note">' + esc(x.note || "") + "</textarea></label>" + (x.id ? '<label class="hb-usck"><input type="checkbox" data-sf="active"' + (x.active ? " checked" : "") + "> فعال</label>" : "")
       + '<p class="hb-err" data-hb-sterr hidden></p><div class="hb-stbar"><button type="button" class="btn primary" data-hb-stsave>ذخیره</button>' + (isNew ? '<button type="button" class="btn ghost" data-hb-stsave2>ذخیره و کالای بعدی</button>' : "") + '<button type="button" class="btn ghost" data-hb-stback>انصراف</button></div></div>';
     stkMsg(h); stkJd = {};
     (function () { var ne = q('[data-sf="needexp"]'), ed = q(".hb-expd"); if (ne && ed) { var tg = function () { ed.hidden = !ne.checked; }; ne.addEventListener("change", tg); tg(); } })();
+    (function () { var au = q('[data-sf="auto"]'), bx = q("[data-hb-stlnk]"), nm = q('[data-sf="name"]'); if (!au || !bx) return; var fill = function () { bx.hidden = !au.checked; if (au.checked) svcLoad(function () { bx.innerHTML = stkLnkHtml(x.id ? x : null, nm.value || x.name); }); }; au.addEventListener("change", fill); fill(); })();
+  }
+  function stkLinkSave(itemId, f, then) {
+    var au = f.querySelector('[data-sf="auto"]'); if (!au || !au.checked || !itemId) { then(); return; }
+    var calls = []; [].forEach.call(f.querySelectorAll("[data-lnk]"), function (c) { var sid = c.getAttribute("data-lnk"), sv = (svcItems || []).filter(function (z) { return z.id === sid; })[0]; if (!sv) return; var qe = f.querySelector('[data-lnkq="' + sid + '"]'), qv = Number(faDigits2(qe ? qe.value : "1")) || 1, old = (sv.stock || []).filter(function (r) { return r.item === itemId; })[0];
+      if (c.checked && (!old || Number(old.qty) !== qv)) calls.push({ id: sid, stock: (sv.stock || []).filter(function (r) { return r.item !== itemId; }).concat([{ item: itemId, qty: qv }]) });
+      else if (!c.checked && old) calls.push({ id: sid, stock: (sv.stock || []).filter(function (r) { return r.item !== itemId; }) }); });
+    var run = function (i) { if (i >= calls.length) { then(); return; } api({ a: "svcStock", t: tokGet(), id: calls[i].id, stock: calls[i].stock }).then(function (j) { if (j && j.ok) (svcItems || []).forEach(function (z) { if (z.id === calls[i].id) z.stock = j.stock; }); run(i + 1); }); };
+    run(0);
   }
   function stkItemForm(x, kind) {
     if (kind !== "equip") return stkItemFormNew(x, kind);
@@ -4311,7 +4327,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     if (t.closest && t.closest("[data-hb-buyform]") && t.matches('[data-bl="cost"],[data-sf="vtot"]')) { var dg = faDigits2(t.value).replace(/[^0-9]/g, ""); t.value = dg ? grp3(dg) : ""; }
     if (t.closest && t.closest("[data-hb-buyform]") && t.matches('[data-bl="qty"],[data-bl="cost"],[data-sf="vtot"]')) buyTot();
   });
-  document.addEventListener("change", function (e) { var t = e.target; if (!t.matches) return; if (t.matches('[data-hb-stuseform] [data-sf="item"]')) stkLotFill(); if (t.matches('[data-hb-buyform] [data-bl="item"]')) { var ln = t.closest(".hb-byl"), it = STK.items.filter(function (i) { return i.id === t.value; })[0], xe = ln && ln.querySelector("[data-bl-x]"); if (xe) xe.hidden = !itemNeedExp(it); var ce = ln && ln.querySelector('[data-bl="cost"]'); if (ce && !ce.value && it && it.x && it.x.buyPrice) { ce.value = grp3(it.x.buyPrice); buyTot(); } } if (t.closest && t.closest("[data-hb-buyform]")) buyTot(); });
+  document.addEventListener("change", function (e) { var t = e.target; if (!t.matches) return; if (t.matches("select[data-combo]")) { var ni = t.parentNode.querySelector("input[data-sf]"); if (ni) { ni.hidden = t.value !== "__new"; if (!ni.hidden) ni.focus(); } return; } if (t.matches('[data-hb-stuseform] [data-sf="item"]')) stkLotFill(); if (t.matches('[data-hb-buyform] [data-bl="item"]')) { var ln = t.closest(".hb-byl"), it = STK.items.filter(function (i) { return i.id === t.value; })[0], xe = ln && ln.querySelector("[data-bl-x]"); if (xe) xe.hidden = !itemNeedExp(it); var ce = ln && ln.querySelector('[data-bl="cost"]'); if (ce && !ce.value && it && it.x && it.x.buyPrice) { ce.value = grp3(it.x.buyPrice); buyTot(); } } if (t.closest && t.closest("[data-hb-buyform]")) buyTot(); });
   document.addEventListener("click", function (e) {
     var t = e.target, b; if (!t.closest || !t.closest("[data-hb-stkbox]")) return;
     if (t.closest("[data-hb-stback]")) { stkRender(); if (isBuyV(stkV)) buyEnter(); return; }
@@ -4339,10 +4355,11 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       if (kind !== "equip") {
         var bc = faDigits2(g("barcode") || "").replace(/\s+/g, ""), dupb = bc && STK.items.filter(function (i) { return i.id !== v.id && i.x && String(i.x.barcode || "") === bc; })[0];
         if (dupb) { stkErr(f, "این بارکد برای «" + dupb.name + "» ثبت شده است."); return; } if (!bc) bc = stkNextBarcode();
-        v.x = Object.assign({ needExp: !!g("needexp"), barcode: bc, maker: g("maker") || null, buyPrice: Number(faDigits2(g("buyPrice") || "").replace(/[^0-9]/g, "")) || null }, kind === "drug" ? { auto: !!g("auto"), sell: Number(faDigits2(g("sell") || "").replace(/[^0-9]/g, "")) || null } : {});
+        var mkv = g("maker") === "__new" ? (g("makernew") || "") : g("maker"); if (v.cat === "__new") v.cat = g("catnew") || "";
+        v.x = Object.assign({ needExp: !!g("needexp"), barcode: bc, maker: mkv || null, buyPrice: Number(faDigits2(g("buyPrice") || "").replace(/[^0-9]/g, "")) || null }, kind === "drug" ? { auto: !!g("auto"), sell: Number(faDigits2(g("sell") || "").replace(/[^0-9]/g, "")) || null } : {});
       }
       if (!v.name) { stkErr(f, "نام را بنویسید."); return; } lock();
-      api({ a: "itemSave", t: tokGet(), v: v }).then(done("ذخیره شد.", function () { if (nxt) { stkItemForm(null, kind); toast("✅ «" + v.name + "» ذخیره شد · کالای بعدی را وارد کنید", 3500); } else if (v.id) stkItem(v.id); else stkRender(); })); return;
+      api({ a: "itemSave", t: tokGet(), v: v }).then(done("ذخیره شد.", function (jr) { var iid = v.id || ((jr && jr.items || []).filter(function (i) { return i.kind === kind && i.name === v.name; })[0] || {}).id; stkLinkSave(iid, f, function () { if (nxt) { stkItemForm(null, kind); toast("✅ «" + v.name + "» ذخیره شد · کالای بعدی را وارد کنید", 3500); } else if (v.id) stkItem(v.id); else stkRender(); }); })); return;
     }
     if (t.closest("[data-hb-stusesave]")) {
       f = t.closest("[data-hb-stuseform]"); var u = { item: g("item"), lot: g("lot"), qty: faDigits2(g("qty")), type: g("type"), pname: g("pname"), note: g("note") };
