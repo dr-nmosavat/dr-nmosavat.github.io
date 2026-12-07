@@ -3346,7 +3346,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   }
   function dbDetail(v) {
     var rest = (Number(v.total) || 0) - (Number(v.paid) || 0), nm = (v.items || []).map(function (r) { return esc(r.name) + (r.qty > 1 ? " ×" + toolFa(r.qty) : ""); });
-    return '<div class="hb-dbd" data-hb-dbd="' + esc(v.id) + '"><p class="hb-dbi">' + (nm.slice(0, 5).join("، ") + (nm.length > 5 ? " و …" : "")) + '</p><p class="hb-invl"><span>مبلغ کل</span><span>' + money(v.total) + '</span></p><p class="hb-invl"><span>پرداخت‌شده</span><span>' + money(v.paid || 0) + '</span></p><p class="hb-invl hb-invtot"><span>' + (rest > 0 ? "مانده" : "تسویه شد ✅") + '</span><span>' + (rest > 0 ? money(rest) : "") + '</span></p><div class="hb-dbb" data-hb-dbb>' + (rest > 0 ? '<button type="button" class="btn small primary" data-hb-dbpay>💰 دریافت</button>' : "") + '' + ((!SECP || (can("c_debtedit") && rest > 0)) ? '<button type="button" class="btn small ghost" data-hb-dbedit>✏️ ویرایش</button>' : "") + '<button type="button" class="btn small ghost" data-hb-dbview>👁 مشاهده</button></div></div>';
+    return '<div class="hb-dbd" data-hb-dbd="' + esc(v.id) + '"><p class="hb-dbi">' + (nm.slice(0, 5).join("، ") + (nm.length > 5 ? " و …" : "")) + '</p><p class="hb-invl"><span>مبلغ کل</span><span>' + money(v.total) + '</span></p><p class="hb-invl"><span>پرداخت‌شده</span><span>' + money(v.paid || 0) + '</span></p><p class="hb-invl hb-invtot' + (rest > 0 ? "" : " hb-invdone") + '"><span>' + (rest > 0 ? "مانده" : "تسویه شد ✅") + '</span><span>' + (rest > 0 ? money(rest) : "") + '</span></p><div class="hb-dbb" data-hb-dbb>' + (rest > 0 ? '<button type="button" class="btn small primary" data-hb-dbpay>💰 دریافت</button>' : "") + '' + ((!SECP || (can("c_debtedit") && rest > 0)) ? '<button type="button" class="btn small ghost" data-hb-dbedit>✏️ ویرایش</button>' : "") + '<button type="button" class="btn small ghost" data-hb-dbview>👁 مشاهده</button></div></div>';
   }
   function dbWrap(id) { var l = document.querySelectorAll('[data-hb-dbr="' + id + '"]'), i; for (i = 0; i < l.length; i++) if (l[i].offsetParent !== null) return l[i]; return null; }
   function dbWide() { try { return window.matchMedia("(min-width:1000px)").matches && /^(cash|cashall)$/.test(root.getAttribute("data-dview")); } catch (e) { return false; } }
@@ -4679,12 +4679,24 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var debts = CA.items.filter(function (x) { return x.status === "pending" || x.status === "partial"; }), ok = CA.items.filter(function (x) { return x.status === "paid" || x.status === "free"; });
     var sum = function (l, f) { return l.reduce(function (t, x) { return t + f(x); }, 0); };
     var row = function (x, due) { return '<button type="button" class="hb-usr hb-refc' + (due ? " hb-cashdue" : " hb-rfdone") + '" data-hb-cashopen="' + esc(x.id) + '"><span><b>' + esc(x.name || "—") + "</b>" + (x.owner ? " · " + esc(x.owner) : "") + "<small>مبلغ " + money(x.total) + (Number(x.paid) ? " · دریافتی " + money(x.paid) : "") + (due ? " · مانده " + money(rest(x)) : "") + (x.method && !due ? " · " + esc(x.method) : "") + "</small></span></button>"; };
-    var grp = function (list, due) { return cashallGroups(list).map(function (g) { return '<h4 class="hb-tdsec hb-cadate">📅 ' + esc(SHD[shDow(g.d)]) + " " + esc(jLabel(g.d)) + " · " + toolFa(g.items.length) + " مورد · " + money(sum(g.items, due ? rest : function (x) { return Number(x.total) || 0; })) + "</h4>" + g.items.map(function (x) { return dbRow(x, false, !due); }).join(""); }).join(""); };
+    CA.open = CA.open || {};
+    var grp = function (list, due) {
+      return cashallGroups(list).map(function (g) {
+        var day = esc(SHD[shDow(g.d)]) + " " + esc(jLabel(g.d)), tot = money(sum(g.items, due ? rest : function (x) { return Number(x.total) || 0; })), body = g.items.map(function (x) { return dbRow(x, false, !due); }).join("");
+        if (due) return '<h4 class="hb-tdsec hb-cadate">📅 ' + day + " · " + toolFa(g.items.length) + " مورد · " + tot + "</h4>" + body;
+        var op = !!CA.open[g.d];
+        return '<div class="hb-cag' + (op ? " open" : "") + '"><button type="button" class="hb-cagh" data-hb-cagt="' + esc(g.d) + '"><span class="hb-cagd">📅 ' + day + '</span><span class="hb-cagc">' + toolFa(g.items.length) + ' مورد</span><b class="hb-cags">' + tot + '</b><i class="hb-arw">▾</i></button><div class="hb-cagb"' + (op ? "" : " hidden") + ">" + body + "</div></div>";
+      }).join("");
+    };
     bx.innerHTML = '<div class="hb-ptform"><div class="hb-cabk"><button type="button" class="btn small ghost" data-hb-caback>→ برگشت</button></div><div class="seg hb-shtabs">' + [[7, "۷ روز"], [30, "۳۰ روز"], [90, "۹۰ روز"]].map(function (r) { return '<button type="button" class="btn small ' + (CA.range === r[0] ? "primary" : "ghost") + '" data-hb-carange="' + r[0] + '">' + r[1] + " اخیر</button>"; }).join("") + '</div><div class="hb-rcsum"><span>جمع بدهی همهٔ روزها · ' + toolFa(debts.length) + " مورد</span><b>" + money(sum(debts, rest)) + "</b></div>"
       + '<h4 class="hb-tdsec hb-tdsecp">💳 بدهی‌ها (' + toolFa(debts.length) + ")</h4>" + (debts.length ? grp(debts, true) : '<p class="hb-qmsg">بدهی‌ای نیست.</p>')
       + '<hr class="hb-rfline"><h4 class="hb-tdsec">✅ تسویه‌شده‌ها در ' + toolFa(CA.range) + " روز اخیر (" + toolFa(ok.length) + " · " + money(sum(ok, function (x) { return Number(x.total) || 0; })) + ")</h4>" + (ok.length ? grp(ok, false) : '<p class="hb-qmsg">موردی نیست.</p>') + "</div>";
     dbPaneInit(); dbReopen();
   }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-hb-cagt]"); if (!b) return; var d = b.getAttribute("data-hb-cagt"), g = b.closest(".hb-cag"), body = g && g.querySelector(".hb-cagb"); if (!body) return;
+    var op = body.hidden; body.hidden = !op; g.classList.toggle("open", op); CA.open = CA.open || {}; CA.open[d] = op;
+  });
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hb-carange]"); if (!b) return; CA.range = +b.getAttribute("data-hb-carange"); cashallEnter(); });
   function cashEnter() {
     var bx = cashBox(); if (!bx) return; bx.innerHTML = '<div class="hb-ptform"><p class="hb-qmsg">در حال بارگذاری…</p></div>';
