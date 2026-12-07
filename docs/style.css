@@ -3573,3 +3573,9 @@ body.hb-hcol .hb-fl .hb-ff .hb-lg { height: 22px; } body.hb-hcol .hb-fl .hb-fb {
 .hb-tdswtop [data-hb-fxg] small { font-size: 12px !important; color: #fff !important; opacity: .95; font-weight: 700; line-height: 1.4; }
 html body .hb-tdswtop .btn small, html body .hb-tdswtop [data-hb-fxg] small { font-size: 12px !important; font-weight: 700 !important; color: #fff !important; opacity: 1; line-height: 1.35 !important; margin-top: 1px !important; }
 html body .hb-tdswtop [data-hb-fxg]:not(.hb-fxon) small { color: #4a5f7d !important; }
+/* header logo: crisp horizontal lockup, no face mixing while flipping */
+.hb-fl .hb-ff .hb-lg { height: 26px; filter: none !important; }
+body.hb-hcol .hb-fl .hb-ff .hb-lg { height: 20px; }
+.hb-fl .hb-ff, .hb-fl .hb-fb { -webkit-transform: rotateY(0deg); transform: rotateY(0deg); transition: opacity .25s ease .12s; }
+.hb-fl .hb-fb { -webkit-transform: rotateY(180deg); transform: rotateY(180deg); opacity: 0; }
+.hb-appnm.hb-flip .hb-fl .hb-ff { opacity: 0; } .hb-appnm.hb-flip .hb-fl .hb-fb { opacity: 1; }
