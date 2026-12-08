@@ -3778,3 +3778,6 @@ html body .hb-qscan { flex: 0 0 46px; width: 46px; height: 46px; min-height: 46p
 .hb-cnt { display: grid; grid-template-columns: 1fr 96px 84px; gap: 8px; align-items: center; padding: 8px 4px; border-bottom: 1px solid rgba(0,0,0,.08); } .hb-cnt[hidden] { display: none; } .hb-cnt span b { display: block; } .hb-cnt small { color: #667; } .hb-cnt input { min-height: 40px; text-align: center; } .hb-cnt em { font-style: normal; font-size: 13px; text-align: center; font-weight: 700; } .hb-cnt em.ok { color: #1a7a3c; } .hb-cnt em.bad { color: #c62828; } .hb-cnt em.up { color: #1f5aa6; }
 @media (max-width: 520px) { .hb-shrng { grid-template-columns: 1fr 1fr; } .hb-shrng .btn { grid-column: 1 / -1; } .hb-cnt { grid-template-columns: 1fr 84px 66px; } }
 .hb-cnt em { direction: ltr; unicode-bidi: plaintext; }
+
+/* افزودن کالا به فاکتور پرونده */
+.hb-ivsb { margin: 12px 0; padding: 10px; border: 1.5px dashed #1f5aa6; border-radius: 12px; background: rgba(31,90,166,.04); } .hb-ivsh { font-weight: 700; margin-bottom: 8px; } .hb-ivsbt { display: flex; gap: 8px; flex-wrap: wrap; } .hb-ivsbt .btn { flex: 1; min-height: 44px; } .hb-ivsf { margin-top: 10px; }
