@@ -4291,6 +4291,17 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var t = e.target; if (!t.closest) return; var b;
     if (t.closest("[data-hb-scanx]") || (t.hasAttribute && t.hasAttribute("data-hb-scanm"))) { scanClose(); return; }
     if (t.closest("[data-hb-scanok]")) { var inp = document.querySelector("[data-hb-scanin]"); if (inp && inp.value.trim()) scanDone(faDigits2(inp.value)); return; }
+    if ((b = t.closest("[data-hb-scanrow]"))) {
+      var srow = b.closest(".hb-byl"), ssale = !!srow.querySelector('[data-sl="item"]');
+      scanBarcode(function (code) {
+        var it = scanItemBy(code, ssale ? "drug" : buyKind); if (!it) { toast("⚠️ کالایی با این بارکد پیدا نشد: " + code, 4500); return; }
+        var sel = srow.querySelector(ssale ? '[data-sl="item"]' : '[data-bl="item"]');
+        if (![].some.call(sel.options, function (o) { return o.value === it.id; })) { toast("⚠️ «" + it.name + "» " + (ssale ? "موجودی ندارد." : "در این لیست نیست."), 4500); return; }
+        sel.value = it.id; sel.dispatchEvent(new Event("change", { bubbles: true }));
+        if (!ssale) { var ce = srow.querySelector('[data-bl="cost"]'); if (ce && !ce.value && it.x && it.x.buyPrice) { ce.value = grp3(it.x.buyPrice); buyTot(); } }
+        var qe = srow.querySelector(ssale ? '[data-sl="qty"]' : '[data-bl="qty"]'); if (qe) qe.focus(); toast("✅ " + it.name, 2200);
+      }); return;
+    }
     if ((b = t.closest("[data-hb-scan]"))) {
       var w = b.getAttribute("data-hb-scan");
       scanBarcode(function (code) {
@@ -4401,11 +4412,11 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   }
   function itemNeedExp(it) { if (!it) return false; if (it.x && it.x.needExp !== undefined && it.x.needExp !== null) return !!it.x.needExp; return it.kind === "drug"; }
   function rowHtml(k, opts, extra) {
-    return '<div class="hb-byl' + (k === "sl" ? " hb-sl" : "") + '"><div class="hb-byt1"><span class="hb-bn"></span><label class="hb-bc hb-bsel">کالا<select data-' + (k === "sl" ? "sl" : "bl") + '="item"' + (k === "sl" ? "" : ' aria-label="کالا"') + '><option value="">— انتخاب کنید —</option>' + opts + '</select></label><button type="button" class="hb-qb" data-hb-' + (k === "sl" ? "sldel" : "bldel") + '" aria-label="حذف">✕</button></div>'
+    return '<div class="hb-byl' + (k === "sl" ? " hb-sl" : "") + '"><div class="hb-byt1"><span class="hb-bn"></span><label class="hb-bc hb-bsel">کالا<select data-' + (k === "sl" ? "sl" : "bl") + '="item"' + (k === "sl" ? "" : ' aria-label="کالا"') + '><option value="">— انتخاب کنید —</option>' + opts + '</select></label><button type="button" class="hb-qb hb-qscan" data-hb-scanrow aria-label="اسکن بارکد">📷</button><button type="button" class="hb-qb" data-hb-' + (k === "sl" ? "sldel" : "bldel") + '" aria-label="حذف">✕</button></div>'
       + '<div class="hb-byt2"><label class="hb-bc">تعداد<input type="text" inputmode="decimal" dir="ltr" data-' + (k === "sl" ? "sl" : "bl") + '="qty" ' + (k === "sl" ? 'value="1"' : 'placeholder="۰"') + '></label><label class="hb-bc">' + (k === "sl" ? "قیمت واحد" : "قیمت خرید واحد") + '<input type="text" inputmode="numeric" dir="ltr" data-' + (k === "sl" ? "sl" : "bl") + '="' + (k === "sl" ? "price" : "cost") + '" placeholder="۰"></label><label class="hb-bc">جمع ردیف<div class="hb-bbox"><b data-' + (k === "sl" ? "sl-sum" : "bl-sum") + '>۰</b></div></label></div>' + (extra || "") + "</div>";
   }
   function buyLine() {
-    return '<div class="hb-byl hb-ivr"><div class="hb-ivg"><span class="hb-ivn"></span><select data-bl="item" aria-label="شرح کالا"><option value="">— شرح کالا —</option>' + stkOpts(buyKind) + '</select><input type="text" inputmode="decimal" dir="ltr" data-bl="qty" placeholder="تعداد" aria-label="تعداد"><input type="text" inputmode="numeric" dir="ltr" data-bl="cost" placeholder="قیمت واحد" aria-label="قیمت واحد"><b class="hb-ivs" data-bl-sum>۰</b><button type="button" class="hb-qb" data-hb-bldel aria-label="حذف">✕</button></div>'
+    return '<div class="hb-byl hb-ivr"><div class="hb-ivg"><span class="hb-ivn"></span><select data-bl="item" aria-label="شرح کالا"><option value="">— شرح کالا —</option>' + stkOpts(buyKind) + '</select><button type="button" class="hb-qb hb-qscan" data-hb-scanrow aria-label="اسکن بارکد">📷</button><input type="text" inputmode="decimal" dir="ltr" data-bl="qty" placeholder="تعداد" aria-label="تعداد"><input type="text" inputmode="numeric" dir="ltr" data-bl="cost" placeholder="قیمت واحد" aria-label="قیمت واحد"><b class="hb-ivs" data-bl-sum>۰</b><button type="button" class="hb-qb" data-hb-bldel aria-label="حذف">✕</button></div>'
       + '<div class="hb-ivx" data-bl-x><span class="hb-ivxl">انقضا <em data-bl-req>اختیاری</em></span>' + expSel("") + '<input type="text" dir="ltr" maxlength="30" data-bl="lot" placeholder="سری (اختیاری)" aria-label="سری"></div></div>';
   }
   function buyForm() {
