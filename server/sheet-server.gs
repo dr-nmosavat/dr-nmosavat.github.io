@@ -2067,9 +2067,33 @@ function patSave_(b) {
   if (v.paid !== undefined) r.paid = v.paid ? '1' : '';
   if (v.pay !== undefined) r.pay = clip_(v.pay, 20);
   r.updated = nowIso_(); writeRow_(sh, PT_COLS, r, r._row || 0);
+  try { clientSync_(r, rows); } catch (ec) {}   // v46: دفتر مراجعین (هر سرپرست یک ردیف)
   if (!b.id && !sib.length) { try { msgAutoNow_('reg', r.pkey); } catch (em) {} }   // پیام «ثبت پرونده» اگر حالتش خودکار باشد
   if (b.role === 'dr' && r.note && r.date === today_()) { try { qMarkDone_(r); } catch (eq) {} }
   return { ok: true, item: patOut_(r) };
+}
+// ======================= v46: دفتر مراجعین (شیت Clients): هر سرپرست یک ردیف، حتی اگر پرونده‌اش بعداً حذف شود می‌ماند =======================
+var CL_COLS = ['key', 'owner', 'phone', 'pets', 'fnos', 'visits', 'first', 'last', 'updated'];
+function clKey_(x) { var p = String(x.phone || '').replace(/[^0-9]/g, ''); if (p) return p.slice(-10); var o = norm_(x.owner || x.name); return o ? 'N:' + o : ''; }
+function clBuild_(key, all) {
+  var mine = all.filter(function (x) { return x.deleted !== '1' && clKey_(x) === key; }); if (!mine.length) return null;
+  mine.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  var pets = [], fnos = [], lastRow = mine[mine.length - 1];
+  mine.forEach(function (x) { var pn = x.name + (x.species ? ' (' + x.species + ')' : ''); if (pets.indexOf(pn) < 0) pets.push(pn); if (x.fno && fnos.indexOf(x.fno) < 0) fnos.push(x.fno); });
+  return { key: key, owner: lastRow.owner || '', phone: lastRow.phone || '', pets: pets.join('، '), fnos: fnos.join('، '), visits: String(mine.length), first: mine[0].date, last: lastRow.date, updated: nowIso_() };
+}
+function clientSync_(r, rows) {
+  var key = clKey_(r); if (!key) return; var all = rows.indexOf(r) > -1 ? rows : rows.concat([r]), o = clBuild_(key, all); if (!o) return;
+  var sh = hsheet_('Clients', CL_COLS), ex = readAll_(sh, CL_COLS).filter(function (x) { return x.key === key; })[0];
+  writeRow_(sh, CL_COLS, o, ex ? ex._row : 0);
+}
+function clientsBackfill() {   // یک بار از ویرایشگر اجرا کنید: همهٔ پرونده‌های قبلی را در شیت Clients می‌ریزد
+  var all = readAll_(hsheet_('Patients', PT_COLS), PT_COLS), keys = {}, sh = hsheet_('Clients', CL_COLS), ex = {}, n = 0;
+  readAll_(sh, CL_COLS).forEach(function (x) { ex[x.key] = x; });
+  all.forEach(function (x) { var k = clKey_(x); if (k) keys[k] = 1; });
+  Object.keys(keys).forEach(function (k) { var o = clBuild_(k, all); if (!o) return; writeRow_(sh, CL_COLS, o, ex[k] ? ex[k]._row : 0); n++; });
+  try { SpreadsheetApp.getUi().alert('دفتر مراجعین ساخته شد: ' + n + ' سرپرست.'); } catch (e) {}
+  return n;
 }
 function patPatient_(b) {
   var sh = hsheet_('Patients', PT_COLS), rows = readAll_(sh, PT_COLS), v = b.v || {}, n = 0, i;
@@ -2112,6 +2136,7 @@ var LOOK = {
     widths: [130, 140, 110, 110, 130, 110, 80, 110, 120, 100, 120, 90, 150, 150, 90, 100, 90, 130, 150, 120], clip: [2, 11], gray: [2, 11], green: [1, 16], del: 15 },
   Patients: { color: '#0e7490', labels: ['شناسهٔ مراجعه', 'شناسهٔ بیمار', 'ثبت شد', 'ویرایش', 'تاریخ مراجعه', 'نام پت', 'گونه', 'نژاد', 'سرپرست', 'تلفن (محرمانه)', 'دلیل / تشخیص', 'یادداشت', 'تاریخ پیگیری', 'کد شناسنامه', 'حذف‌شده؟ (۱=بله)', 'هزینه (تومان)', 'پرداخت‌شده؟ (۱=بله)', 'روش پرداخت', 'شمارهٔ پرونده'],
     widths: [110, 100, 150, 150, 100, 110, 80, 110, 130, 130, 200, 260, 100, 110, 90, 110, 110, 110, 120], clip: [12], gray: [2, 3, 4, 14], del: 15 },
+  Clients: { color: '#0369a1', labels: ['کلید (تلفن)', 'سرپرست', 'تلفن (محرمانه)', 'پت‌ها', 'شمارهٔ پرونده‌ها', 'تعداد مراجعه', 'اولین مراجعه', 'آخرین مراجعه', 'ویرایش'], widths: [120, 150, 130, 240, 170, 90, 110, 110, 150], gray: [1, 9] },
   Activity: { color: '#475569', labels: ['روز', 'ساعت', 'نوع', 'شناسه', 'نام'], widths: [100, 80, 80, 120, 140], gray: [1, 2, 3] },
   Services: { color: '#7c3aed', labels: ['شناسه', 'خدمت', 'قیمت (تومان)', 'فعال؟ (۱=بله)', 'ترتیب', 'ویرایش'], widths: [100, 220, 140, 100, 70, 150], gray: [1, 6] },
   Invoices: { color: '#be123c', labels: ['شناسهٔ فاکتور', 'ثبت شد', 'ویرایش', 'تاریخ', 'شناسهٔ بیمار', 'شناسهٔ مراجعه', 'نام پت', 'سرپرست', 'تلفن', 'ردیف‌ها (JSON)', 'جمع', 'تخفیف', 'مبلغ نهایی', 'وضعیت', 'پرداخت‌شده', 'روش پرداخت', 'زمان پرداخت', 'توضیح', 'مالیات (تومان)'],
