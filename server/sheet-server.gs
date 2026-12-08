@@ -132,7 +132,7 @@ function str_(v) {
 }
 // ---- تاریخ شمسی در شیت ----
 // در شیت شمسی نوشته می‌شود (مثل 1405/09/01 یا 1405/09/01 14:30:00)؛ هنگام خواندن برای محاسبه‌ها به میلادی برمی‌گردد.
-var DATE_KEYS = { birth: 1, created: 1, updated: 1, date: 1, follow: 1, next: 1, end: 1, time: 1, day: 1, approved: 1 };
+var DATE_KEYS = { first: 1, last: 1, birth: 1, created: 1, updated: 1, date: 1, follow: 1, next: 1, end: 1, time: 1, day: 1, approved: 1 };
 function g2jStr_(v) {
   var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?))?$/.exec(String(v || '')); if (!m || +m[1] < 1900) return v;
   var j = jalali_(m[1] + '-' + m[2] + '-' + m[3]), p = function (n) { return (n < 10 ? '0' : '') + n; };
