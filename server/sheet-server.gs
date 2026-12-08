@@ -1923,7 +1923,7 @@ function invSave_(b) {   // فقط دکتر: صدور/ویرایش فاکتور 
     if (r._row) {
       if (r.status === 'free') return { ok: false, err: 'free' };
       v.date = r.date; v.pkey = r.pkey; v.vid = r.vid; v.name = r.name; v.owner = r.owner; v.phone = r.phone; v.note = r.note; v.disc = num_(r.disc); v.tax = num_(r.tax) > 0; v.free = false;
-    } else { v.disc = 0; v.tax = false; v.free = false; }
+    } else { v.disc = 0; v.tax = !!v.tax; v.free = false; }
     var sdl = stkData_(), mgl = stkMargin_(), oldL = []; try { oldL = JSON.parse(r.items || '[]'); } catch (eo) {}
     var allow = function (it) { return it && it.kind === 'drug' && it.active !== '0' && (xParse_(it.x).shop ? okSh : okPh); };
     var keepL = oldL.filter(function (x) { return !(x.item && allow(sdl.by[x.item])); });
