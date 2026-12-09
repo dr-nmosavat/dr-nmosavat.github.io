@@ -1488,7 +1488,7 @@ function doGet(e) {
   }
   if (p.action === 'spin') return json_(spin_(p));
   if (p.action === 'verify') return verifyPage_(p);
-  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v46-final' });
+  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v46-com' });
 }
 
 // ======================= چرخ هدیه =======================
@@ -1918,7 +1918,7 @@ function openOf_(pkey) {   // نام بخش‌هایی که هنوز کارشا�
   if (!OPEN_MAP_) { OPEN_MAP_ = {}; try { readAll_(hsheet_('Refs', REF_COLS), REF_COLS).forEach(function (x) { if (x.pkey && (x.status === 'open' || x.status === 'result')) { var l = OPEN_MAP_[x.pkey] || (OPEN_MAP_[x.pkey] = []); if (x.toName && l.indexOf(x.toName) < 0) l.push(x.toName); } }); } catch (e) {} }
   return OPEN_MAP_[pkey] || [];
 }
-function invOut_(r) { var items = []; try { items = JSON.parse(r.items || '[]'); } catch (e) {} if (!can_('rep_dr')) items = items.map(function (x) { var o = {}; for (var k in x) if (k !== 'cost' && k !== 'pct') o[k] = x[k]; return o; });
+function invOut_(r) { var items = []; try { items = JSON.parse(r.items || '[]'); } catch (e) {} if (!can_('rep_dr')) items = items.map(function (x) { var o = {}; for (var k in x) if (k !== 'cost' && k !== 'pct' && k !== 'com' && k !== 'comPct') o[k] = x[k]; return o; });
   return { id: r.id, date: r.date, pkey: r.pkey, vid: r.vid, name: r.name, owner: r.owner, phone: r.phone, items: items, sub: num_(r.sub), disc: num_(r.disc), total: num_(r.total), status: r.status, paid: num_(r.paid), method: r.method, paidAt: r.paidAt, note: r.note, tax: num_(r.tax), payBy: r.payBy || '', openAt: openOf_(r.pkey) }; }
 var INV_INT_ = false;   // true فقط وقتی refDone_ داخلی فاکتور را به‌روز می‌کند
 function invSave_(b) {   // فقط دکتر: صدور/ویرایش فاکتور یک مراجعه
@@ -1961,6 +1961,22 @@ function invSave_(b) {   // فقط دکتر: صدور/ویرایش فاکتور 
     o.cost = sv ? num_(sv.cost) : 0; o.pct = sv && sv.pct !== '' && sv.pct != null ? num_(sv.pct) : defPct_(); });
   items.forEach(function (o) { if (o.item) return; var sv1 = svMap[o.name], rt = svRepEff_(o.name, sv1 ? sv1.rep : ''); if (rt) o.rt = rt; });
   items.forEach(function (o) { if (o.item) return; if (o.doc) return; var old = oldMap[o.name]; if (old) { if (old.doc) o.doc = old.doc; } else o.doc = { id: myId_(), name: myName_() }; });   // v46: کارکرد دکتر؛ ردیف تازه به نام صادرکننده، ردیف قدیمی بی‌نام می‌ماند
+  // v46: پورسانت دکتر از سود کالاهای داروخانه/پت‌شاپ که به فاکتور پرونده‌اش اضافه می‌شود (پیش‌فرض خاموش؛ تنظیم در cfg: com_on، com_ph، com_sh)
+  try {
+    var oldAll = []; try { oldAll = JSON.parse(r.items || '[]'); } catch (eo2) {}
+    var cfC = cfgAll_(), comOn = cfC.com_on === true || cfC.com_on === 1 || cfC.com_on === '1', goods = items.filter(function (o) { return o.item; });
+    if (goods.length) {
+      var wts = {}, wsum = 0, wnm = {}; items.forEach(function (o) { if (o.item || !o.doc || !o.doc.id) return; var g = num_(o.qty) * num_(o.price); wts[o.doc.id] = (wts[o.doc.id] || 0) + g; wnm[o.doc.id] = o.doc.name; wsum += g; });
+      var sdc = stkData_();
+      goods.forEach(function (o) {
+        var was = oldAll.filter(function (y) { return y.item === o.item && y.qty === o.qty && y.price === o.price && y.com; })[0];
+        if (was) { o.com = was.com; o.comPct = was.comPct; return; }
+        if (!comOn || wsum <= 0) return; var it = sdc.by[o.item]; if (!it) return;
+        var pct = xParse_(it.x).shop ? num_(cfC.com_sh) : num_(cfC.com_ph), profit = o.qty * (o.price - num_(o.cost)); if (!(pct > 0) || !(num_(o.cost) > 0) || !(profit > 0)) return;   // بدون قیمت خرید، سود معلوم نیست
+        var tot = profit * pct / 100; o.comPct = pct; o.com = Object.keys(wts).map(function (k) { return { id: k, name: wnm[k], amt: Math.round(tot * wts[k] / wsum) }; });
+      });
+    }
+  } catch (ecm) {}
   var sub = items.reduce(function (t, x) { return t + x.qty * x.price; }, 0), disc = Math.min(sub, num_(v.disc));
   r.date = date_(v.date) || today_(); r.pkey = /^PT-[A-Z0-9]{5,10}$/.test(String(v.pkey || '')) ? v.pkey : ''; r.vid = clip_(v.vid, 20);
   r.name = clip_(v.name, 40); r.owner = clip_(v.owner, 40); r.phone = String(v.phone || '').replace(/[^0-9+]/g, '').slice(0, 16);
@@ -2037,21 +2053,22 @@ function expList_(b) {   // گزارش انقضا: سری‌های دارای م
 function workList_(b) {
   var any = can_('users') || can_('rep_dr') || can_('c_workall'); if (!any && !can_('c_work')) return { ok: false, err: 'auth' };
   var from = date_(b.from) || today_().slice(0, 8) + '01', to = date_(b.to) || today_(), uid = (b.uid && any) ? String(b.uid) : myId_(), dp = defPct_();
-  var docs = {}, out = [], tot = { gross: 0, share: 0, paidShare: 0, openShare: 0 }, dT = {}, allMode = any && uid === '*';
+  var docs = {}, out = [], tot = { gross: 0, share: 0, com: 0, paidShare: 0, openShare: 0 }, dT = {}, allMode = any && uid === '*';
   readAll_(hsheet_('Invoices', INV_COLS), INV_COLS).forEach(function (r) {
     if (r.status === 'void' || r.status === 'free' || r.date < from || r.date > to) return;
     var its = []; try { its = JSON.parse(r.items || '[]'); } catch (e) {}
-    var mine = [], gross = 0, sh = 0;
+    var mine = [], gross = 0, sh = 0, comS = 0, comL = [];
     its.forEach(function (x) {
+      if (x.item && x.com) { x.com.forEach(function (cm) { var dd2 = dT[cm.id] || (dT[cm.id] = { id: cm.id, name: cm.name || cm.id, gross: 0, share: 0, paidShare: 0, openShare: 0 }), tl2 = num_(r.total), fl2 = tl2 > 0 ? Math.min(1, num_(r.paid) / tl2) : 0; dd2.share += num_(cm.amt); dd2.paidShare += num_(cm.amt) * fl2; dd2.openShare += num_(cm.amt) * (1 - fl2); if (allMode || String(cm.id) === uid) { comS += num_(cm.amt); comL.push({ name: x.name, qty: num_(x.qty), amt: Math.round(num_(cm.amt)), doc: allMode ? cm.name : '' }); docs[cm.id] = cm.name || cm.id; } }); return; }
       if (x.item || !x.doc || !x.doc.id) return; docs[x.doc.id] = x.doc.name || x.doc.id; if (!allMode && String(x.doc.id) !== uid) return;
       var qy = num_(x.qty), pr = num_(x.price), g = qy * pr, c = qy * num_(x.cost), pc = (x.pct === undefined || x.pct === null || x.pct === '') ? dp : num_(x.pct), ls = (g - c) * pc / 100;
       gross += g; sh += ls; mine.push({ name: x.name, qty: qy, price: pr, share: Math.round(ls), doc: allMode ? (x.doc.name || x.doc.id) : '' });
       var dd = dT[x.doc.id] || (dT[x.doc.id] = { id: x.doc.id, name: x.doc.name || x.doc.id, gross: 0, share: 0, paidShare: 0, openShare: 0 }), tl = num_(r.total), fl = tl > 0 ? Math.min(1, num_(r.paid) / tl) : 0; dd.gross += g; dd.share += ls; dd.paidShare += ls * fl; dd.openShare += ls * (1 - fl);
     });
-    if (!mine.length) return;
-    var total = num_(r.total), paid = num_(r.paid), f = total > 0 ? Math.min(1, paid / total) : 0, ps = sh * f;
-    tot.gross += gross; tot.share += sh; tot.paidShare += ps; tot.openShare += sh - ps;
-    out.push({ id: r.id, date: r.date, pkey: r.pkey, name: r.name, owner: r.owner, status: r.status, total: total, paid: paid, gross: Math.round(gross), share: Math.round(sh), paidShare: Math.round(ps), lines: mine });
+    if (!mine.length && !comS) return;
+    var total = num_(r.total), paid = num_(r.paid), f = total > 0 ? Math.min(1, paid / total) : 0, ps = (sh + comS) * f;
+    tot.gross += gross; tot.share += sh + comS; tot.com += comS; tot.paidShare += ps; tot.openShare += sh + comS - ps;
+    out.push({ id: r.id, date: r.date, pkey: r.pkey, name: r.name, owner: r.owner, status: r.status, total: total, paid: paid, gross: Math.round(gross), share: Math.round(sh + comS), com: Math.round(comS), comLines: comL, paidShare: Math.round(ps), lines: mine });
   });
   out.sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; });
   Object.keys(tot).forEach(function (k) { tot[k] = Math.round(tot[k]); });
