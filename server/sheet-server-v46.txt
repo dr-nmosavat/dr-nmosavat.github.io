@@ -2290,7 +2290,7 @@ function testSms() {
 }
 function formatSheets() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), done = [];
-  try { hsheet_('Patients', PT_COLS); hsheet_('SMS', SMS_COLS); hsheet_('Activity', ACT_COLS); hsheet_('Appts', AP_COLS); svSheet_(); hsheet_('Invoices', INV_COLS); hsheet_('Queue', Q_COLS); hsheet_('Repeats', REP_COLS); } catch (ee) { lastLookError_ = 'ensure: ' + String(ee); }   // ساخت تب‌های جدید حتی قبل از اولین استفاده
+  try { hsheet_('Patients', PT_COLS); hsheet_('SMS', SMS_COLS); hsheet_('Activity', ACT_COLS); hsheet_('Appts', AP_COLS); svSheet_(); hsheet_('Invoices', INV_COLS); hsheet_('Queue', Q_COLS); hsheet_('Repeats', REP_COLS); hsheet_('Payments', PAY_COLS); hsheet_('Clients', CL_COLS); } catch (ee) { lastLookError_ = 'ensure: ' + String(ee); }   // ساخت تب‌های جدید حتی قبل از اولین استفاده
   try { migrate_(ss); } catch (em) { lastLookError_ = 'migrate: ' + String(em); }
   [['Pets', PET_COLS], ['SMS', SMS_COLS], ['Patients', PT_COLS], ['Activity', ACT_COLS], ['Appts', AP_COLS], ['Invoices', INV_COLS], ['Queue', Q_COLS], ['Repeats', REP_COLS], ['Records', REC_COLS], ['Adoptions', AD_COLS], ['PetReqs', PR_COLS]].forEach(function (x) { try { convDates_(x[0], x[1]); } catch (ec) { lastLookError_ = 'dates: ' + String(ec); } });
   Object.keys(LOOK).forEach(function (name) {
