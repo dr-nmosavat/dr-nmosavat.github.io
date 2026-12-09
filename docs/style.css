@@ -3826,3 +3826,9 @@ html body .hb-sl .hb-ivg input[data-sl="price"], html body .hb-sl .hb-ivg input[
 .hb-wkrow { margin: 8px 0; padding: 10px 12px; border: 1px solid #cfdbe9; border-radius: 12px; background: #fff; } .hb-wkrow.no { border-color: #f0c27a; background: #fffaf2; }
 .hb-wkh { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; } .hb-wkh em { margin-inline-start: auto; font-style: normal; font-size: 12.5px; font-weight: 700; } .hb-wkrow.ok em { color: #1a7a3c; } .hb-wkrow.no em { color: #b36b00; }
 .hb-wkrow small { display: block; color: #667; margin: 3px 0 6px; } .hb-wkn { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+
+.hb-ftabs.five { grid-template-columns: repeat(5, 1fr); gap: 4px; } .hb-ftabs.five .btn { font-size: 11.5px; padding: 6px 1px; }
+.hb-expc { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin: 10px 0; } .hb-expc label { margin: 0; } .hb-expc .btn { min-height: 44px; }
+.hb-wkb { display: block; width: 100%; text-align: right; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; } .hb-wkd { margin-top: 8px; } .hb-wkd table { width: 100%; font-size: 13px; }
+.hb-svl { display: grid; grid-template-columns: 1fr 64px 34px; gap: 6px; margin: 8px 0; align-items: center; } .hb-svl select, .hb-svl input { height: 44px; min-height: 44px; }
+.hb-expps { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .hb-expps .btn { flex: 1 1 28%; min-height: 44px; }

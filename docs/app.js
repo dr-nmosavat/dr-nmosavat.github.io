@@ -1374,7 +1374,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function myPerms() { var m = null; try { m = JSON.parse(localStorage.getItem("dm_hb_me") || "null"); } catch (x) {} if (m && m.perms && m.v38) return m.perms; return SECP ? SEC_DEF_C : ["*"]; }
   function can(p) { var ps = myPerms(); return ps.indexOf("*") > -1 || ps.indexOf(p) > -1; }
   function hasDept() { return myPerms().some(function (x) { return x === "*" || /^d_/.test(x); }); }
-  var VIEW_PERM = { today: ["today"], pt: ["patients"], appt: ["appts"], rep: ["rep_day", "rep_dr"], svc: ["tariff"], list: ["book"], req: ["book"], code: ["book"], "new": ["book"], adopt: ["adopt"], refs: ["refer", "@dept"], cash: ["inv_view"], cashall: ["inv_view"], mine: ["clinical", "@dept"], msgs: ["msg_send", "msg_cfg"], pharm: ["buy_entry", "stock_mgr"], store: ["buy_entry", "stock_mgr"], equip: ["buy_entry", "stock_mgr"], buy: ["buy_entry", "stock_mgr"], buyc: ["buy_entry", "stock_mgr"], pdef: ["stock_mgr"], sdef: ["stock_mgr"], psale: ["inv_issue", "c_sellph"], shp: ["buy_entry", "stock_mgr", "c_sellsh", "c_defsh", "c_buysh"], shbuy: ["buy_entry", "stock_mgr", "c_buysh"], shdef: ["stock_mgr", "c_defsh"], shsale: ["inv_issue", "c_sellsh"], work: ["c_work", "rep_dr"] };
+  var VIEW_PERM = { today: ["today"], pt: ["patients"], appt: ["appts"], rep: ["rep_day", "rep_dr"], svc: ["tariff"], list: ["book"], req: ["book"], code: ["book"], "new": ["book"], adopt: ["adopt"], refs: ["refer", "@dept"], cash: ["inv_view"], cashall: ["inv_view"], mine: ["clinical", "@dept"], msgs: ["msg_send", "msg_cfg"], pharm: ["buy_entry", "stock_mgr"], store: ["buy_entry", "stock_mgr"], equip: ["buy_entry", "stock_mgr"], buy: ["buy_entry", "stock_mgr"], buyc: ["buy_entry", "stock_mgr"], pdef: ["stock_mgr"], sdef: ["stock_mgr"], psale: ["inv_issue", "c_sellph"], shp: ["buy_entry", "stock_mgr", "c_sellsh", "c_defsh", "c_buysh"], shbuy: ["buy_entry", "stock_mgr", "c_buysh"], shdef: ["stock_mgr", "c_defsh"], shsale: ["inv_issue", "c_sellsh"], work: ["c_work", "c_workall", "rep_dr"] };
   function deptsGet() { try { return JSON.parse(localStorage.getItem("dm_hb_depts") || "[]") || []; } catch (x) { return []; } }
   function deptOne(k) { return deptsGet().filter(function (x) { return x.key === k; })[0] || null; }
   function deptIcon(n) { n = String(n || ""); var dd = deptsGet().filter(function (x) { return x.name === n && x.icon; })[0]; if (dd) return dd.icon; return /آزمایش|لب|lab/i.test(n) ? "🧪" : /رادیو|تصویر|سونو|x-?ray/i.test(n) ? "🩻" : /جراح/.test(n) ? "🔪" : /دندان/.test(n) ? "🦷" : /بستری|icu/i.test(n) ? "🛏" : "🏥"; }
@@ -1728,7 +1728,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
         ds.forEach(function (d) { [["t", "📅 امروز"], ["a", "👥 همه بیماران"], ["r", "🔁 ارجاعات"]].forEach(function (x) { var k = "c_" + x[0] + "_" + d.key; if (!/^c_[a-z0-9_]{1,24}$/.test(k)) return; var gr = "بخش " + d.name; if (!by[k] || by[k].label !== x[1] || by[k].group !== gr) { by[k] = { key: k, label: x[1], group: gr }; ch = true; } }); });
         if (!by.c_repall || by.c_repall.label !== "📊 گزارش کل درآمد و فروش") { by.c_repall = { key: "c_repall", label: "📊 گزارش کل درآمد و فروش", group: "مالی" }; ch = true; }
         if (!by.c_debtedit || by.c_debtedit.label !== "✏️ ویرایش پرونده‌های بدهکار") { by.c_debtedit = { key: "c_debtedit", label: "✏️ ویرایش پرونده‌های بدهکار", group: "صندوق و فاکتور" }; ch = true; }
-        [["c_work", "📊 گزارش کارکرد خودم"], ["c_price", "✏️ تغییر دستی قیمت کالا و خدمات"], ["c_sellph", "💊 فروش دارو (حضوری یا به پرونده)"], ["c_sellsh", "🛍 فروش پت‌شاپ (حضوری یا به پرونده)"], ["c_defsh", "🛍 تعریف کالای پت‌شاپ"], ["c_buysh", "🛍 ثبت فاکتور خرید پت‌شاپ"]].forEach(function (z) { if (!by[z[0]] || by[z[0]].label !== z[1]) { by[z[0]] = { key: z[0], label: z[1], group: "داروخانه و پت‌شاپ" }; ch = true; } });
+        [["c_work", "📊 گزارش کارکرد خودم"], ["c_workall", "📊 گزارش کارکرد همهٔ دکترها"], ["c_addsvc", "➕ افزودن خدمت به فاکتور (به نام دکتر)"], ["c_price", "✏️ تغییر دستی قیمت کالا و خدمات"], ["c_sellph", "💊 فروش دارو (حضوری یا به پرونده)"], ["c_sellsh", "🛍 فروش پت‌شاپ (حضوری یا به پرونده)"], ["c_defsh", "🛍 تعریف کالای پت‌شاپ"], ["c_buysh", "🛍 ثبت فاکتور خرید پت‌شاپ"]].forEach(function (z) { if (!by[z[0]] || by[z[0]].label !== z[1]) { by[z[0]] = { key: z[0], label: z[1], group: "داروخانه و پت‌شاپ" }; ch = true; } });
         if (!ch) { if (cb) cb(false); return; }
         api({ a: "cfgSet", t: tokGet(), key: "perm_defs", val: Object.keys(by).map(function (k) { return by[k]; }) }).then(function () { if (cb) cb(true); });
       });
@@ -4189,11 +4189,12 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   }
   var STKTAB = "stock";
   function stkTabsHtml() {
-    if (stkV !== "pharm" && stkV !== "store" && stkV !== "shp") return ""; var t = [["stock", "📦 موجودی"], ["card", "📒 کارتکس"]]; if ((stkV === "pharm" || stkV === "shp") && repFull()) t.push(["rep", "📊 گزارش"]); if (stkV === "shp" && (STK.can || {}).mgr) t.push(["count", "🧮 انبارگردانی"]);
-    return '<div class="hb-ftabs ' + (t.length === 4 ? "four" : t.length === 3 ? "three" : "two") + '">' + t.map(function (x) { return '<button type="button" class="btn ' + (STKTAB === x[0] ? "primary" : "ghost") + '" data-hb-sttab="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    if (stkV !== "pharm" && stkV !== "store" && stkV !== "shp") return ""; var t = [["stock", "📦 موجودی"], ["card", "📒 کارتکس"], ["exp", "⏳ انقضا"]]; if ((stkV === "pharm" || stkV === "shp") && repFull()) t.push(["rep", "📊 گزارش"]); if (stkV === "shp" && (STK.can || {}).mgr) t.push(["count", "🧮 انبارگردانی"]);
+    return '<div class="hb-ftabs ' + (t.length === 5 ? "five" : t.length === 4 ? "four" : t.length === 3 ? "three" : "two") + '">' + t.map(function (x) { return '<button type="button" class="btn ' + (STKTAB === x[0] ? "primary" : "ghost") + '" data-hb-sttab="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>";
   }
   function stkRender() {
     var bx = stkBox(), kind = STK_KIND[stkV], c = STK.can || {}; if (!bx || !kind) return;
+    if (STKTAB === "exp") { expReport(); return; }
     if (STKTAB === "rep" && stkV === "pharm" && repFull()) { saleReport(stkRepDays || 30); return; } if (STKTAB === "rep" && stkV === "shp" && repFull()) { shopReport(); return; } if (STKTAB === "count" && stkV === "shp" && c.mgr) { shopCount(); return; } if (STKTAB === "rep" || STKTAB === "count") STKTAB = "stock";
     var qn = stkQ.toLowerCase(), l = STK.items.filter(function (x) { return kOk(x, kind) && (x.active || c.mgr) && (!qn || (x.name + " " + (x.cat || "") + " " + (x.serial || "") + " " + ((x.x && x.x.barcode) || "")).toLowerCase().indexOf(qn) > -1); });
     l.sort(function (a, b) { return a.active !== b.active ? (a.active ? -1 : 1) : a.name < b.name ? -1 : 1; });
@@ -4301,14 +4302,39 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   // ---- افزودن دارو / کالای پت‌شاپ به فاکتور همان پرونده (صندوق) ----
   function ivsCan(shop) { return can("inv_issue") || can(shop ? "c_sellsh" : "c_sellph"); }
   function ivsHtml(v) {
-    if (!srvOn() || !v || v.status === "paid" || v.status === "free" || v.status === "void") return ""; var a = ivsCan(false), b = ivsCan(true); if (!a && !b) return "";
-    return '<div class="hb-ivsb"><div class="hb-ivsh">🛒 افزودن کالا به این پرونده</div><div class="hb-ivsbt">' + (a ? '<button type="button" class="btn small ghost" data-hb-ivsopen="ph">💊 داروخانه</button>' : "") + (b ? '<button type="button" class="btn small ghost" data-hb-ivsopen="sh">🛍 پت‌شاپ</button>' : "") + '</div><div data-hb-ivsbox></div></div>';
+    if (!srvOn() || !v || v.status === "paid" || v.status === "free" || v.status === "void") return ""; var a = ivsCan(false), b = ivsCan(true), c = can("c_addsvc") && !can("inv_issue"); if (!a && !b && !c) return "";
+    return '<div class="hb-ivsb"><div class="hb-ivsh">🛒 افزودن کالا به این پرونده</div><div class="hb-ivsbt">' + (a ? '<button type="button" class="btn small ghost" data-hb-ivsopen="ph">💊 داروخانه</button>' : "") + (b ? '<button type="button" class="btn small ghost" data-hb-ivsopen="sh">🛍 پت‌شاپ</button>' : "") + (c ? '<button type="button" class="btn small ghost" data-hb-ivsopen="sv">🩺 خدمت (به نام دکتر)</button>' : "") + '</div><div data-hb-ivsbox></div></div>';
   }
   var IVS = { shop: false, pick: [] };
   function ivsLine() { return slRow(slOpts(IVS.pick)); }
+  function svLineHtml(so) { return '<div class="hb-svl"><select data-svn><option value="">— خدمت —</option>' + so + '</select><input type="text" inputmode="numeric" dir="ltr" data-svq value="1" aria-label="تعداد"><button type="button" class="hb-rmin" data-hb-svdel aria-label="حذف ردیف">−</button></div>'; }
   function ivsTot() { var f = q("[data-hb-ivsform]"); if (!f) return 0; var tot = 0; [].forEach.call(f.querySelectorAll(".hb-sl"), function (l) { var qy = Number(faDigits2((l.querySelector('[data-sl="qty"]') || {}).value || "")) || 0, pr = numIn((l.querySelector('[data-sl="price"]') || {}).value), sm = Math.round(qy * pr); tot += sm; var e = l.querySelector("[data-sl-sum]"); if (e) e.textContent = sm ? grp3(sm) : "۰"; }); var t = f.querySelector("[data-hb-ivstot]"); if (t) t.textContent = money(tot); return tot; }
   document.addEventListener("click", function (e) {
     var t = e.target, b; if (!t.closest) return;
+    if ((b = t.closest("[data-hb-ivsopen]")) && b.getAttribute("data-hb-ivsopen") === "sv") {
+      var bxs = q("[data-hb-ivsbox]"); if (!bxs) return; bxs.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>';
+      Promise.all([new Promise(function (ok) { svcLoad(function () { ok(); }); }), api({ a: "docList", t: tokGet() })]).then(function (rr) {
+        bxs = q("[data-hb-ivsbox]"); if (!bxs) return; var dj = rr[1]; if (!dj || !dj.ok) { bxs.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(dj && dj.err)) + "</p>"; return; }
+        var so = (svcItems || []).filter(function (x) { return x.active && Number(x.price) > 0; }).map(function (x) { return '<option value="' + esc(x.name) + '">' + esc(x.name) + " · " + grp3(x.price) + "</option>"; }).join("");
+        bxs.innerHTML = '<div class="hb-ivsf" data-hb-ivsvform><h5 class="hb-byt">🩺 افزودن خدمت (قیمت از تعرفه)</h5><label>به نام دکتر<select data-hb-svdoc><option value="">— انتخاب دکتر —</option>' + dj.items.map(function (d) { return '<option value="' + esc(d.id) + '">' + esc(d.name) + "</option>"; }).join("") + '</select></label><div data-hb-svlines>' + svLineHtml(so) + '</div><button type="button" class="btn ghost hb-byadd" data-hb-svadd>＋ افزودن ردیف</button><p class="hb-err" data-hb-ivserr hidden></p><div class="hb-btns hb-center"><button type="button" class="btn primary" data-hb-svgo>افزودن به فاکتور</button><button type="button" class="btn ghost" data-hb-ivsx>انصراف</button></div></div>'; bxs._so = so;
+      });
+      return;
+    }
+    if (t.closest("[data-hb-svadd]")) { var bx9 = q("[data-hb-ivsbox]"), l9 = q("[data-hb-svlines]"); if (l9 && bx9) l9.insertAdjacentHTML("beforeend", svLineHtml(bx9._so || "")); return; }
+    if ((b = t.closest("[data-hb-svdel]"))) { var r9 = b.closest(".hb-svl"); if (r9.parentNode.children.length > 1) r9.remove(); return; }
+    if (t.closest("[data-hb-svgo]")) {
+      var f9 = q("[data-hb-ivsvform]"), er9 = f9.querySelector("[data-hb-ivserr]"), dsel = f9.querySelector("[data-hb-svdoc]"), svc9 = [], inv9 = invItems.filter(function (x) { return x.id === invOpenId; })[0]; if (!inv9) return;
+      if (!dsel.value) { er9.textContent = "دکتر را انتخاب کنید."; er9.hidden = false; return; }
+      [].forEach.call(f9.querySelectorAll(".hb-svl"), function (l) { var n = l.querySelector("[data-svn]").value; if (n) svc9.push({ name: n, qty: Number(faDigits2(l.querySelector("[data-svq]").value)) || 1, docId: dsel.value }); });
+      if (!svc9.length) { er9.textContent = "حداقل یک خدمت انتخاب کنید."; er9.hidden = false; return; }
+      var bt9 = t.closest("button"); bt9.disabled = true;
+      api({ a: "invSave", t: tokGet(), v: { id: inv9.id, svc: svc9 } }).then(function (j) {
+        if (!j.ok) { bt9.disabled = false; er9.textContent = j.err === "auth" ? "دسترسی افزودن خدمت را ندارید." : errMsg(j.err); er9.hidden = false; return; }
+        toast("✅ " + toolFa(svc9.length) + " خدمت به نام " + dsel.selectedOptions[0].text + " اضافه شد · جمع جدید " + money(j.item.total), 4500);
+        invLoad(function () { invPanel(); try { invRefresh(); } catch (x) {} });
+      });
+      return;
+    }
     if ((b = t.closest("[data-hb-ivsopen]"))) {
       var box = q("[data-hb-ivsbox]"); if (!box) return; IVS.shop = b.getAttribute("data-hb-ivsopen") === "sh"; box.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>';
       Promise.all([stkLoad(), api({ a: "drugPick", t: tokGet(), shop: IVS.shop ? 1 : 0 })]).then(function (rr) {
@@ -4338,10 +4364,11 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   document.addEventListener("change", function (e) { var t = e.target; if (!t.matches || !t.matches('[data-hb-ivsform] [data-sl="item"]')) return; var op = t.selectedOptions[0], pe = t.closest(".hb-sl").querySelector('[data-sl="price"]'); if (op && op.getAttribute("data-p") && pe) pe.value = grp3(op.getAttribute("data-p")); ivsTot(); });
   document.addEventListener("input", function (e) { var t = e.target; if (!t.matches || !t.closest || !t.closest("[data-hb-ivsform]")) return; if (t.matches('[data-sl="price"]')) { var dg = faDigits2(t.value).replace(/[^0-9]/g, ""); t.value = dg ? grp3(dg) : ""; } if (t.matches('[data-sl="qty"],[data-sl="price"]')) ivsTot(); });
 
-  // ---- گزارش کارکرد دکتر (تیک «گزارش کارکرد خودم») ----
-  var WK = { y: 0, m: 0, uid: "" };
+  // ---- گزارش کارکرد دکتر (تیک «گزارش کارکرد خودم» / «همهٔ دکترها») ----
+  var WK = { y: 0, m: 0, uid: null };
   function workEnter() {
     var bx = stkBox(); if (!bx) return; if (!WK.y) { var jt = jToday(); WK.y = jt[0]; WK.m = jt[1]; }
+    if (WK.uid === null) WK.uid = (can("rep_dr") || can("users") || can("c_workall")) ? "*" : "";
     stkMsg('<p class="hb-qmsg">در حال بارگذاری…</p>');
     var from = j2g(WK.y, WK.m, 1), nx = WK.m === 12 ? [WK.y + 1, 1] : [WK.y, WK.m + 1], to = addDays(j2g(nx[0], nx[1], 1), -1);
     api({ a: "workList", t: tokGet(), from: from, to: to, uid: WK.uid }).then(function (j) {
@@ -4349,18 +4376,55 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var cy = jToday()[0], ys = "", ms = "", y;
       for (y = cy + 1; y >= cy - 3; y--) ys += '<option value="' + y + '"' + (y === WK.y ? " selected" : "") + ">" + toolFa(y) + "</option>";
       for (var m = 1; m <= 12; m++) ms += '<option value="' + m + '"' + (m === WK.m ? " selected" : "") + ">" + MON[m - 1] + "</option>";
-      var open = j.items.filter(function (x) { return x.status !== "paid"; }), T = j.total, ST = { paid: "✅ تسویه‌شده", partial: "◐ بخشی پرداخت", pending: "⏳ تسویه‌نشده" };
-      var docSel = j.any ? '<label>دکتر<select data-hb-wku><option value="">خودم</option>' + (j.doctors || []).map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === WK.uid ? " selected" : "") + ">" + esc(d.name) + "</option>"; }).join("") + "</select></label>" : "";
+      var all = WK.uid === "*", open = j.items.filter(function (x) { return x.status !== "paid"; }), T = j.total, ST = { paid: "✅ تسویه‌شده", partial: "◐ بخشی پرداخت", pending: "⏳ تسویه‌نشده" };
+      var docSel = j.any ? '<label>دکتر<select data-hb-wku><option value="*"' + (all ? " selected" : "") + '>همهٔ دکترها</option><option value=""' + (WK.uid === "" ? " selected" : "") + ">خودم</option>" + (j.doctors || []).map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === WK.uid ? " selected" : "") + ">" + esc(d.name) + "</option>"; }).join("") + "</select></label>" : "";
+      var dtab = all && (j.docTotals || []).length ? '<h4 class="hb-ptsec">👩‍⚕️ به تفکیک دکتر</h4><table class="hb-invt"><tr><th>دکتر</th><th>کارکرد</th><th>سهم</th><th>تسویه‌نشده</th></tr>' + j.docTotals.map(function (d) { return "<tr><td>" + esc(d.name) + "</td><td>" + money(d.gross) + "</td><td>" + money(d.share) + "</td><td>" + money(d.openShare) + "</td></tr>"; }).join("") + "</table>" : "";
       stkMsg('<div class="hb-ptform hb-work"><h3 class="hb-pth hb-ctr">📊 گزارش کارکرد</h3><div class="hb-wkf"><label>ماه<select data-hb-wkm>' + ms + "</select></label><label>سال<select data-hb-wky>" + ys + "</select></label>" + docSel + "</div>"
-        + '<div class="hb-rdbox hb-rdsplit"><h4>' + MON[WK.m - 1] + " " + toolFa(WK.y) + '</h4><div><span>پرونده‌های کارکرد</span><b>' + toolFa(j.items.length) + "</b></div><div><span>جمع کارکرد (مبلغ خدمات ثبت‌شده)</span><b>" + money(T.gross) + '</b></div><div class="hb-rdsum"><span>سهم از کل کارکرد</span><b>' + money(T.share) + "</b></div><div><span>✅ سهم پرونده‌های تسویه‌شده</span><b>" + money(T.paidShare) + "</b></div><div><span>⏳ سهم تسویه‌نشده‌ها (کارش انجام شده)</span><b>" + money(T.openShare) + "</b></div></div>"
+        + '<div class="hb-rdbox hb-rdsplit"><h4>' + MON[WK.m - 1] + " " + toolFa(WK.y) + '</h4><div><span>پرونده‌های کارکرد</span><b>' + toolFa(j.items.length) + "</b></div><div><span>جمع کارکرد (مبلغ خدمات ثبت‌شده)</span><b>" + money(T.gross) + '</b></div><div class="hb-rdsum"><span>سهم از کل کارکرد</span><b>' + money(T.share) + "</b></div><div><span>✅ سهم پرونده‌های تسویه‌شده</span><b>" + money(T.paidShare) + "</b></div><div><span>⏳ سهم تسویه‌نشده‌ها (کارش انجام شده)</span><b>" + money(T.openShare) + "</b></div></div>" + dtab
         + (open.length ? '<div class="hb-wkopen"><b>⏳ ' + toolFa(open.length) + " پرونده هنوز کامل تسویه نشده:</b>" + open.map(function (x) { var fn = fnoOfPk(x.pkey); return "<div>" + esc(x.name || "—") + (x.owner ? " (" + esc(x.owner) + ")" : "") + (fn ? " · " + esc(fn) : "") + " · مانده " + money(x.total - x.paid) + "</div>"; }).join("") + "</div>" : (j.items.length ? '<p class="hb-mut hb-ctr">✅ همهٔ پرونده‌های این ماه تسویه شده‌اند.</p>' : ""))
-        + (j.items.length ? '<h4 class="hb-ptsec">🗂 پرونده‌ها</h4>' + j.items.map(function (x) { var fn = fnoOfPk(x.pkey); return '<div class="hb-wkrow ' + (x.status === "paid" ? "ok" : "no") + '"><div class="hb-wkh"><b>' + esc(x.name || "—") + "</b>" + (x.owner ? " · " + esc(x.owner) : "") + (fn ? " · " + esc(fn) : "") + "<em>" + (ST[x.status] || "") + "</em></div><small>" + esc(jLabel(x.date)) + " · " + x.lines.map(function (l) { return esc(l.name) + (l.qty > 1 ? " ×" + toolFa(l.qty) : ""); }).join("، ") + '</small><div class="hb-wkn"><span>مبلغ کار: <b>' + money(x.gross) + "</b></span><span>دریافت‌شده: <b>" + money(x.paid) + "</b> از " + money(x.total) + "</span><span>سهم: <b>" + money(x.share) + "</b></span></div></div>"; }).join("") : '<p class="hb-qmsg">در این ماه کارکردی ثبت نشده است.</p>')
-        + '<p class="hb-mut">کارکرد از فاکتورهایی حساب می‌شود که بعد از فعال شدن این گزارش با نام شما ثبت شده‌اند. سهم همان درصد سهم دکتر هر خدمت است و فاکتورهای «تخفیف کامل» و باطل‌شده حساب نمی‌شوند.</p></div>');
+        + (j.items.length ? '<h4 class="hb-ptsec">🗂 پرونده‌ها <small class="hb-mut">(برای دیدن خدمات، لمس کنید)</small></h4>' + j.items.map(function (x) {
+          var fn = fnoOfPk(x.pkey); return '<div class="hb-wkrow ' + (x.status === "paid" ? "ok" : "no") + '"><button type="button" class="hb-wkb" data-hb-wktg><div class="hb-wkh"><b>' + esc(x.name || "—") + "</b>" + (x.owner ? " · " + esc(x.owner) : "") + (fn ? " · " + esc(fn) : "") + "<em>" + (ST[x.status] || "") + "</em></div><small>" + esc(jLabel(x.date)) + '</small><div class="hb-wkn"><span>مبلغ کار: <b>' + money(x.gross) + "</b></span><span>اخذ‌شده از کل فاکتور: <b>" + money(x.paid) + "</b> از " + money(x.total) + "</span><span>سهم: <b>" + money(x.share) + "</b></span></div></button>"
+            + '<div class="hb-wkd" hidden><table class="hb-invt"><tr><th>خدمت</th>' + (all ? "<th>دکتر</th>" : "") + "<th>تعداد</th><th>مبلغ</th><th>سهم</th></tr>" + x.lines.map(function (l) { return "<tr><td>" + esc(l.name) + "</td>" + (all ? "<td>" + esc(l.doc || "") + "</td>" : "") + "<td>" + toolFa(l.qty) + "</td><td>" + money(l.qty * l.price) + "</td><td>" + money(l.share) + "</td></tr>"; }).join("") + "</table></div></div>";
+        }).join("") : '<p class="hb-qmsg">در این ماه کارکردی ثبت نشده است.</p>')
+        + '<p class="hb-mut">کارکرد در روز صدور فاکتور حساب می‌شود، نه روز تسویه. سهم همان درصد سهم دکتر هر خدمت است. فاکتورهای «تخفیف کامل» و باطل‌شده حساب نمی‌شوند. فقط فاکتورهای بعد از فعال شدن این گزارش نام دکتر دارند.</p></div>');
     });
   }
   document.addEventListener("change", function (e) {
     var t = e.target; if (!t.matches) return;
     if (t.matches("[data-hb-wkm]")) { WK.m = Number(t.value); workEnter(); } else if (t.matches("[data-hb-wky]")) { WK.y = Number(t.value); workEnter(); } else if (t.matches("[data-hb-wku]")) { WK.uid = t.value; workEnter(); }
+  });
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-hb-wktg]"); if (!b) return; var d = b.parentNode.querySelector(".hb-wkd"); if (d) d.hidden = !d.hidden; });
+  // ---- گزارش انقضا: کالاهایی که تاریخشان گذشته یا تا N روز آینده می‌گذرد ----
+  var EXPD = { days: 30 };
+  function expScope(x) { var it = itemById(x.item); if (!it) return false; return stkV === "store" ? it.kind === "cons" : kOk(it, "drug"); }
+  function expReport() {
+    var days = EXPD.days, TT = { pharm: "موجودی دارو", shp: "موجودی پت‌شاپ", store: "موجودی انبار" };
+    var head = '<div class="hb-ptform"><h3 class="hb-pth hb-ctr">' + (TT[stkV] || "") + "</h3>" + stkTabsHtml() + '<h4 class="hb-ptsec">⏳ گزارش انقضا</h4>';
+    stkMsg(head + '<p class="hb-qmsg">در حال بارگذاری…</p></div>');
+    api({ a: "expList", t: tokGet(), days: days }).then(function (j) {
+      if (!j || !j.ok) { stkMsg(head + '<p class="hb-qmsg">' + esc(errMsg(j && j.err)) + "</p></div>"); return; }
+      var l = (j.items || []).filter(expScope), ex = l.filter(function (x) { return x.expired; }), so = l.filter(function (x) { return !x.expired; });
+      var sum = function (a) { var q = 0, v = 0; a.forEach(function (x) { q += x.qty; v += x.qty * (x.cost || 0); }); return { n: a.length, q: q, v: Math.round(v) }; }, se = sum(ex), ss = sum(so);
+      var ops = [[0, "فقط گذشته‌ها"], [7, "۷ روز"], [30, "۳۰ روز"], [60, "۶۰ روز"], [90, "۹۰ روز"], [180, "۶ ماه"], [365, "۱ سال"]], isP = ops.some(function (o) { return o[0] === days; });
+      var row = function (x) { return '<button type="button" class="hb-usr hb-stc" data-hb-stitem="' + esc(x.item) + '"><span><b>' + esc(x.name) + "</b><small>" + (x.lot ? "سری " + esc(x.lot) + " · " : "") + "انقضا " + esc(jLabel(x.exp)) + " (" + expLbl(x.exp) + ")" + (x.buyDate ? " · خرید " + esc(jLabel(x.buyDate)) : "") + (x.supplier ? " · " + esc(x.supplier) : "") + (x.invNo ? " · فاکتور " + esc(x.invNo) : "") + '</small></span><em><b class="hb-stq ' + (x.expired ? "bad" : "") + '">' + toolFa(x.qty) + " " + esc(x.unit) + "</b>" + (x.cost ? "<small>" + money(x.qty * x.cost) + "</small>" : "") + "</em></button>"; };
+      window.__hbExpRows = l;
+      stkMsg(head + '<div class="hb-expps">' + ops.map(function (o) { return '<button type="button" class="btn small ' + (o[0] === days && isP ? "primary" : "ghost") + '" data-hb-expd="' + o[0] + '">' + o[1] + "</button>"; }).join("") + '</div><div class="hb-expc"><label>یا تعداد روز دلخواه<input type="text" inputmode="numeric" dir="ltr" data-hb-expcv value="' + (isP ? "" : days) + '" placeholder="مثلاً ۴۵"></label><button type="button" class="btn small ghost" data-hb-expgo>نمایش</button></div>'
+        + '<div class="hb-rdbox hb-rdsplit"><h4>خلاصه · تا ' + toolFa(days) + ' روز آینده</h4><div><span>⛔ تاریخ گذشته</span><b>' + toolFa(se.n) + " سری · " + toolFa(se.q) + " عدد" + (se.v ? " · " + money(se.v) : "") + "</b></div><div><span>⏳ در حال انقضا</span><b>" + toolFa(ss.n) + " سری · " + toolFa(ss.q) + " عدد" + (ss.v ? " · " + money(ss.v) : "") + "</b></div></div>"
+        + (ex.length ? '<h4 class="hb-ptsec">⛔ تاریخ گذشته</h4>' + ex.map(row).join("") : "") + (so.length ? '<h4 class="hb-ptsec">⏳ نزدیک انقضا</h4>' + so.map(row).join("") : "") + (!l.length ? '<p class="hb-qmsg">در این بازه کالایی با موجودی و تاریخ انقضای نزدیک نیست.</p>' : '<button type="button" class="btn small ghost hb-rdprint2" data-hb-expprint>🖨 چاپ گزارش</button>') + "<p class=\"hb-mut\">فقط سری‌هایی که هنوز موجودی دارند و برایشان تاریخ انقضا ثبت شده است. قیمت (اگر دیده می‌شود) به قیمت خرید همان سری است.</p></div>");
+    });
+  }
+  function expPrint() {
+    var l = window.__hbExpRows || []; if (!l.length) return; var w = window.open("", "_blank"); if (!w) return toast("⚠️ مرورگر اجازهٔ باز کردن پنجرهٔ چاپ را نداد.");
+    var f = location.origin + location.pathname.replace(/[^/]*$/, "") + "fonts/Vazirmatn-", TT = { pharm: "داروخانه", shp: "پت‌شاپ", store: "انبار" };
+    w.document.write('<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>گزارش انقضا</title><style>@font-face{font-family:V;src:url(' + f + 'Regular.woff2)}@font-face{font-family:V;font-weight:700;src:url(' + f + 'Bold.woff2)}@page{size:A4;margin:12mm}body{font-family:V,Tahoma,sans-serif;color:#14284b}h1{font-size:18px;margin:0 0 4px}table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}th,td{border:1px solid #888;padding:5px 6px;text-align:center}th{background:#eee}td:first-child{text-align:right}tr.x td{background:#fdecec}</style></head><body><h1>گزارش انقضا · ' + esc(TT[stkV] || "") + "</h1><div>تاریخ گزارش: " + esc(jLabel(isoNow())) + " · تا " + toolFa(EXPD.days) + " روز آینده</div><table><tr><th>کالا</th><th>سری</th><th>انقضا</th><th>تعداد</th><th>تاریخ خرید</th><th>فروشنده</th><th>وضعیت</th></tr>"
+      + l.map(function (x) { return '<tr class="' + (x.expired ? "x" : "") + '"><td>' + esc(x.name) + "</td><td>" + esc(x.lot || "—") + "</td><td>" + esc(jLabel(x.exp)) + "</td><td>" + toolFa(x.qty) + " " + esc(x.unit) + "</td><td>" + (x.buyDate ? esc(jLabel(x.buyDate)) : "—") + "</td><td>" + esc(x.supplier || "—") + "</td><td>" + (x.expired ? "گذشته" : "نزدیک") + "</td></tr>"; }).join("") + '</table><script>setTimeout(function(){window.print()},500)<\/script></body></html>');
+    w.document.close();
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target, b; if (!t.closest || !t.closest("[data-hb-stkbox]")) return;
+    if ((b = t.closest("[data-hb-expd]"))) { EXPD.days = Number(b.getAttribute("data-hb-expd")); expReport(); return; }
+    if (t.closest("[data-hb-expgo]")) { var v = Number(faDigits2((q("[data-hb-expcv]") || {}).value || "")); if (!(v >= 0) || v > 1000) { toast("⚠️ تعداد روز را درست بنویسید (حداکثر ۱۰۰۰)."); return; } EXPD.days = v; expReport(); return; }
+    if (t.closest("[data-hb-expprint]")) { expPrint(); return; }
   });
   // ---- دورریز و ضرر (برای گزارش داروخانه و پت‌شاپ) ----
   function wasteBlock(from, to, shop) {
