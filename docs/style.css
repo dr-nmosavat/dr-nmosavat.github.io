@@ -3796,3 +3796,9 @@ html body .hb-qscan { flex: 0 0 46px; width: 46px; height: 46px; min-height: 46p
 @media (max-width: 520px) { .hb-salepay { grid-template-columns: 1fr; } }
 .hb-salelast { padding: 10px 12px; margin-bottom: 10px; border-radius: 10px; background: #eaf5ee; color: #1d6b3a; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .hb-saleopen { margin: 6px 0 0; font-size: 13px; }
+
+/* لپ‌تاپ: نوار نام صفحه و دکمه‌های بالا با اسکرول می‌ماند */
+.hb-slscan { justify-content: flex-start; margin: 4px 0; }
+@media (min-width: 900px) {
+  html.hb-sidebar body.hb-drpage .hb-drnav { position: -webkit-sticky; position: sticky; top: calc(var(--hdrh, 64px) - 8px); z-index: 50; background: #fffdf8; padding: 8px 0 6px; margin-top: -4px; border-bottom: 1px solid rgba(31,90,166,.14); box-shadow: 0 6px 10px -8px rgba(20,40,80,.35); }
+}
