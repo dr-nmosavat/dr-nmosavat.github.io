@@ -236,7 +236,7 @@ var ACT_PERM = {
   todayList: 'today', todayBundle: 'today', qList: 'today', qAdd: 'today', qSet: 'today', touch: 'today',
   patList: 'patients', lookup: 'patients', patSave: 'pat_edit', patPatient: 'pat_edit', patSms: 'pat_edit', patDel: 'pat_del',
   apList: 'appts', apSave: 'appts', apSet: 'appts', apRemind: 'appts',
-  invList: 'inv_view', svcList: 'inv_view', invSave: 'inv_issue', invPay: 'inv_pay', invDisc: 'inv_pay', invVoid: 'void',
+  invList: 'inv_view', payList: 'inv_view', svcList: 'inv_view', invSave: 'inv_issue', invPay: 'inv_pay', invDisc: 'inv_pay', invVoid: 'void',
   repList: 'rep_dr', svcSave: 'tariff',
   search: 'book', get: 'book', savePet: 'book', saveRec: 'book', delRec: 'book', rotate: 'book', deletePet: 'book', verifyCode: 'book', useCode: 'book', verifyPet: 'book', petReqList: 'book', petReqSet: 'book', petRemind: 'book',
   adoptAdmin: 'adopt', adoptSet: 'adopt',
@@ -412,7 +412,8 @@ function authOk_(a, role0) {
   if (!CUR_CTX_ && role0 === 'mgr' && MGR_NO[a]) return false;
   var pa = ACT_PERM[a]; if (!pa) return !CUR_CTX_ ? role0 === 'dr' : CUR_CTX_.role === 'dr' || CUR_CTX_.role === 'mgr';
   var pm = CUR_CTX_ ? CUR_CTX_.perms : null;
-  if (a === 'invSave' && pm && (pm.c_sellph || pm.c_sellsh)) return true;   // v46: فروشندهٔ داروخانه/پت‌شاپ (محدود در invSave_)
+  if (a === 'invSave' && pm && (pm.c_sellph || pm.c_sellsh)) return true;
+  if (a === 'repList' && pm && pm.msg_send) return true;   // v46: منشیِ دارای «ارسال پیام» برای مراجعین احتمالی   // v46: فروشندهٔ داروخانه/پت‌شاپ (محدود در invSave_)
   if (pm) return !!pm[pa];
   var save = CUR_ROLE_; CUR_ROLE_ = role0; var ok = can_(pa); CUR_ROLE_ = save; return ok;
 }
@@ -639,11 +640,11 @@ function stkAdj_(b) {   // اصلاح موجودی (شمارش انبار) یا 
   if (v.lotId) {
     var l = readAll_(lsh, LOT_COLS).filter(function (x) { return x.id === v.lotId && x.item === it.id; })[0]; if (!l) return { ok: false, err: 'bad' };
     var nq = Math.max(0, qty_(v.newQty)), dq = Math.round((nq - qty_(l.qty)) * 100) / 100; if (!dq) return stkList_();
-    l.qty = String(nq); writeRow_(lsh, LOT_COLS, l, l._row); moveAdd_(it, l.id, dq, 'adj', v); audit_('stk-adj', it.id, it.name + ': ' + dq); return stkList_();
+    l.qty = String(nq); writeRow_(lsh, LOT_COLS, l, l._row); moveAdd_(it, l.id, dq, v.count ? 'count' : 'adj', v); audit_('stk-adj', it.id, it.name + ': ' + dq); return stkList_();
   }
   if (!(q > 0)) return { ok: false, err: 'bad' };
   var nl = { id: 'L' + rnd_(8), item: it.id, lot: clip_(v.lot, 30), exp: isoOk_(v.exp), qty: String(q), cost: String(num_(v.cost)), buy: '', created: nowIso_() };
-  writeRow_(lsh, LOT_COLS, nl, 0); moveAdd_(it, nl.id, q, 'adj', v); audit_('stk-adj', it.id, it.name + ': +' + q); return stkList_();
+  writeRow_(lsh, LOT_COLS, nl, 0); moveAdd_(it, nl.id, q, v.count ? 'count' : 'adj', v); audit_('stk-adj', it.id, it.name + ': +' + q); return stkList_();
 }
 function buyApply_(r) {
   var lines = []; try { lines = JSON.parse(r.lines || '[]'); } catch (e) {}
@@ -757,11 +758,11 @@ function drugCost_(it, all) {   // قیمت خرید واحد: سری‌ای ک�
   return lots.length ? num_(lots[lots.length - 1].cost) : 0;
 }
 function drugSell_(it, m, all) { var fx = num_(xParse_(it.x).sell); if (fx > 0) return fx; var c = drugCost_(it, all); return c ? Math.ceil(c * (1 + m / 100) / 1000) * 1000 : 0; }
-function drugPick_() {   // فهرست داروخانه برای فاکتور: فقط داروی فعال با موجودی
+function drugPick_(b) {   // فهرست داروخانه برای فاکتور: فقط داروی فعال با موجودی
   if (!can_('inv_issue') && !can_('stock_mgr') && !can_('c_sellph') && !can_('c_sellsh')) return { ok: false, err: 'auth' };
   var d = stkData_(), m = stkMargin_(), svs = svcStockMap_(), by = {};
   Object.keys(svs).forEach(function (n) { svs[n].forEach(function (l) { (by[l.item] = by[l.item] || []).push(n); }); });
-  return { ok: true, margin: m, items: d.items.filter(function (it) { return it.kind === 'drug' && it.active !== '0' && it.stock > 0; }).map(function (it) { var x = xParse_(it.x); return { id: it.id, name: it.name, unit: it.unit || '', stock: it.stock, sell: drugSell_(it, m, d.lots), auto: !!x.auto, autoBy: by[it.id] || [], cat: it.cat || '' }; }) };
+  return { ok: true, margin: m, items: d.items.filter(function (it) { return it.kind === 'drug' && it.active !== '0' && it.stock > 0 && (!!xParse_(it.x).shop === !!(b && b.shop)); }).map(function (it) { var x = xParse_(it.x); return { id: it.id, name: it.name, unit: it.unit || '', stock: it.stock, sell: drugSell_(it, m, d.lots), auto: !!x.auto, autoBy: by[it.id] || [], cat: it.cat || '' }; }) };
 }
 function svcStockMap_() { var m = {}; readAll_(svSheet_(), SV_COLS).forEach(function (s) { if (!s.name || !s.stock) return; try { var l = JSON.parse(s.stock) || []; if (l.length) m[s.name] = l; } catch (e) {} }); return m; }
 function svcStock_(b) {
@@ -905,8 +906,9 @@ function stkReport_(b) {
   var agg = {};
   readAll_(hsheet_('Moves', MOVE_COLS), MOVE_COLS).forEach(function (m) {
     if (m.date < from || m.date > to) return; var it = d.by[m.item]; if (!it) return;
-    var a = agg[m.item] || (agg[m.item] = { item: m.item, name: it.name, kind: it.kind, unit: it.unit, 'in': 0, use: 0, inv: 0, waste: 0, adj: 0, value: 0 });
-    var q = qty_(m.qty); a[m.type] = Math.round(((a[m.type] || 0) + q) * 100) / 100; if (q < 0 && m.type !== 'adj') a.value += Math.round(-q * (cost[m.lotId] || 0));
+    var a = agg[m.item] || (agg[m.item] = { item: m.item, name: it.name, kind: it.kind, unit: it.unit, 'in': 0, use: 0, inv: 0, waste: 0, adj: 0, count: 0, value: 0, wasteVal: 0, shortVal: 0, gainVal: 0 });
+    var q = qty_(m.qty); a[m.type] = Math.round(((a[m.type] || 0) + q) * 100) / 100; if (q < 0 && m.type !== 'adj' && m.type !== 'count') a.value += Math.round(-q * (cost[m.lotId] || 0));
+    var cv = Math.round(Math.abs(q) * (cost[m.lotId] || 0)); if (m.type === 'waste' && q < 0) a.wasteVal += cv; else if (m.type === 'count') { if (q < 0) a.shortVal += cv; else a.gainVal += cv; }
   });
   var buys = readAll_(hsheet_('Buys', BUY_COLS), BUY_COLS).filter(function (x) { return x.status === 'ok' && x.date >= from && x.date <= to; }), sup = {};
   buys.forEach(function (x) { var s = x.supplier || '—'; sup[s] = (sup[s] || 0) + num_(x.total); });
@@ -1276,6 +1278,7 @@ function healthRaw_(b) {
     if (a === 'svcSave') return svcSave_(b);
     if (a === 'invSave') return invSave_(b);
     if (a === 'invList') return invList_(b);
+    if (a === 'payList') return payList_(b);
     if (a === 'invPay') return invPay_(b);
     if (a === 'invDisc') return invDisc_(b);
     if (a === 'invVoid') return invVoid_(b);
@@ -1310,7 +1313,7 @@ function healthRaw_(b) {
     if (a === 'alertCfg') return alertCfg_(b);
     if (a === 'alertTest') return alertTest_();
     if (a === 'svcStock') return svcStock_(b);
-    if (a === 'drugPick') return drugPick_();
+    if (a === 'drugPick') return drugPick_(b);
     if (a === 'refShare') return refShare_(b);
     if (a === 'refSeen') return refSeen_(b);
     if (a === 'refSms') return refSms_(b);
@@ -1481,7 +1484,7 @@ function doGet(e) {
   }
   if (p.action === 'spin') return json_(spin_(p));
   if (p.action === 'verify') return verifyPage_(p);
-  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v46-sell' });
+  return json_({ ok: true, service: 'sheet-server', wheel: true, health: true, version: 'v46-full' });
 }
 
 // ======================= چرخ هدیه =======================
@@ -1933,7 +1936,7 @@ function invSave_(b) {   // فقط دکتر: صدور/ویرایش فاکتور 
     });
     v.items = keepL.concat(mineL); if (!v.items.length) return { ok: false, err: 'bad' };
   }
-  var items = (v.items || []).slice(0, 40).map(function (x) { var o = { name: clip_(x.name, 60), qty: Math.max(1, Math.min(99, num_(x.qty) || 1)), price: num_(x.price) }; if (date_(x.rep)) o.rep = date_(x.rep); if (x.item && /^[A-Z0-9-]{2,20}$/.test(String(x.item))) o.item = String(x.item); return o; }).filter(function (x) { return x.name; });
+  var items = (v.items || []).slice(0, 40).map(function (x) { var o = { name: clip_(x.name, 60), qty: Math.max(1, Math.min(9999, num_(x.qty) || 1)), price: num_(x.price) }; if (date_(x.rep)) o.rep = date_(x.rep); if (x.item && /^[A-Z0-9-]{2,20}$/.test(String(x.item))) o.item = String(x.item); return o; }).filter(function (x) { return x.name; });
   if (items.some(function (x) { return x.item; })) {   // سطرهای داروخانه: فقط داروی تعریف‌شده؛ سهم دکتر صفر؛ هزینه = قیمت خرید
     var sd = stkData_(), freeP = can_('c_price') || can_('users'), oldIt = []; try { oldIt = JSON.parse(r.items || '[]'); } catch (eoi) {}
     items = items.filter(function (x) { if (!x.item) return true; var it = sd.by[x.item]; if (!it || it.kind !== 'drug') return false; x.name = it.name; x.unit = it.unit || ''; x.cost = drugCost_(it, sd.lots); x.pct = 0;
@@ -1970,7 +1973,7 @@ function repSync_(inv, items) {
 function repList_(b) {   // دکتر/مدیر: تاریخ‌های تکرار ثبت‌شده (پایهٔ پیامک یادآور بعدی)
   var rows = readAll_(hsheet_('Repeats', REP_COLS), REP_COLS).filter(function (r) { return r.deleted !== '1' && r.status === 'wait'; });
   rows.sort(function (x, y) { return x.date < y.date ? -1 : 1; });
-  return { ok: true, items: rows.slice(0, 500).map(function (r) { return { id: r.id, date: r.date, pkey: r.pkey, fno: r.fno, name: r.name, owner: r.owner, phone: r.phone, service: r.service, invoice: r.invoice, status: r.status }; }) };
+  return { ok: true, items: rows.slice(0, 500).map(function (r) { var full = can_('rep_dr'); return { id: r.id, date: r.date, pkey: r.pkey, fno: r.fno, name: r.name, owner: r.owner, phone: r.phone, service: r.service, invoice: full ? r.invoice : '', status: r.status }; }) };
 }
 function invList_(b) {   // امروز + همهٔ پرداخت‌نشده‌ها؛ یا همهٔ فاکتورهای یک بیمار
   var day = today_(), from = date_(b.from) || day, rows = readAll_(hsheet_('Invoices', INV_COLS), INV_COLS).filter(function (r) { return r.status !== 'void'; });
@@ -1981,13 +1984,22 @@ function invList_(b) {   // امروز + همهٔ پرداخت‌نشده‌ها
 function invPay_(b) {   // دکتر یا منشی: فقط دریافت وجه
   var sh = hsheet_('Invoices', INV_COLS), rows = readAll_(sh, INV_COLS), i;
   for (i = 0; i < rows.length; i++) if (rows[i].id === String(b.id || '')) {
-    var r = rows[i], total = num_(r.total), amt = num_(b.amount);
+    var r = rows[i], total = num_(r.total), amt = num_(b.amount), before = num_(r.paid);
     if (amt <= 0) return { ok: false, err: 'bad' };
     r.paid = String(Math.min(total, num_(r.paid) + amt)); r.method = ['نقد', 'کارت', 'کارت‌به‌کارت'].indexOf(b.method) > -1 ? b.method : 'نقد';
     r.status = num_(r.paid) >= total ? 'paid' : 'partial'; r.paidAt = nowIso_(); r.updated = nowIso_(); if (CUR_USER_) r.payBy = CUR_USER_;
-    writeRow_(sh, INV_COLS, r, r._row); audit_('pay', r.id, num_(b.amount) + ' ' + r.method + ' · ' + r.name + ' · مانده ' + (num_(r.total) - num_(r.paid))); return { ok: true, item: invOut_(r) };
+    writeRow_(sh, INV_COLS, r, r._row);
+    try { var got = num_(r.paid) - before; if (got > 0) writeRow_(hsheet_('Payments', PAY_COLS), PAY_COLS, { id: 'P' + rnd_(8), time: nowIso_(), date: today_(), inv: r.id, pkey: r.pkey, name: r.name, amount: String(got), method: r.method, by: myName_(), byId: myId_() }, 0); } catch (ep) {}   // v46: دفتر پرداخت‌ها
+    audit_('pay', r.id, num_(b.amount) + ' ' + r.method + ' · ' + r.name + ' · مانده ' + (num_(r.total) - num_(r.paid))); return { ok: true, item: invOut_(r) };
   }
   return { ok: false, err: 'notfound' };
+}
+// ======================= v46: دفتر پرداخت‌ها (شیت Payments): برای هر دریافت یک ردیف با نام دریافت‌کننده =======================
+var PAY_COLS = ['id', 'time', 'date', 'inv', 'pkey', 'name', 'amount', 'method', 'by', 'byId'];
+function payList_(b) {   // گزارش کل: دارندهٔ «گزارش کل/دکتر/مدیر»؛ بقیه فقط دریافتی‌های خودشان (قفل در سرور)
+  var from = date_(b.from) || today_(), to = date_(b.to) || from, all = can_('c_repall') || can_('rep_dr') || can_('users'), me = myId_();
+  var rows = readAll_(hsheet_('Payments', PAY_COLS), PAY_COLS).filter(function (r) { return r.date >= from && r.date <= to && (all || r.byId === me); });
+  return { ok: true, all: all, items: rows.slice(-2000).map(function (r) { return { id: r.id, time: r.time, date: r.date, inv: r.inv, pkey: r.pkey, name: r.name, amount: num_(r.amount), method: r.method, by: r.by }; }) };
 }
 function invDisc_(b) {   // دکتر یا منشی: تعیین/تغییر تخفیف یک فاکتور پرداخت‌نشده (کل تخفیف، تومان)
   var sh = hsheet_('Invoices', INV_COLS), rows = readAll_(sh, INV_COLS), i;
@@ -2140,6 +2152,7 @@ var LOOK = {
   Patients: { color: '#0e7490', labels: ['شناسهٔ مراجعه', 'شناسهٔ بیمار', 'ثبت شد', 'ویرایش', 'تاریخ مراجعه', 'نام پت', 'گونه', 'نژاد', 'سرپرست', 'تلفن (محرمانه)', 'دلیل / تشخیص', 'یادداشت', 'تاریخ پیگیری', 'کد شناسنامه', 'حذف‌شده؟ (۱=بله)', 'هزینه (تومان)', 'پرداخت‌شده؟ (۱=بله)', 'روش پرداخت', 'شمارهٔ پرونده'],
     widths: [110, 100, 150, 150, 100, 110, 80, 110, 130, 130, 200, 260, 100, 110, 90, 110, 110, 110, 120], clip: [12], gray: [2, 3, 4, 14], del: 15 },
   Clients: { color: '#0369a1', labels: ['کلید (تلفن)', 'سرپرست', 'تلفن (محرمانه)', 'پت‌ها', 'شمارهٔ پرونده‌ها', 'تعداد مراجعه', 'اولین مراجعه', 'آخرین مراجعه', 'ویرایش'], widths: [120, 150, 130, 240, 170, 90, 110, 110, 150], gray: [1, 9] },
+  Payments: { color: '#15803d', labels: ['شناسه', 'زمان دریافت', 'روز', 'شناسهٔ فاکتور', 'شناسهٔ بیمار', 'نام پت', 'مبلغ (تومان)', 'روش', 'دریافت‌کننده', 'شناسهٔ کاربر'], widths: [100, 150, 100, 110, 100, 120, 120, 100, 130, 100], gray: [1, 4, 5, 10] },
   Activity: { color: '#475569', labels: ['روز', 'ساعت', 'نوع', 'شناسه', 'نام'], widths: [100, 80, 80, 120, 140], gray: [1, 2, 3] },
   Services: { color: '#7c3aed', labels: ['شناسه', 'خدمت', 'قیمت (تومان)', 'فعال؟ (۱=بله)', 'ترتیب', 'ویرایش'], widths: [100, 220, 140, 100, 70, 150], gray: [1, 6] },
   Invoices: { color: '#be123c', labels: ['شناسهٔ فاکتور', 'ثبت شد', 'ویرایش', 'تاریخ', 'شناسهٔ بیمار', 'شناسهٔ مراجعه', 'نام پت', 'سرپرست', 'تلفن', 'ردیف‌ها (JSON)', 'جمع', 'تخفیف', 'مبلغ نهایی', 'وضعیت', 'پرداخت‌شده', 'روش پرداخت', 'زمان پرداخت', 'توضیح', 'مالیات (تومان)'],

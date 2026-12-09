@@ -4213,7 +4213,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     stkMsg('<p class="hb-qmsg">در حال بارگذاری…</p>');
     api({ a: "stkGet", t: tokGet(), id: id }).then(function (j) {
       if (!j.ok) { stkMsg('<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"); return; }
-      var x = j.item, eq = x.kind === "equip", T = { "in": "➕ خرید", use: "➖ مصرف", waste: "🗑 دورریز", adj: "🧮 اصلاح", inv: "🧾 فاکتور" };
+      var x = j.item, eq = x.kind === "equip", T = { "in": "➕ خرید", use: "➖ مصرف", waste: "🗑 دورریز", adj: "🧮 اصلاح", count: "🧮 انبارگردانی", inv: "🧾 فاکتور" };
       var h = '<button type="button" class="btn small ghost hb-ptbk" data-hb-stback>→ برگشت</button><div class="hb-ptfile"><h4 class="hb-ptsec">' + esc(x.name) + (x.active ? "" : " (غیرفعال)") + '</h4><div class="hb-refkv">';
       if (eq) h += [["وضعیت", STK_ST[x.status]], ["برند / مدل", x.brand], ["سریال", x.serial], ["محل", x.loc], ["تاریخ خرید", x.buyDate ? jLabel(x.buyDate) : ""], ["گارانتی تا", x.warranty ? jLabel(x.warranty) : ""], ["قیمت خرید", x.price ? money(x.price) : ""]].filter(function (r) { return r[1]; }).map(function (r) { return "<div><span>" + r[0] + "</span><b>" + esc(r[1]) + "</b></div>"; }).join("");
       else h += "<div><span>موجودی</span><b" + (x.min > 0 && x.stock <= x.min ? ' class="hb-red"' : "") + ">" + toolFa(x.stock) + " " + esc(x.unit || "") + "</b></div>" + (x.cat ? "<div><span>گروه</span><b>" + esc(x.cat) + "</b></div>" : "") + (x.min ? "<div><span>حداقل موجودی</span><b>" + toolFa(x.min) + "</b></div>" : "") + (x.expDays ? "<div><span>هشدار انقضا</span><b>" + toolFa(x.expDays) + " روز قبل</b></div>" : "") + (x.kind === "drug" ? "<div><span>نحوهٔ کسر</span><b>" + (x.x && x.x.auto ? "خودکار با خدمات" : "انتخاب دکتر در فاکتور") + "</b></div>" + (j.sell != null || (STK && STK.items) ? (function () { var li = (STK.items || []).filter(function (y) { return y.id === x.id; })[0] || {}; return (li.sell ? "<div><span>قیمت فروش واحد</span><b>" + money(li.sell) + (x.x && x.x.sell ? " (ثابت)" : "") + "</b></div>" : "") + (li.cost ? "<div><span>قیمت خرید واحد</span><b>" + money(li.cost) + "</b></div>" : ""); })() : "") : "");
@@ -4245,7 +4245,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   function saleLine() { return slRow(slOpts(SALE.pick)); }
   function saleEnter() {
     var bx = stkBox(); if (!bx) return; stkMsg('<p class="hb-qmsg">در حال بارگذاری…</p>');
-    api({ a: "drugPick", t: tokGet() }).then(function (j) { if (!j.ok) { stkMsg('<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"); return; } SALE.pick = (j.items || []).filter(function (p) { var it = itemById(p.id); return it ? isShopIt(it) === shopCtx() : !shopCtx(); }); saleRender(); });
+    api({ a: "drugPick", t: tokGet(), shop: shopCtx() ? 1 : 0 }).then(function (j) { if (!j.ok) { stkMsg('<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"); return; } SALE.pick = (j.items || []).filter(function (p) { var it = itemById(p.id); return it ? isShopIt(it) === shopCtx() : !shopCtx(); }); saleRender(); });
   }
   function saleRender() {
     var shop = shopCtx(), ttl = shop ? "پت‌شاپ" : "داروخانه", fno = SALE.pk ? fnoOfPk(SALE.pk) : "", isF = SALE.mode === "file";
@@ -4311,7 +4311,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var t = e.target, b; if (!t.closest) return;
     if ((b = t.closest("[data-hb-ivsopen]"))) {
       var box = q("[data-hb-ivsbox]"); if (!box) return; IVS.shop = b.getAttribute("data-hb-ivsopen") === "sh"; box.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>';
-      Promise.all([stkLoad(), api({ a: "drugPick", t: tokGet() })]).then(function (rr) {
+      Promise.all([stkLoad(), api({ a: "drugPick", t: tokGet(), shop: IVS.shop ? 1 : 0 })]).then(function (rr) {
         var j = rr[1]; box = q("[data-hb-ivsbox]"); if (!box) return; if (!j || !j.ok) { box.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j && j.err)) + "</p>"; return; }
         IVS.pick = (j.items || []).filter(function (p) { var it = itemById(p.id); return isShopIt(it) === IVS.shop; });
         box.innerHTML = '<div class="hb-ivsf" data-hb-ivsform><h5 class="hb-byt">' + (IVS.shop ? "🛍 کالای پت‌شاپ" : "💊 داروی داروخانه") + '</h5><div class="hb-ivtb">' + slHead() + '<div data-hb-ivslines>' + ivsLine() + '</div></div><button type="button" class="btn ghost hb-byadd" data-hb-ivsadd>＋ افزودن ردیف</button><div class="hb-rcsum"><span>جمع این کالاها</span><b data-hb-ivstot>۰ تومان</b></div><p class="hb-err" data-hb-ivserr hidden></p><div class="hb-btns hb-center"><button type="button" class="btn primary" data-hb-ivsgo>افزودن به فاکتور</button><button type="button" class="btn ghost" data-hb-ivsx>انصراف</button></div></div>';
@@ -4344,8 +4344,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
       var rows = [], wv = 0, sv = 0, noc = false;
       (j.items || []).forEach(function (r) {
         if (r.kind !== "drug") return; var it = itemById(r.item); if (!it || isShopIt(it) !== shop) return;
-        var wq = -(Number(r.waste) || 0), aq = Number(r.adj) || 0, sq = aq < 0 ? -aq : 0; if (wq <= 0 && sq <= 0) return;
-        var c = Number(it.cost) || 0; if (!c) noc = true; wv += wq * c; sv += sq * c; rows.push({ id: it.id, name: it.name, unit: it.unit || "", wq: wq, sq: sq, val: (wq + sq) * c });
+        var wq = -(Number(r.waste) || 0), aq = (Number(r.adj) || 0) + (Number(r.count) || 0), sq = aq < 0 ? -aq : 0; if (wq <= 0 && sq <= 0) return;
+        var c = Number(it.cost) || 0, hasV = r.wasteVal !== undefined, wvl = hasV ? Number(r.wasteVal) || 0 : wq * c, svl = hasV ? (Number(r.shortVal) || 0) + (Number(r.adj) < 0 ? -Number(r.adj) * c : 0) : sq * c; if (!c && !(hasV && (Number(r.wasteVal) || Number(r.shortVal)))) noc = true; wv += wvl; sv += svl; rows.push({ id: it.id, name: it.name, unit: it.unit || "", wq: wq, sq: sq, val: wvl + svl });
       });
       out.loss = wv + sv; rows.sort(function (a, b) { return b.val - a.val; });
       out.html = '<h4 class="hb-ptsec">🗑 دورریز و ضرر موجودی</h4>' + (rows.length
@@ -4394,8 +4394,8 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var note = "انبارگردانی " + jLabel(isoNow()), ops = [], n = 0;
     shopCntItems().forEach(function (i) {
       var inp = q('[data-hb-cnt="' + i.id + '"]'); if (!inp) return; var v = faDigits2(inp.value).trim(); if (v === "" || isNaN(Number(v)) || Number(v) < 0) return; var df = Math.round((Number(v) - i.stock) * 100) / 100; if (df === 0) return; n++;
-      if (df > 0) { ops.push({ item: i.id, lot: "", exp: "", qty: df, note: note }); return; }
-      var rem = -df; (i.lots || []).filter(function (x) { return x.qty > 0; }).sort(function (a, b) { return (a.exp || "9999") < (b.exp || "9999") ? -1 : 1; }).forEach(function (x) { if (rem <= 0) return; var take = Math.min(x.qty, rem); ops.push({ item: i.id, lotId: x.id, newQty: Math.round((x.qty - take) * 100) / 100, note: note }); rem -= take; });
+      if (df > 0) { ops.push({ item: i.id, lot: "", exp: "", qty: df, cost: Number(i.cost) || 0, note: note, count: 1 }); return; }
+      var rem = -df; (i.lots || []).filter(function (x) { return x.qty > 0; }).sort(function (a, b) { return (a.exp || "9999") < (b.exp || "9999") ? -1 : 1; }).forEach(function (x) { if (rem <= 0) return; var take = Math.min(x.qty, rem); ops.push({ item: i.id, lotId: x.id, newQty: Math.round((x.qty - take) * 100) / 100, note: note, count: 1 }); rem -= take; });
     });
     if (!ops.length) { stkErr(f, "تغییری وارد نشده است: عددی بنویسید که با سیستم فرق داشته باشد."); return; }
     var b = q("[data-hb-cntgo]"); if (b) b.disabled = true;
@@ -4895,7 +4895,7 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
   }
   function mcLikely() {
     var pn = mcPane(); if (!pn) return; pn.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>';
-    var wantRep = can("rep_dr");
+    var wantRep = can("rep_dr") || can("msg_send");
     Promise.all([api({ a: "apList", t: tokGet() }), wantRep ? api({ a: "repList", t: tokGet() }) : Promise.resolve(null)]).then(function (r) {
       if (!(pn = mcPane())) return; var aj = r[0] || {}, rj = r[1];
       if (!aj.ok) { pn.innerHTML = '<p class="hb-qmsg">' + esc(aj.err === "auth" ? "دسترسی ندارید." : "بارگذاری نشد. دوباره امتحان کنید.") + "</p>"; return; }
@@ -5392,14 +5392,23 @@ function toolFa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱
     var bx = repBox(), out = bx.querySelector("[data-hb-repout]"), d = repD, td = isoNow();
     out.innerHTML = '<p class="hb-qmsg">در حال بارگذاری…</p>';
     var need = !SECP && can("rep_dr") && !ptItems.length; var pr = need ? api({ a: "patList", t: tokGet() }) : Promise.resolve(null);
-    Promise.all([api({ a: "invList", t: tokGet(), from: shIso(shDn(d) - 30) }), pr]).then(function (r) {
+    Promise.all([api({ a: "invList", t: tokGet(), from: shIso(shDn(d) - 30) }), pr, api({ a: "payList", t: tokGet(), from: d, to: d })]).then(function (r) {
       var j = r[0]; if (r[1] && r[1].ok) { ptItems = r[1].items || []; ptLoaded = true; }
       if (d !== repD) return;
       if (!j.ok) { out.innerHTML = '<p class="hb-qmsg">' + esc(errMsg(j.err)) + "</p>"; return; }
+      if (!repFull() && !!repMyName() && r[2] && r[2].ok) {   // v46: دفتر پرداخت‌ها؛ سرور فقط دریافتی‌های خود کاربر را برمی‌گرداند
+        var pi = r[2].items || [], pm = {}, pn2 = {}, ptot = 0, ex = 0;
+        pi.forEach(function (x) { var k = x.method || "نقد"; pm[k] = (pm[k] || 0) + x.amount; pn2[k] = (pn2[k] || 0) + 1; ptot += x.amount; }); ex = pm["نقد"] || 0;
+        out.innerHTML = '<small class="hb-mut">فقط دریافتی‌هایی که با نام شما ثبت شده است.</small><div class="hb-rdbox hb-rdcash"><h4>💰 دریافتی‌های من در این روز</h4>' + (Object.keys(pm).length ? Object.keys(pm).map(function (k) { return "<div><span>" + esc(k) + ' <small class="hb-mut">· ' + toolFa(pn2[k]) + " دریافت</small></span><b>" + money(pm[k]) + "</b></div>"; }).join("") + '<div class="hb-rdsum"><span>جمع</span><b>' + money(ptot) + "</b></div>" : "<div><span>دریافتی ثبت نشده</span><b>۰</b></div>") + "</div>"
+          + '<div class="hb-rdbox hb-rdcount"><h4>🧮 شمارش صندوق</h4><label><span>نقد شمارش‌شده</span><input type="text" inputmode="numeric" dir="ltr" data-hb-rdcnt data-exp="' + ex + '" placeholder="مبلغ نقد داخل صندوق"></label><div class="hb-rdcd" data-hb-rdcd>نقد طبق گزارش: ' + money(ex) + "</div></div>"
+          + (pi.length ? '<h4 class="hb-pth2">فهرست دریافتی‌ها</h4><table class="hb-invt"><tr><th>ساعت</th><th>پت</th><th>روش</th><th>مبلغ</th></tr>' + pi.map(function (x) { return "<tr><td>" + toolFa(String(x.time || "").slice(11, 16)) + "</td><td>" + esc(x.name || "") + "</td><td>" + esc(x.method || "") + "</td><td>" + money(x.amount) + "</td></tr>"; }).join("") + "</table>" : "");
+        return;
+      }
       var ownOnly = !repFull() && !!repMyName(); if (ownOnly) { var myN = repMyName(); j.items = (j.items || []).filter(function (v) { return v.payBy === myN; }); }
       var l = (j.items || []).filter(function (v) { return v.date === d && v.status !== "void"; });
       var tot = 0, paid = 0, disc = 0, free = 0, tax = 0, by = {}, byN = {}, byU = {}, pts = {}, sv = {};
       l.forEach(function (v) { tot += v.total; paid += v.paid; disc += v.disc || 0; tax += v.tax || 0; if (v.status === "free") free++; pts[v.pkey || v.id] = 1; if (v.paid) { by[v.method || "نقد"] = (by[v.method || "نقد"] || 0) + v.paid; byN[v.method || "نقد"] = (byN[v.method || "نقد"] || 0) + 1; if (v.payBy) { var uu = byU[v.payBy] || (byU[v.payBy] = {}); uu[v.method || "نقد"] = (uu[v.method || "نقد"] || 0) + v.paid; } } (v.items || []).forEach(function (x) { var o = sv[x.name] || (sv[x.name] = { n: 0, s: 0 }); o.n += x.qty; o.s += x.qty * x.price; }); });
+      if (r[2] && r[2].ok && r[2].all && (r[2].items || []).length) { byU = {}; r[2].items.forEach(function (x) { var u = x.by || "—", m = x.method || "نقد"; (byU[u] = byU[u] || {})[m] = ((byU[u] || {})[m] || 0) + x.amount; }); }   // v46: به تفکیک دریافت‌کننده از دفتر پرداخت‌ها
       var oldL = (j.items || []).filter(function (v) { return v.date < d && v.status !== "void" && v.paid && String(v.paidAt || "").slice(0, 10) === d; }), oby = {}, oSum = 0;
       oldL.forEach(function (v) { oby[v.method || "نقد"] = (oby[v.method || "نقد"] || 0) + v.paid; oSum += v.paid; });
       var opdBox = oldL.length ? '<div class="hb-rdbox hb-rdold"><h4>💳 پرداخت بدهی روزهای قبل <small class="hb-mut">(جزو درآمد همان روزها، نه این روز)</small></h4>' + Object.keys(oby).map(function (k) { return "<div><span>" + esc(k) + "</span><b>" + money(oby[k]) + "</b></div>"; }).join("") + "<div><span>جمع · " + toolFa(oldL.length) + " فاکتور</span><b>" + money(oSum) + "</b></div>" + oldL.map(function (v) { return '<div class="hb-rdoi"><span>' + esc(v.name) + " · " + esc(jLabel(v.date)) + "</span><b>" + money(v.paid) + "</b></div>"; }).join("") + '</div><div class="hb-rdbox hb-rdnq"><div><span>💰 جمع نقدینگی دریافتی این روز</span><b>' + money(paid + oSum) + "</b></div></div>" : "";
