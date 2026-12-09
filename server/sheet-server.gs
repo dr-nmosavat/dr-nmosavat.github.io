@@ -1935,7 +1935,10 @@ function invSave_(b) {   // فقط دکتر: صدور/ویرایش فاکتور 
   }
   var items = (v.items || []).slice(0, 40).map(function (x) { var o = { name: clip_(x.name, 60), qty: Math.max(1, Math.min(99, num_(x.qty) || 1)), price: num_(x.price) }; if (date_(x.rep)) o.rep = date_(x.rep); if (x.item && /^[A-Z0-9-]{2,20}$/.test(String(x.item))) o.item = String(x.item); return o; }).filter(function (x) { return x.name; });
   if (items.some(function (x) { return x.item; })) {   // سطرهای داروخانه: فقط داروی تعریف‌شده؛ سهم دکتر صفر؛ هزینه = قیمت خرید
-    var sd = stkData_(); items = items.filter(function (x) { if (!x.item) return true; var it = sd.by[x.item]; if (!it || it.kind !== 'drug') return false; x.name = it.name; x.unit = it.unit || ''; x.cost = drugCost_(it, sd.lots); x.pct = 0; return true; });
+    var sd = stkData_(), freeP = can_('c_price') || can_('users'), oldIt = []; try { oldIt = JSON.parse(r.items || '[]'); } catch (eoi) {}
+    items = items.filter(function (x) { if (!x.item) return true; var it = sd.by[x.item]; if (!it || it.kind !== 'drug') return false; x.name = it.name; x.unit = it.unit || ''; x.cost = drugCost_(it, sd.lots); x.pct = 0;
+      if (!freeP) { var wasI = oldIt.filter(function (y) { return y.item === it.id; })[0]; x.price = wasI ? num_(wasI.price) : (drugSell_(it, stkMargin_(), sd.lots) || x.price); }   // v46: قیمت کالا فقط با مجوز «تغییر قیمت» دستی
+      return true; });
   }
   var svMap = {}; readAll_(svSheet_(), SV_COLS).forEach(function (q) { if (q.name) svMap[q.name] = q; });
   var oldMap = {}; try { JSON.parse(r.items || '[]').forEach(function (q) { oldMap[q.name] = q; }); } catch (e) {}
