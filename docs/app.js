@@ -8,7 +8,7 @@ var INFO = {
   instagramClinic: "Paydarvetclinic",   // اینستاگرام کلینیک پایدار (فقط نمایش در صفحهٔ تماس)
   bale: "dr_niloofar_mosavat",
   hours: "",
-  address: "خیابان پایدارفرد، نبش بوستان پنجم، کلینیک پایدار",
+  address: "",
   homeVisit: "منظریه، اختیاریه، پایدارفرد، پاسداران، بلوار کاوه، قیطریه (با هماهنگی قبلی)",
   neshan: "",
   balad: "",
