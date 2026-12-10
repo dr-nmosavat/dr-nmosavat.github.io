@@ -6,8 +6,8 @@ var INFO = {
   instagram: "dr.niloofarmosavat",
   bale: "dr_niloofar_mosavat",
   hours: "",
-  address: "",
-  homeVisit: "منظریه، اختیاریه، پاسداران، بلوار کاوه، قیطریه (با هماهنگی قبلی)",
+  address: "خیابان پایدارفرد، نبش بوستان پنجم، کلینیک پایدار",
+  homeVisit: "منظریه، اختیاریه، پایدارفرد، پاسداران، بلوار کاوه، قیطریه (با هماهنگی قبلی)",
   neshan: "",
   balad: "",
   wheelApi: "https://script.google.com/macros/s/AKfycbzo2VYI-uF9SoyoMkgMbCnM5s5-zOvsPJDp4Ea9C2GHmeBEsJMoVhlbccVgtnpqx_TM/exec",   // آدرس Apps Script چرخ؛ خالی یعنی چرخ محلی
