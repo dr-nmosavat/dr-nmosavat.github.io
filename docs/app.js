@@ -4,6 +4,7 @@ var INFO = {
   phone: "",
   whatsapp: "989057392125",
   instagram: "dr.niloofarmosavat",
+  instagramClinic: "Paydarvetclinic",   // اینستاگرام کلینیک پایدار (فقط نمایش در صفحهٔ تماس)
   bale: "dr_niloofar_mosavat",
   hours: "",
   address: "خیابان پایدارفرد، نبش بوستان پنجم، کلینیک پایدار",
@@ -28,6 +29,7 @@ if (host) {
     { label: "کلینیک", key: "clinic" },
     { label: "نشانی", key: "address" },
     { label: "ساعت کاری کلینیک", key: "hours" },
+    { label: "اینستاگرام کلینیک", key: "instagramClinic", link: function (v) { return "https://instagram.com/" + v; }, text: function (v) { return "@" + v; } },
     { label: "ویزیت تخصصی در منزل یا محل", key: "homeVisit" },
     { label: "مسیریابی", key: "gmaps", value: "", link: function (v) { return v; }, text: function () { return "باز کردن در گوگل مپ"; } },
     { label: "نشان", key: "neshan", link: function (v) { return v; }, text: function () { return "مسیریابی در نشان"; } },
