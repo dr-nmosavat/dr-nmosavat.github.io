@@ -1,6 +1,7 @@
 // اطلاعات تماس. مقدار خالی یعنی آن ردیف نمایش داده نمی‌شود.
 var INFO = {
   clinic: "مطب دکتر مساوات",
+  opening: "افتتاح کلینیک پایدار: ۳۰ آذر ۱۴۰۵",   // بعد از افتتاح خالی شود
   phone: "",
   whatsapp: "989057392125",
   instagram: "dr.niloofarmosavat",
@@ -27,6 +28,7 @@ var host = document.getElementById("contact-rows");
 if (host) {
   var rows = [
     { label: "کلینیک", key: "clinic" },
+    { label: "🚧 به‌زودی", key: "opening" },
     { label: "نشانی", key: "address" },
     { label: "ساعت کاری کلینیک", key: "hours" },
     { label: "اینستاگرام کلینیک", key: "instagramClinic", link: function (v) { return "https://instagram.com/" + v; }, text: function (v) { return "@" + v; } },
